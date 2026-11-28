@@ -1,8 +1,10 @@
 # Weekly competitions check
 
 Keeps PlusFore's club opens current. Each week it re-reads only the club pages we already take
-opens from (about 140, across Scotland and Wales), skips any page whose text hasn't changed, and reads the
-changed ones again for new, changed and cancelled opens and for entry status. It finds no new clubs:
+opens from (about 320, across Scotland, Wales and England), skips any page whose text hasn't
+changed, and reads the changed ones again for new, changed and cancelled opens and for entry
+status. The English pages were given fingerprints on 28 November 2026 from the text read during the
+regional runs, so from then on they count as changed only when the club edits them. It finds no new clubs:
 that is the monthly full crawl's job.
 
 Pages are read by `../fetch.js` with the browser on the cloud machine, so a run costs nothing. It
@@ -43,7 +45,21 @@ All database work is through the Supabase connector (project `dmdpywaljmowdylkgr
    fee_basis (`per person`, `per pair`, `per team`), format, holes, entry (`individual`, `pairs`,
    `teams`), gender, seniors, juniors, max_handicap, entry_url, and only if the page says so:
    entry_status (`open`, `closing`, `full`, `waiting_list`, `ballot`, `closed`, `not_open`),
-   entry_opens and entry_closes. Then compare with the page's current rows
+   entry_opens and entry_closes. Follow `data-checks/EXTRACT-opens.md` for what counts and how
+   each field is filled, and also:
+   - Titles are the club's own wording, never reworded. A year must be certain from the page:
+     matching weekdays alone don't prove it (2021 and 2027 share a calendar). If a title carries a
+     different year from the date, check the page's full date before trusting it.
+   - Leave out invitation days that need a member to invite you, events where visitors must play
+     with a member, past captains' days, county championships, placeholder rows and test entries.
+   - Set `entry_status` only when the page says it in words; a sign-up link alone is not "open".
+   - A pairs event's fee is `per pair`. A fee of £100 or more with no stated basis goes in `notes`
+     as "Entry fee £X (the page does not say whether per person or per team)." with `fee_gbp`
+     null (individual championships keep their fee).
+   - Copy entry links exactly as the page gives them. Leave out opens more than about 500 days
+     ahead.
+   - Clubs with an open week can run two events on one day: match on title as well as date.
+   Then compare with the page's current rows
    (`select * from public.competitions where source_url = '...' and starts_on >= current_date`):
    - Same open (same date, same or near title): update any field that changed, set
      `last_seen = now()`, `updated_at = now()`.
