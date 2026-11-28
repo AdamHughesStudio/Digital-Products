@@ -44,7 +44,8 @@ other 882 older English sites were checked in a separate run.
 18, 27 or 36) at least twice and no other number, and only when the site belongs to one course. Each
 result is still read by eye: Breightmet was left out because "plays 18 holes" means 9 played twice.
 Added: 21 in Wales, 7 in Northern Ireland, 18 in North West England, 18 in the Republic of
-Ireland, 18 in Yorkshire and the North East, 9 in the Midlands, 8 in the South West, 7 in South Central, 9 in the East of England.
+Ireland, 18 in Yorkshire and the North East, 9 in the Midlands, 8 in the South West, 7 in South Central, 9 in the East of England, 15 in London
+and the South East (Royal Eastbourne left out: its page names only its 9 hole second course).
 
 ## Closed clubs
 
@@ -85,11 +86,13 @@ North West England: 66 clubs had future opens pages; 372 opens at 58 clubs were 
 | South West (with Herefordshire, Worcestershire and south Warwickshire) | 34 | 281 |
 | South Central (Hampshire, Isle of Wight, Berkshire, Oxfordshire, Buckinghamshire, south Northamptonshire, west Surrey and West Sussex) | 19 | 58 at 15 clubs |
 | East of England (Norfolk, Suffolk, Cambridgeshire, Essex, Bedfordshire, north Hertfordshire, south Lincolnshire and Rutland) | 17 | 57 at 11 clubs |
+| London and the South East (Greater London, south Hertfordshire, west Essex, Kent, east Surrey and East Sussex) | 45 | 74 at 24 clubs |
 | Republic of Ireland | 5 | 2 (Mallow; euro fees go in the notes, never in fee_gbp) |
 
-In all, 1,269 English opens at 196 clubs. Still to do: London and the South East (the 209 clubs
-with websites not covered by any run above: Greater London, south Hertfordshire, west Essex, Kent,
-east Surrey and East Sussex).
+In all, 1,343 English opens at 220 clubs, and every English club with a website has now been
+through a run. In London and the South East, Finchley's general competitions list (junior and
+academy days), Chigwell's Captains Charity Day and all but Nevill's Scratch AM-AM were left out as
+members' events; Princes Park's link (now a betting site) was removed.
 
 A fee of £100 or more that the page gives without saying per person or per team goes in the notes
 ("Entry fee £X (the page does not say whether per person or per team).") instead of `fee_gbp`, so
