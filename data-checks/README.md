@@ -91,6 +91,8 @@ In all, 1,269 English opens at 196 clubs. Still to do: London and the South East
 with websites not covered by any run above: Greater London, south Hertfordshire, west Essex, Kent,
 east Surrey and East Sussex).
 
-From the East of England run on, a fee of £100 or more that the page gives without saying per
-person or per team goes in the notes instead of `fee_gbp`. About 90 earlier opens (mostly team
-events) still hold such a fee with no basis; the app shows these as "£X to enter".
+A fee of £100 or more that the page gives without saying per person or per team goes in the notes
+("Entry fee £X (the page does not say whether per person or per team).") instead of `fee_gbp`, so
+a team price never reads as a price per player. This started with the East of England run; on 28
+November 2026 the same was done to 84 earlier English opens, mostly team events. Individual
+championships keep their fee, since one entry is one player.
