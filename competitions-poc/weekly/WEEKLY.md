@@ -22,7 +22,8 @@ because the page text comes out slightly differently.
 - Only record what the club's page says. No guessing dates, fees or entry status. If a page is
   unclear, leave the open as it is and list it in the report.
 - An open is only taken down (`active = false`) when a page that loaded properly no longer lists it.
-  A page that failed to load changes nothing.
+  A page that failed to load changes nothing, and neither does one that shows only a bot check
+  ("Please wait while your request is being verified..."): record no fingerprint for it.
 - UK English, no em or en dashes, in anything written.
 
 ## Steps
