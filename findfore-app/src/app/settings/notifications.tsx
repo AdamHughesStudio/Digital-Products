@@ -10,11 +10,13 @@ import { setNotificationPref, useNotificationPrefs, type NotificationPrefs } fro
 import { haptic } from '@/lib/haptics';
 import { pushState, sendTestPush, turnOffPush, turnOnPush, type PushState } from '@/lib/push';
 
-// the kinds the server sends today; reminders and competition news join this list once they are built
+// the kinds the server sends today
 const PUSH: { key: keyof NotificationPrefs; label: string; detail: string }[] = [
   { key: 'gameRequests', label: 'Game requests and replies', detail: 'Someone asks to join your game, or a host answers you' },
   { key: 'messages', label: 'Messages', detail: 'New messages from friends and game chats' },
   { key: 'friendRequests', label: 'Friend requests', detail: 'When a golfer adds you, or accepts your request' },
+  { key: 'gameReminders', label: 'Game reminders', detail: 'The evening before a game you’re playing in' },
+  { key: 'entriesOpening', label: 'Saved opens', detail: 'The evening before entries open, and two days before they close, when the club gives the dates' },
 ];
 
 const COPY: Record<PushState, { title: string; body: string }> = {

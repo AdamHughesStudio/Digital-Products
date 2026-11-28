@@ -1,6 +1,7 @@
 /**
  * Sends push notifications. The database calls this whenever a request, invite, friend request or
- * message is created or answered, and once each evening for game reminders.
+ * message is created or answered, and once each evening for game reminders and for saved opens
+ * whose entries open tomorrow or close in two days.
  *
  * Nothing in the call is trusted: it only names which record changed. This function re-reads that
  * record with full access, only acts on changes from the last few minutes, and logs each push it
@@ -229,6 +230,34 @@ async function onReminders(db, ctx) {
     const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).format(new Date(g.tee_time));
     const note = { title: 'Your game is tomorrow', body: `${g.course_name || 'Golf'} at ${time}. Enjoy your round.`, url: `/game/${g.id}` };
     for (const u of everyone) sent += await ctx.deliver(u, 'gameReminders', note, `remind:${g.id}`);
+  }
+  return sent + (await onOpenReminders(db, ctx));
+}
+
+/**
+ * Opens a golfer has saved: a nudge the evening before entries open, and two days before they
+ * close. Only dates the club's own page gives are used, so nothing is sent for an open without them.
+ */
+async function onOpenReminders(db, ctx) {
+  const day = (n) => londonDate(new Date(Date.now() + n * 86400000));
+  const tomorrow = day(1);
+  const closing = day(2);
+  const fields = 'id, title, host, starts_on, entry_opens, entry_closes';
+  const [{ data: opening }, { data: closes }] = await Promise.all([
+    db.from('competitions').select(fields).eq('active', true).eq('entry_opens', tomorrow),
+    db.from('competitions').select(fields).eq('active', true).eq('entry_closes', closing).gte('starts_on', day(0)),
+  ]);
+  const longDate = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00Z`));
+  const jobs = [
+    ...(opening || []).map((c) => ({ c, kind: 'opens', title: 'Entries open tomorrow' })),
+    ...(closes || []).map((c) => ({ c, kind: 'closes', title: `Entries close ${longDate(c.entry_closes).split(' ')[0]}` })),
+  ];
+  let sent = 0;
+  for (const { c, kind, title } of jobs) {
+    const { data: savers } = await db.from('saved_competitions').select('user_id').eq('event_id', c.id);
+    if (!savers || savers.length === 0) continue;
+    const note = { title, body: `${clip(c.title, 80)} at ${c.host}, ${longDate(c.starts_on)}.`, url: `/open/${c.id}` };
+    for (const s of savers) sent += await ctx.deliver(s.user_id, 'entriesOpening', note, `open:${c.id}:${kind}`);
   }
   return sent;
 }
