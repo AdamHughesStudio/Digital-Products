@@ -142,8 +142,9 @@ is unchanged until the club's own pages confirm the new one.
 
 Homepages that failed were retried, fixtures pages were read, clubs with no opens link were searched
 through their own menus and sitemap, and pages with nothing future were fetched again. 39 opens at
-10 clubs were added (11 December 2026 to 27 October 2027): Walton Heath, Crowborough Beacon, Kings
-Hill, Westerham, Royston, North Shore, East Herts, Essendon, The Drift and one more in Essex.
+9 clubs were added (11 December 2026 to 27 October 2027): Crowborough Beacon 10, North Shore 7,
+Royston 7, Walton Heath 6, Kings Hill 4, East Herts 2, and one each at Westerham, The Drift and
+Essendon.
 Held back: Hunstanton's 7 (the page's "Thursday 25th November 2026" is a Wednesday, so it may be a
 relabelled 2021 list; check again in the new year), Cooden Beach's "Ladies Open 2026 (Pairs)" (the
 title's year disagrees with its 2027 date) and two Royston scrambles whose pages don't say visitors
