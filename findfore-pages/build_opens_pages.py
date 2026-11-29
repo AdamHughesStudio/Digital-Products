@@ -25,7 +25,7 @@ REST = 'https://dmdpywaljmowdylkgrzp.supabase.co/rest/v1'
 KEY = 'sb_publishable_qRXnkBeP_yV5ZTbEEj_Q2g_6EcXLXEt'  # the app's public read key
 BASE = 'https://getplusfore.app'
 # set to True once the submit_open database function is live (migration 0027)
-FORM_LIVE = False
+FORM_LIVE = True
 LIST = '/list-your-open' if FORM_LIVE else 'mailto:adam@adamhughes.studio?subject=Our%20club%20opens'
 
 ENGLAND = {
