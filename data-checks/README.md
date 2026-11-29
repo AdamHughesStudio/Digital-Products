@@ -121,3 +121,9 @@ Ratcliffe on Soar stays visible: Cowork marked it closed, but only because the p
 on 30 September 2024, with no dated notice about the course. Still unsure, and each needs a phone
 call: Highbullen (The Mole Resort, leans open), Clowance, Essington, Belford, Sawdon Pines and
 Wessex Downs.
+
+Cowork follow-up, 29 November 2026 (Ireland, 2 clubs): Dublin City Golf Course (osm-w550922071)
+hidden. The club was given notice to leave the Ballinascorney site (boards.ie, 26 February 2018) and
+only footgolf (Footee) runs there now. Ballinascorney Golf Club (osm-w61163243) is a separate site
+and stays. Cabra Castle stays visible: reviews conflict (closed for maintenance or for good) and
+the hotel's number is +353 42 966 7030.
