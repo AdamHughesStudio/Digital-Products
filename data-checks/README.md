@@ -127,3 +127,13 @@ hidden. The club was given notice to leave the Ballinascorney site (boards.ie, 2
 only footgolf (Footee) runs there now. Ballinascorney Golf Club (osm-w61163243) is a separate site
 and stays. Cabra Castle stays visible: reviews conflict (closed for maintenance or for good) and
 the hotel's number is +353 42 966 7030.
+
+## Irish and Northern Irish club websites, 29 November 2026
+
+The 118 clubs with no website were looked up from search results and each club's own homepage.
+84 websites were added (`ireland-websites-2026-11-29.csv`). Three found sites were left out as
+doubtful: Citywest (the course may have closed in 2020), Ballyclare (its site shows signs of being
+hacked) and Summerhill (a security check stopped the page being read). Hotel courses point to the
+hotel's own site. The European Club's site now redirects to brittasbayclub.ie: the club says it
+was renamed Brittas Bay Club in 2026 and the course is closed until spring 2027. Its name in the app
+is unchanged until the club's own pages confirm the new one.

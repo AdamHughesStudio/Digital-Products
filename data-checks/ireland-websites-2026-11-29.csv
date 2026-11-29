@@ -1,0 +1,119 @@
+id,name,website,note
+osm-r10062906,Bundoran Golf Club,https://bundorangolfclub.com/,"Club's own site, loads with matching title"
+osm-r14172645,Buncrana Golf Club,https://buncranagolfclub.ie/,"Club's own site, .com redirects here"
+osm-r14445839,Citywest Golf Club,https://www.citywesthotel.com/,Hotel's own site with golf club pages in search index; could not load it from here
+osm-r16686793,Connemara Isles Golf Course,,Listed domain connemaraislesgolf.com does not resolve or is down
+osm-r19313795,Faughan Valley Golf Centre,,Listed domain faughanvalleygolfclub.co.uk has a mismatched certificate and could not be verified
+osm-r1994409,Clongowes Wood Golf Course,,School course with no club website of its own; only pages on the college site
+osm-r3177442,Scarke Golf Course,https://www.scarkegolf.com/,"Club's own domain, indexed as Scarke Golf; blocks automated fetch"
+osm-r3884429,Galway Golf Course,https://galwaygolf.com/,Galway Golf Club at Blackrock beside Knocknacarra
+osm-r4199613,Corrstown Golf Course,https://www.corrstowngolfclub.com/,"Club's own site, mentions Corrstown throughout"
+osm-r4447470,Roganstown Golf and Country Club,https://www.roganstown.com/,Hotel and country club's own site; blocks automated fetch but indexed with golf pages
+osm-r4452512,Kilrush Golf Club,https://kilrushgolfclub.com/,Club's own site indexed with 2026 content; connection reset when fetched here
+osm-r4551692,Knightsbrook Golf Club,https://www.knightsbrook.com/,Hotel and golf resort's own site
+osm-r4560506,Killeen Castle Golf Club,https://www.killeencastle.com/,Resort's own site with golf content
+osm-r4660775,Mount Ober Golf Club,,No working site found; reported as now FootGolf only
+osm-r4663741,Gort Golf Course,https://www.gortgolfclub.ie/,"Club's own site, gortgolf.com redirects here"
+osm-r5647782,Clones Golf Club,https://www.clonesgolfclub.com/,"Club's own site, mentions Monaghan"
+osm-r5691501,Rossmore Golf Club,https://rossmoregolfclub.ie/,Club's own site with matching title
+osm-r5948491,Youghal Golf Course,https://www.youghalgolfclub.com/,"Club's own site, title names East Cork"
+osm-r6167831,Blarney Golf Resort,,blarneygolfresort.com is now a parked lander page
+osm-w1012779914,Roscrea Golf Club,https://www.roscreagolfclub.ie/,Club's own site in search index; certificate error when fetched here
+osm-w1025126814,Slievenamon Golf Club,,Listed domains are parked or redirect to an adventure centre
+osm-w1058367211,Carlow Golf Centre,,No own website found
+osm-w1083480521,Carrick-on-Suir Golf Club,https://carrickgolfclub.net/,Club's own site with matching title; .com is parked
+osm-w115737954,Glenlo Abbey Golf Course,https://www.glenloabbeyhotel.ie/,Hotel's own site for its estate course
+osm-w1180194064,Cabra Castle Golf Course,https://www.cabracastle.com/,Hotel's own site; blocks automated fetch but indexed
+osm-w1225317294,Nuremore Hotel & Country Club,https://www.nuremore.com/,Hotel's own site with golf pages in search index; certificate error when fetched here
+osm-w1281233831,Mahee Island Golf Course,,Listed domains now a betting site or a repurposed blog
+osm-w128991232,Muskerry Golf Course,https://www.muskerrygolfclub.com/,"Club's own site, Carrigrohane near Tower"
+osm-w1292189673,Ardminnan Golf Club,,No own website found
+osm-w135746746,Waterville Golf Links,https://watervillegolflinks.ie/,"Club's own site, indexed with golf pages"
+osm-w139316211,Ballyclare Golf Course,http://ballyclaregolfclub.com/,Club's own domain in search index but https fails and some pages carry spam
+osm-w1411403912,Blackwood Golf Centre,,No working own website found
+osm-w147857967,Glenmalure Golf Club,,glenmaluregolf.com now a generic golf tips blog
+osm-w1482465908,Doohoma Golf Course,,No own website found
+osm-w150936757,Cahir Park Golf Club,https://cahirgolfclub.com/,Club's own site with 2026 news; cahirparkgolfclub.com is now a casino site
+osm-w1523481160,Woodpark Golf Course,,No own website found
+osm-w1533530308,Ballinamore Golf Club,https://www.ballinamoregolf.club/,"Club's own site, indexed with club pages"
+osm-w164370705,Borris Golf Course,https://borrisgolfclub.com/,Club's own site with matching title
+osm-w170568534,Killerig Golf Course,https://killerig-golf.ie/,Club's own site with matching title
+osm-w172597638,Esker Hills Golf Club,https://eskerhillsgolf.com/,"Club's own site, title names Tullamore"
+osm-w177858902,Mountbellew Golf Club,https://mountbellewgolfclub.ie/,Club's own site with matching title
+osm-w187497172,Strokestown Golf Club,https://www.strokestowngolfclub.com/,Club's own site with matching title
+osm-w194514560,Oughterard Golf Club,https://oughterardgolfclub.com/,Club's own site with matching title
+osm-w195048650,Templemore Golf Club,http://templemoregolfclub.ie/,Club's own site with 2026 news; https certificate has expired
+osm-w196205642,Roscommon Golf Club,https://www.roscommongolfclub.ie/,"Club's own domain, loads"
+osm-w198386249,Massereene Golf Club,https://www.massereenegc.com/,"Club's own site, indexed with club pages"
+osm-w199381062,Castlebar Golf Course,https://castlebargolfclub.ie/,Club's own site with matching title
+osm-w205278092,Ballykisteen Golf Club,https://www.ballykisteenhotel.com/,Hotel's own site with golf pages
+osm-w207478953,Delvin Castle Golf Club,,Listed domain delvincastlegolf.com does not resolve or is down
+osm-w208238785,Spanish Point Golf Club,https://www.spanishpointgolfing.com/,Club's own site with matching title
+osm-w217936677,Ross Golf Course,https://rossgolfcourse.ie/,"Course's own site, nine holes at Killarney Racecourse"
+osm-w217937588,County Sligo Golf Club,https://countysligogolfclub.ie/,Club's own site with matching title
+osm-w220186317,Ballinasloe Golf Club,https://www.ballinasloegolfclub.ie/,Club's own site in search index; blocks automated fetch
+osm-w221327757,Ashbourne Golf Club,https://www.ashbournegolfclub.ie/,Club's own site
+osm-w221824988,Woodstock Golf and Country Club,https://woodstockgolfclub.com/,"Club's own site, mentions Ennis"
+osm-w22948942,Hollystown Golf Club,,hollystown.com now redirects to an unrelated spam page
+osm-w23527595,Lucan Golf Club,https://lucangolfclub.ie/,Club's own site with matching title
+osm-w23564638,Grange Golf Club,https://www.grangegolfclub.ie/,"Club's own site, Rathfarnham"
+osm-w238184046,Greenmount Golf Club,,"greenmountgolfclub.co.uk is a namesake in Bury, England"
+osm-w24033779,Edmondstown Golf Club,https://edmondstowngolfclub.ie/,Club's own site; title matches
+osm-w262317797,Dunmore Demesne Golf Club,https://ddgc.ie/,Club's own site; page names Dunmore Demesne Golf Club on Tuam Road
+osm-w263841644,Moyvalley,https://www.moyvalley.com/,Moyvalley Hotel and golf resort's own site
+osm-w264029639,Rockwell 9 Hole Golf Course,,Course at Rockwell College; no dedicated club site found
+osm-w26472787,Leopardstown Golf Centre,https://www.leopardstowngolfcentre.com/,Centre's own site; title matches
+osm-w272632947,Thurles Golf Club,https://thurlesgolfclub.ie/,Club's own site; .com redirects here
+osm-w277859633,Nenagh Golf Club,https://nenaghgolfclub.ie/,Club's own site; the .com domain now redirects to an unrelated gambling site
+osm-w278510875,Oldthort 9 Hole Golf Club,,No official website found
+osm-w281389260,Mountain View Golf Course,,Listed domain mviewgolf.com is parked and for sale
+osm-w28513446,Newlands Golf Course,https://www.newlandsgolfclub.com/,Club's own site; title matches
+osm-w28921961,Carrickmines Golf Course,https://carrickminesgolfclub.ie/,Club's own site; title matches
+osm-w29293609,Rathfarnham Golf Club,https://www.rathfarnhamgolfclub.ie/,Club's own site; title matches
+osm-w31364578,Mahon Golf Club,https://www.mahongolfcourse.ie/,Mahon Golf Course's own site in Cork
+osm-w33696339,Westmanstown Golf Club,https://westmanstowngolfclub.ie/,Club's own site; title matches
+osm-w33724646,European Club Golf Course,https://brittasbayclub.ie/,Renamed Brittas Bay Club in 2026; theeuropeanclub.com redirects here
+osm-w33793611,Gold Coast Golf Course,https://www.goldcoastgolfclub.com/,Club's own site; title names Gold Coast Dungarvan
+osm-w351893743,Ballyheigue Castle Golf Club,https://www.ballyheiguecastlegolfclub.com/,Club's own site; title matches
+osm-w351897616,Tralee Golf Club,https://traleegolfclub.com/,Club's own site; title matches
+osm-w35290051,Powerscourt Golf Club,https://powerscourtgolfclub.com/,Club's own site; page names Powerscourt Golf Club
+osm-w35766293,Burrow Golf Course,,Par 3 course possibly part of Stepaside Golf Centre; link not certain
+osm-w361229820,Summerhill Golf Course,https://www.summerhillgolfclub.com/,Domain listed by Irish Golf Guide; site live but behind a Cloudflare check so content not read
+osm-w374573641,Rathsallagh,https://www.rathsallagh.com/,Rathsallagh House hotel's own site with golf section
+osm-w37794554,Mount Wolseley Golf Course,https://www.mountwolseley.ie/,Mount Wolseley hotel and golf resort's own site
+osm-w385423551,The Manor House & Golf Course,https://www.manorhousekilrea.com/,Manor House Kilrea's own site
+osm-w392081117,Ormeau Golf Club,https://ormeaugolfclub.com/,Club's own site; title matches
+osm-w39524604,Greenacres Golf Course,https://www.greenacresgolfcentre.co.uk/,Greenacres Golf Centre's own site
+osm-w399489265,Fermoy Golf Club,https://fermoygolfclub.ie/,Club's own site; title matches
+osm-w40002031,Whitehead Golf Club,https://whiteheadgolfclub.com/,Club's own site; mentions Islandmagee
+osm-w40787893,Wicklow Golf Course,https://www.wicklowgolfclub.ie/,Club's own site; title matches
+osm-w42733614,Black Bush Golf Club,https://blackbushgolfclub.ie/,Club's own site; title matches
+osm-w42946158,Roundwood Golf Club,,Listed domain roundwoodgolf.com does not respond
+osm-w441622159,Burnfield House Golf Club,,No working website found; one listing says closed
+osm-w44326548,Tramore Golf Club,https://tramoregolfclub.com/,Club's own site; title matches
+osm-w455514544,Rosapenna Golf Course,https://rosapenna.ie/,Rosapenna Hotel and Golf Resort's own site
+osm-w47219013,Kilkea Castle Golf Course,https://www.kilkeacastle.ie/,Kilkea Castle hotel's own site
+osm-w496236823,Ballyneety Golf Club,https://ballyneetygolfclub.ie/,Club's own site; the old .com domain now shows a casino
+osm-w508141751,Newtownstewart Golf Club,,Listed .com domain shows a hosting placeholder or redirects elsewhere
+osm-w50897169,Castleknock Golf and Country Club,https://castleknockgolfclub.ie/,Castleknock Golf Club's own site
+osm-w51228052,Swords Open Golf Course,,Listed domain returns 403 Forbidden; could not confirm
+osm-w524320659,Belturbet Golf Course,,No official website found
+osm-w533920226,Ashwoods Golf Centre,,No official website found
+osm-w542436987,Moyola Park Golf Club,,Listed domain moyolapark.com now hosts an unrelated gambling site
+osm-w57736618,Craddockstown Golf Course,https://craddockstown.com/,Club's own site; title matches
+osm-w582655802,Stackstown Golf Club,https://www.stackstowngolfclub.ie/,Club's own site; title matches
+osm-w627562357,Ronan Valley Golf Course,https://ronanvalley.com/,Club's own site; gives Magherafelt address
+osm-w62763512,Portlaoise Golf Club,https://www.portlaoisegolfclub.com/,Club's own site; title matches
+osm-w65203553,Tandragee Golf Course,,Listed domain tandragee.co.uk returns a server error
+osm-w671265984,Carnfunnock Golf Course,,Council run course in a country park; no own site and park closed for redevelopment
+osm-w675140315,Clonakilty Golf Club,https://clonakiltygolfclub.ie/,Club's own site; title matches
+osm-w685642318,Shannon Golf Club,https://www.shannongolfclub.ie/,Club's own site; title matches
+osm-w69691359,Dunmore East Golf Club,,Listed .ie domain now a golf betting site
+osm-w713048827,Laytown & Bettystown Links Golf Club,https://landbgolfclub.ie/,Club's own site; title matches
+osm-w71366764,Dungarvan Golf Club,https://www.dungarvangolfclub.com/,Club's own site; title matches
+osm-w71604727,Tulfarris Hotel and Golf Resort,https://www.tulfarrishotel.com/,Resort's own site; tulfarris.com redirects here
+osm-w75592042,Abbeyleix Golf Club,https://abbeyleixgolfclub.ie/,Club's own site; title matches
+osm-w8025484,Spawell Golf Course,,No working official site found; spawell.ie does not respond
+osm-w87249902,Enniscrone Golf Club,https://enniscronegolf.com/,Club's own site; title matches
+osm-w898238919,Lismore Golf Club,https://www.lismoregolf.com/,Club's own site with Ballyin Lismore address; the .org domain is now unrelated
+osm-w98960980,K Club - The Palmer North,https://www.kclub.ie/,K Club resort's own site
