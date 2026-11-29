@@ -103,3 +103,13 @@ championships keep their fee, since one entry is one player.
 
 Most Irish clubs had not published their 2027 opens by late November (60 of them post opens only on
 BRS, which is never fetched). Run Ireland again in February, when the season's fixtures go up.
+
+## Closure check, 29 November 2026
+
+The 17 clubs in the two Cowork prompts were checked from web search results (pages could not be
+opened from the session). Results are in `closure-check-2026-11-29.csv`. Five were hidden on dated
+evidence: Caddington (closed October 2024 for rebuilding; show it again if it reopens), Kent & Surrey
+(site sold 2023), TFG Penketh (only the range left, May 2025), Marlay Park (shut since 2018) and
+Landscape House (the former Clonlara club). The other 12 stay visible as UNSURE; the Cowork prompts
+can still settle them. The duplicate Wollaton Park Golf Course (osm-w29402952) was also hidden in
+favour of Wollaton Park Golf Club (osm-w30546612).
