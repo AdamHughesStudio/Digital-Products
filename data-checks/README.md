@@ -116,6 +116,9 @@ favour of Wollaton Park Golf Club (osm-w30546612).
 On 29 November 2026 the duplicate Isle of Purbeck Golf Course (osm-w810833018, 500 m from the
 clubhouse, no holes, website or opens) was hidden in favour of Isle of Purbeck Golf Club
 (osm-r3883326, 27 holes), which covers both its courses.
+The same day Loch View Golf Course (osm-w24634056, Coatbridge) was hidden as a duplicate of
+Lochview Family Golf Centre (osm-n13966627809), 150 m away; its website, the council's
+Lochview Family Golf Centre page, was moved onto the entry that keeps the centre's own name.
 
 Cowork follow-up, 29 November 2026 (England, 10 clubs): hidden on dated evidence were Northolt
 (footgolf since 2017; clubhouse approved as a clinic 31 May 2024), Canons Court (closed 2014 per
