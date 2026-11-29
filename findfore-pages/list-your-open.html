@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>List your open | PlusFore</title>
+  <meta name="description" content="Run a golf club? Tell PlusFore about your open competitions and we’ll list them free for golfers across the UK and Ireland." />
+  <meta name="theme-color" content="#0F1A14" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://getplusfore.app/list-your-open" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/fonts.css" />
+  <link rel="stylesheet" href="/assets/legal.css" />
+  <link rel="stylesheet" href="/assets/opens.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="/" aria-label="PlusFore home"><img src="/assets/plusfore-logo-light.png" alt="PlusFore" width="1785" height="330" /></a>
+      <a class="topbar__back" href="/opens">See the opens</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <p class="eyebrow">For clubs</p>
+      <h1>List your <span class="mark">open</span></h1>
+      <p class="lede">Tell us about an open competition at your club and we’ll show it to golfers nearby, free.</p>
+    </div>
+
+    <div class="wrap content">
+      <section class="summary">
+        <h2>How it works</h2>
+        <ul>
+          <li>Send one open at a time. Entry stays with you: golfers follow your link to enter and pay the club.</li>
+          <li>We check every open against your club’s website or booking page before it goes live, usually within two working days.</li>
+          <li>Golfers who save your open get a reminder before entries open and before they close.</li>
+        </ul>
+      </section>
+
+      <form class="form" id="form" novalidate>
+        <h2>Your club</h2>
+        <div class="field">
+          <label for="club">Club name</label>
+          <input id="club" name="club" autocomplete="organization" required maxlength="120" list="club-list" />
+          <datalist id="club-list"></datalist>
+          <span class="hint" id="club-hint">Start typing and pick your club from the list.</span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" required maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="role">Your role <span class="hint">Optional, for example Club Secretary</span></label>
+            <input id="role" name="role" maxlength="80" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="hint">We only use this to ask about this open</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="160" />
+        </div>
+
+        <h2>The open</h2>
+        <div class="field">
+          <label for="title">Name of the open</label>
+          <input id="title" name="title" required maxlength="140" placeholder="For example Men’s Open Stableford" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="starts">Date</label>
+            <input id="starts" name="starts" type="date" required />
+          </div>
+          <div class="field">
+            <label for="ends">Last day <span class="hint">Only if it runs over several days</span></label>
+            <input id="ends" name="ends" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="gender">Who can enter</label>
+          <select id="gender" name="gender">
+            <option value="mixed">Anyone</option>
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="seniors" /> Seniors only</label>
+        <label class="check"><input type="checkbox" id="juniors" /> Juniors only</label>
+        <div class="field">
+          <label for="url">Link to enter or find out more</label>
+          <input id="url" name="url" type="url" inputmode="url" maxlength="500" placeholder="https://" required />
+          <span class="hint">Your opens page, entry form or booking page. We check the open against it.</span>
+        </div>
+        <div class="field">
+          <label for="details">Anything else <span class="hint">Optional: format, entry fee and whether it’s per person or per team, handicap limits</span></label>
+          <textarea id="details" name="details" maxlength="1000"></textarea>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+        <p class="small">By sending this you agree we can show the open in PlusFore and on this website. Our <a href="/privacy">privacy policy</a> explains how we handle your details.</p>
+        <button class="button" type="submit" id="send">Send the open</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>© PlusFore 2026</span>
+      <nav class="footer__links" aria-label="Site">
+        <a href="/opens">Opens</a>
+        <a href="/list-your-open" aria-current="page">List your open</a>
+        <a href="/support">Support</a>
+        <a href="/privacy">Website Privacy Policy</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Sends the open to PlusFore's database with the app's public key. The database function checks
+    // every field, caps how often it can be used and keeps your contact details private to us.
+    const API = 'https://dmdpywaljmowdylkgrzp.supabase.co/rest/v1';
+    const KEY = 'sb_publishable_qRXnkBeP_yV5ZTbEEj_Q2g_6EcXLXEt';
+    const headers = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+    const $ = (id) => document.getElementById(id);
+    const clubs = new Map();
+    let timer;
+
+    $('club').addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = $('club').value.trim();
+      if (q.length < 3 || clubs.has(q)) return;
+      timer = setTimeout(async () => {
+        const safe = q.replace(/[*,()]/g, ' ');
+        try {
+          const res = await fetch(`${API}/clubs?select=id,name,town&active=eq.true&name=ilike.*${encodeURIComponent(safe)}*&order=name&limit=12`, { headers });
+          const rows = await res.json();
+          const list = $('club-list');
+          list.innerHTML = '';
+          for (const c of rows) {
+            const label = c.town && !c.name.toLowerCase().includes(c.town.toLowerCase()) ? `${c.name}, ${c.town}` : c.name;
+            clubs.set(label, c.id);
+            const o = document.createElement('option');
+            o.value = label;
+            list.appendChild(o);
+          }
+        } catch (e) { /* the club can still be typed in full */ }
+      }, 250);
+    });
+
+    const today = new Date();
+    const iso = (d) => d.toISOString().slice(0, 10);
+    $('starts').min = iso(today);
+    $('starts').max = iso(new Date(today.getTime() + 500 * 86400000));
+
+    $('form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const status = $('status');
+      status.className = 'status';
+      if ($('website').value) return; // filled in by a robot
+      const missing = ['club', 'name', 'email', 'title', 'starts', 'url'].find((id) => !$(id).value.trim());
+      if (missing) {
+        status.className = 'status status--error';
+        status.textContent = 'Please fill in ' + $(missing).labels[0].firstChild.textContent.trim().toLowerCase() + '.';
+        $(missing).focus();
+        return;
+      }
+      if (!/^https?:\/\//i.test($('url').value.trim())) {
+        status.className = 'status status--error';
+        status.textContent = 'The link needs to start with https://';
+        $('url').focus();
+        return;
+      }
+      $('send').disabled = true;
+      status.textContent = 'Sending…';
+      const club = $('club').value.trim();
+      const body = {
+        club_name: club,
+        club_id: clubs.get(club) || null,
+        contact_name: $('name').value,
+        contact_email: $('email').value,
+        contact_role: $('role').value,
+        title: $('title').value,
+        starts_on: $('starts').value,
+        ends_on: $('ends').value || null,
+        gender: $('gender').value,
+        seniors: $('seniors').checked,
+        juniors: $('juniors').checked,
+        details: $('details').value,
+        page_url: $('url').value,
+      };
+      try {
+        const res = await fetch(`${API}/rpc/submit_open`, { method: 'POST', headers, body: JSON.stringify(body) });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message && res.status === 400 ? err.message : '');
+        }
+        status.textContent = 'Thank you. We’ll check it and let you know if we have a question. Send another below if you like.';
+        for (const id of ['title', 'starts', 'ends', 'details', 'url']) $(id).value = '';
+        $('seniors').checked = false;
+        $('juniors').checked = false;
+      } catch (e) {
+        status.className = 'status status--error';
+        status.textContent = (e.message ? e.message + '. ' : 'That didn’t send. ') + 'You can also email adam@adamhughes.studio.';
+      }
+      $('send').disabled = false;
+    });
+  </script>
+</body>
+</html>

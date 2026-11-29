@@ -126,6 +126,18 @@ async function onReport(db, ctx, id) {
   return sent;
 }
 
+/** A club has sent an open through the website: tell every admin, so it can be checked and published */
+async function onOpenSubmission(db, ctx, id) {
+  const { data: s } = await db.from('open_submissions').select('id, club_name, title, starts_on, created_at').eq('id', id).maybeSingle();
+  if (!s || !fresh(s.created_at)) return 0;
+  const { data: admins } = await db.from('admins').select('user_id');
+  let sent = 0;
+  for (const a of admins || []) {
+    sent += await ctx.deliver(a.user_id, 'reports', { title: `${clip(s.club_name, 60)} listed an open`, body: `${clip(s.title, 100)}, ${s.starts_on}. Check it in Competition leads.`, url: '/admin/leads' }, `opensub:${s.id}`);
+  }
+  return sent;
+}
+
 async function onMessage(db, ctx, id) {
   const { data: m } = await db.from('messages').select('*').eq('id', id).maybeSingle();
   if (!m || !fresh(m.created_at)) return 0;
@@ -282,6 +294,7 @@ module.exports = async (req, res) => {
     else if (body.type === 'friendships' && uuid.test(ref.requester) && uuid.test(ref.addressee)) sent = await onFriendship(db, ctx, ref.requester, ref.addressee);
     else if (body.type === 'reminders') sent = await onReminders(db, ctx);
     else if (body.type === 'reports' && uuid.test(ref.id)) sent = await onReport(db, ctx, ref.id);
+    else if (body.type === 'open_submissions' && uuid.test(ref.id)) sent = await onOpenSubmission(db, ctx, ref.id);
     else return res.status(400).json({ error: 'Unknown event' });
     return res.status(200).json({ ok: true, sent });
   } catch (e) {

@@ -16,3 +16,19 @@ Ireland and Ireland get a page each once they have at least 5 opens.
 
 `FORM_LIVE` turns the "List your open" links from email into the website form. Set it to True once
 migration `findfore-app/supabase/migrations/0027_open_submissions.sql` is applied.
+
+## List your open form
+
+`list-your-open.html` is the form clubs use to send an open. It is kept here, not in `findfore/`,
+until migration 0027 is applied, so it can't be found half working. To switch it on:
+
+1. Apply `findfore-app/supabase/migrations/0027_open_submissions.sql` (creates `open_submissions`
+   and `submit_open`, and lets `review_leads` publish club submissions as "Listed by the club.").
+2. Copy `list-your-open.html` into `findfore/`, add `https://getplusfore.app/list-your-open` to
+   `findfore/sitemap.xml`, set `FORM_LIVE = True` in `build_opens_pages.py` and rebuild the pages.
+3. Add a short section to `findfore/privacy.html`: the form sends the club, contact name, email,
+   role and open details to our database (Supabase), they're used only to check and list the open,
+   and only admins can see the contact details. Update its Last updated date.
+
+Each submission becomes a competition lead (source `club-form`) on the app's Competition leads
+screen, which shows who sent it. Admins get a push notification when one arrives.
