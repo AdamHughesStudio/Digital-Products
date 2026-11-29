@@ -137,3 +137,16 @@ hacked) and Summerhill (a security check stopped the page being read). Hotel cou
 hotel's own site. The European Club's site now redirects to brittasbayclub.ie: the club says it
 was renamed Brittas Bay Club in 2026 and the course is closed until spring 2027. Its name in the app
 is unchanged until the club's own pages confirm the new one.
+
+## London, the South East and the East of England, second pass, 29 November 2026
+
+Homepages that failed were retried, fixtures pages were read, clubs with no opens link were searched
+through their own menus and sitemap, and pages with nothing future were fetched again. 39 opens at
+10 clubs were added (11 December 2026 to 27 October 2027): Walton Heath, Crowborough Beacon, Kings
+Hill, Westerham, Royston, North Shore, East Herts, Essendon, The Drift and one more in Essex.
+Held back: Hunstanton's 7 (the page's "Thursday 25th November 2026" is a Wednesday, so it may be a
+relabelled 2021 list; check again in the new year), Cooden Beach's "Ladies Open 2026 (Pairs)" (the
+title's year disagrees with its 2027 date) and two Royston scrambles whose pages don't say visitors
+can enter. Ifield's page says the club closes in April 2027 for housing: hide it then. Magdalene
+Fields (Berwick-upon-Tweed) is filed under London and the South East by mistake and belongs to the
+North East run.
