@@ -51,3 +51,17 @@ All 158 Welsh clubs were searched with `candidates3.py`, in two runs. 121 had ca
 Titles ruled out a course in Scotland for Clays (Cluny Clays), the Silver Birch course for Abergele, Parc Garnant's clubhouse for Brecon, Caerleon's rugby club, Puerto Rico and Sussex courses for Beach Golf Course, and a cake for both Fore clubs. Photos that showed a squirrel, a ruined mill, a digger, a minigolf course, a street sweeper or a road sign were left out, as were two old black and white views of Llandrindod Wells. Coordinates on Commons confirmed the doubtful picks for Abergele, Merthyr Tydfil and Langland Bay. Earlswood was added later, once Geograph placed one of its photos in Neath Port Talbot; its other photo turned out to be Earlswood in Surrey. Castell Coch, Castell Heights and the clubs Cowork marked as unsure got no photo.
 
 In the second run, titles ruled out Tydd St Giles in Cambridgeshire for St Giles, Pitreavie in Fife and birch trees for Silver Birch, Wiltshire courses for Ridgeway, fields and woodland for the Rolls of Monmouth, and a park pitch and putt for Pontypridd. Geograph placed The Grove's only course photo at Chandler's Cross in Hertfordshire, so it was left out. Geograph also confirmed that the photos chosen for Whitehall, Ridgeway, Tredegar Park, Wrexham, Rhuddlan, Radyr, Rhyl and Tenby were taken in the right part of Wales.
+
+## England, from 28 November 2026
+
+1,867 English clubs without a photo are being searched with `candidates4.py`, which does the same search as `candidates3.py` but waits and retries when Wikimedia rate limits it, so it can run for hours alongside the downloads. The search and downloads are slow (about 70 clubs an hour), so clubs are reviewed in batches as their thumbnails arrive:
+
+1. `mkwork.py candidates.jsonl workN [earlier cands.json ...]`: clubs with candidates not in an earlier batch, their top 6, and the thumbnail list for `fetch.sh`.
+2. `mkpart.py workN partM [done.json]`: the clubs whose thumbnails have all downloaded, as `cands.json` and `thumbs.json`.
+3. `sheets2.py` and `titles.py partM`: contact sheets, and each sheet's titles, distances and whether the club is named.
+4. Agents follow `REVIEW-RULES.md` (the rules above, plus: a pick must name the club or be within 800 m, and a photo with no location is only used if its title names the club and there's no well-known namesake).
+5. Doubtful picks are checked again, then `build_photos.py` and `mksql.py` write the update, which only fills clubs that are active and have no photo.
+
+By 29 November, 845 clubs had been reviewed and 625 got a photo, including Sunningdale, Wentworth's neighbours The Berkshire and Swinley Forest, Royal Lytham, Royal Liverpool, Ganton, Hartlepool and Royal Ashdown Forest. Titles ruled out neighbours and namesakes: Tyrrells Wood for The Leatherhead Club, Pitcheroak for Redditch, Tapton for Chesterfield, Effingham Park for Effingham, Hillside for Southport and Ainsdale, Formby for Formby Ladies, Bracken Ghyll for Ghyll, Broome Manor for Swindon (Staffordshire), Werneth Low for Werneth, Cotswold Hills for Ullenwood Manor, courses in Oregon, Switzerland and New York, an Augusta postcard for Boston, and a football ground for Walsall. Robin Hood, Hoylake, Horton Park and Wirral Ladies got no photo because the titles could belong to another club. Seven picks were for clubs already hidden as closed, so they were skipped.
+
+Wollaton Park is listed twice (`osm-w29402952` and `osm-w30546612`, same website); both have the same photo until one is hidden.
