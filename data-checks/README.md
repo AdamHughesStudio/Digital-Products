@@ -113,3 +113,11 @@ evidence: Caddington (closed October 2024 for rebuilding; show it again if it re
 Landscape House (the former Clonlara club). The other 12 stay visible as UNSURE; the Cowork prompts
 can still settle them. The duplicate Wollaton Park Golf Course (osm-w29402952) was also hidden in
 favour of Wollaton Park Golf Club (osm-w30546612).
+
+Cowork follow-up, 29 November 2026 (England, 10 clubs): hidden on dated evidence were Northolt
+(footgolf since 2017; clubhouse approved as a clinic 31 May 2024), Canons Court (closed 2014 per
+Golf's Missing Links) and Norton (closed 2016 per Persimmon's September 2025 planning statement).
+Ratcliffe on Soar stays visible: Cowork marked it closed, but only because the power station shut
+on 30 September 2024, with no dated notice about the course. Still unsure, and each needs a phone
+call: Highbullen (The Mole Resort, leans open), Clowance, Essington, Belford, Sawdon Pines and
+Wessex Downs.
