@@ -10,6 +10,7 @@ Rules:
 - Golf course or clubhouse photos only. No car parks, roads, signs, snow, people close up, maps, scorecards, buildings that aren't the clubhouse, or views where the course isn't clearly the subject.
 - Nothing closed or out of date: no former, disused or boarded-up clubhouses, no old black and white photos or postcards, no course that has since closed or been renamed.
 - Check the title as well as the picture. Reject if the title shows a different place or a neighbouring club's course (a namesake elsewhere, a different named course). A pick must either be named=True (title or description names the club) or be within 800 m.
-- Pick the clearest, most attractive photo that meets the rules. A placeholder is better than a poor or doubtful photo: when unsure, choose none.
+- Of the photos that meet the rules, pick the highest quality one: sharp, well lit, in colour, with the course filling the frame. The ideal is a green with the flag in, then a fairway or tee view down a hole, then the clubhouse with the course around it. A sharp clubhouse photo beats a blurred or murky green.
+- A placeholder is better than a poor or doubtful photo: when unsure, or when every candidate is blurred, dark, tiny or badly framed, choose none.
 
 Write your result as a JSON object mapping club id to the 1-based candidate number, including ONLY clubs that get a photo. Then reply with how many clubs got a photo and a short list of notable rejections by title reason (namesakes, wrong course), one line each.
