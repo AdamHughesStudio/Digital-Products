@@ -113,6 +113,9 @@ evidence: Caddington (closed October 2024 for rebuilding; show it again if it re
 Landscape House (the former Clonlara club). The other 12 stay visible as UNSURE; the Cowork prompts
 can still settle them. The duplicate Wollaton Park Golf Course (osm-w29402952) was also hidden in
 favour of Wollaton Park Golf Club (osm-w30546612).
+On 29 November 2026 the duplicate Isle of Purbeck Golf Course (osm-w810833018, 500 m from the
+clubhouse, no holes, website or opens) was hidden in favour of Isle of Purbeck Golf Club
+(osm-r3883326, 27 holes), which covers both its courses.
 
 Cowork follow-up, 29 November 2026 (England, 10 clubs): hidden on dated evidence were Northolt
 (footgolf since 2017; clubhouse approved as a clinic 31 May 2024), Canons Court (closed 2014 per
