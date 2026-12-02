@@ -81,7 +81,7 @@ Shown above the description, and can be changed at any time without a new releas
 | Price | Free |
 | Availability | United Kingdom and Ireland only to start |
 | Copyright | 2026 Adam Hughes Studio |
-| Age rating | Answer the questionnaire honestly: user-generated content and messaging between users mean Apple will rate it 13+ or similar, whatever minimum age the terms set |
+| Age rating | **18+.** PlusFore is only for adults: the terms require users to be 18 or over, sign-up asks people to confirm it, and the app lets adults message strangers and arrange to meet them. Apple: answer the questionnaire honestly (unrestricted user to user messaging, user generated content, meeting people), then use the age rating override to choose 18+. Google Play: answer the IARC questionnaire to match an 18+ service, saying users can interact and message each other and that it involves meeting strangers, and set the target audience to 18 and over only. A lower rating would put the app in front of children the terms exclude, and would bring extra duties under the Online Safety Act and the Children's Code (see legal-drafts/online-safety-assessments.md) |
 | Content rights | PlusFore shows club photos from Wikimedia Commons under their licences. Answer "Yes, it contains third-party content, and I have the rights" |
 
 ## App Review information

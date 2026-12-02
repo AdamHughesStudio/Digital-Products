@@ -110,11 +110,11 @@ export function SignIn({ mode, onBack, onSignedIn }: { mode: 'signup' | 'login';
                   onPress={() => { haptic.select(); setAgreed(!agreed); }}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: agreed }}
-                  accessibilityLabel="I agree to the PlusFore terms of use and privacy policy"
+                  accessibilityLabel="I’m 18 or over and agree to the PlusFore terms of use and privacy policy"
                   style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginTop: space.lg }}>
                   <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={agreed ? colors.sageDeep : colors.textMuted} />
                   <T variant="small" color={colors.textMuted} style={{ flex: 1 }}>
-                    I agree to the{' '}
+                    I’m 18 or over and agree to the{' '}
                     <T variant="smallStrong" color={colors.text} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/legal/terms' as never)}>terms of use</T>
                     {' '}and{' '}
                     <T variant="smallStrong" color={colors.text} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/legal/privacy' as never)}>privacy policy</T>

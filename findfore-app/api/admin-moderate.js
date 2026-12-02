@@ -1,5 +1,6 @@
 /**
- * Admins only: act on a report. Banning stops the golfer signing in for good; a phone they are
+ * Admins only: act on a report. Banning stops the golfer signing in for good, takes their photo
+ * down, hides their profile and cancels games they were hosting; a phone they are
  * already signed in on loses access within the hour, when its sign in next renews. Their open
  * reports are marked as dealt with. The caller's own sign in token is
  * checked, and they must be listed in the admins table, before anything happens.
@@ -30,6 +31,14 @@ module.exports = async (req, res) => {
   // about a hundred years: Supabase has no permanent ban, so this is as good as one
   const { error: banError } = await admin.auth.admin.updateUserById(golferId, { ban_duration: '876000h' });
   if (banError) return res.status(502).json({ error: 'Could not ban this golfer' });
+  // take their content down too: the photo goes, and games they were hosting are cancelled
+  // (golfer_profiles already hides banned golfers from everyone else)
+  const { data: prof } = await admin.from('profiles').select('photo_path').eq('id', golferId).maybeSingle();
+  if (prof && prof.photo_path) {
+    await admin.storage.from('avatars').remove([prof.photo_path]).catch(() => {});
+    await admin.from('profiles').update({ photo_path: null }).eq('id', golferId);
+  }
+  await admin.from('games').update({ cancelled: true }).eq('host_id', golferId).eq('cancelled', false).gt('tee_time', new Date().toISOString());
   await admin.from('reports').update({ status: 'actioned', resolved_at: new Date().toISOString(), resolved_by: who.user.id, resolution: (note || 'Banned').slice(0, 500) })
     .eq('reported', golferId).eq('status', 'open');
   return res.status(200).json({ ok: true });

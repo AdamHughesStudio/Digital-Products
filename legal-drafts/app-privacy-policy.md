@@ -4,7 +4,7 @@
 > This is a plain-English draft, not legal advice; it is worth having a solicitor or a service such
 > as the ICO's own guidance check it before launch.
 
-Last updated 22 November 2026
+Last updated 2 December 2026
 
 ## The short version
 
@@ -13,9 +13,10 @@ Last updated 22 November 2026
 - Other golfers see your profile (name, photo, handicap, home club if you choose to show it, the area
   you play in) and anything you post in a game or send them. Nobody sees your email address.
 - If you let it, PlusFore uses your phone's location while you search, to show what's near you.
-  That stays on your phone: we don't store it or show it to anyone.
-- We never sell your details. We use analytics to improve the app and show adverts to keep it free,
-  and we ask your permission before using anything that tracks you or personalises adverts.
+  Your phone's location service (Apple or Google) turns it into a town name. We don't store your
+  position, save it to your account or show it to anyone.
+- We never sell your details. We don't use analytics or advertising tools in the app. If we add any,
+  we'll update this policy and ask for your consent where the law requires it.
 - You can delete your account in the app at any time, which removes your profile, games, messages
   and everything else linked to it.
 - Questions or requests: email adam@adamhughes.studio.
@@ -56,29 +57,23 @@ getplusfore.app/privacy.
 - **Your current location, only if you allow it.** The first time you search, or tap the location
   button on the map, PlusFore asks whether it can use your location, and your phone asks you to
   confirm. If you agree, the app works out distances from where you are to games, opens and clubs.
-  This happens on your phone: your location isn't sent to us, stored, or shown to other golfers,
-  and it's forgotten when you close the app. You can turn it off at any time in your phone's
-  settings, and you can always search from your chosen town instead.
+  To show you a place name, your phone's own location service (Apple on iPhone, Google on Android)
+  turns your position into a town name, so Apple or Google receives it under their own privacy
+  policies. Your position and that town aren't sent to us, saved to your account or shown to other
+  golfers, and they're forgotten when you close the app. Your account only keeps the base town you
+  chose yourself. You can turn location off at any time in your phone's settings, and you can always
+  search from your chosen town instead.
 - **Notification settings and a notification token** for each phone you sign in on, so we can send
   you the notifications you've turned on.
 
-### Analytics
-To understand how PlusFore is used and fix problems, we use Google (Firebase) and
-Meta. It records things like which screens are opened,
-which buttons are tapped, crashes, your device model and operating system, and an identifier for your
-install. We use it to improve PlusFore. Meta may also use it to measure adverts, but only if you agree to personalised adverts. Where the law needs your consent for
-this, we ask first, and you can change your mind in Profile, then Privacy.
+### Analytics and advertising
+We don't use analytics or advertising tools in the app, and nothing in it tracks you across other
+apps or websites. If we add any, we'll update this policy and ask for your consent where the law
+requires it. Your choices in Profile, then Privacy are saved with your account so we can follow them
+if that ever changes.
 
-### Advertising
-PlusFore shows adverts, from Google (AdMob) and Meta (Audience Network), and clubs can pay to
-promote their competitions (these are always labelled "Promoted").
-- **Adverts that aren't personalised** use only basic information such as the app you're in and your
-  rough area, worked out from your IP address.
-- **Personalised adverts** use information about how you use apps and websites, and an advertising
-  identifier, to choose adverts more likely to interest you. We only allow this if you agree. On
-  iPhone, you're asked through Apple's "Allow tracking?" prompt; in the UK and Ireland you're also
-  asked through our consent screen. You can change your choice at any time.
-- We never give advertisers your name, email address, messages or the location from your phone.
+Clubs can pay to promote their competitions in PlusFore. These listings are always labelled
+"Promoted" and use no information about you.
 
 ### Information we don't collect
 We don't collect your contacts, payment details or anything from other apps.
@@ -87,14 +82,11 @@ We don't collect your contacts, payment details or anything from other apps.
 
 | Purpose | Information | Lawful basis |
 | --- | --- | --- |
-| Showing what's near your current location, if you allow it (on your phone only) | Device location | Consent, which you can withdraw in your phone's settings |
+| Showing what's near your current location, if you allow it (worked out on your phone, with the town name from Apple or Google) | Device location | Consent, which you can withdraw in your phone's settings |
 | Running your account and the app: showing games and competitions near you, matching golfers, chat, friends, notifications | Account, profile, games, messages, friends, saves, settings | Contract: it's needed to provide the service you signed up for |
 | Keeping PlusFore safe: reviewing reports, enforcing blocks, banning accounts that break our terms | Reports, blocks, and the content reported | Legitimate interests in protecting our users and the service |
 | Emails about your account, such as sign-in codes | Email address | Contract |
 | Fixing problems and keeping the service secure | Technical logs kept by our providers | Legitimate interests |
-| Analytics and crash reports | Usage, device and crash information | Consent where needed; otherwise legitimate interests in improving PlusFore |
-| Personalised adverts | Advertising identifier and usage information | Consent |
-| Adverts that aren't personalised | Rough area from your IP address, device type | Legitimate interests in keeping PlusFore free |
 | Meeting legal obligations | Whatever the law requires | Legal obligation |
 
 We don't make automated decisions about you that have legal or similarly significant effects.
@@ -117,9 +109,7 @@ instructions under a data processing agreement.
 | Supabase | Hosts the database, sign-in and profile photos, and sends sign-in codes by email | United Kingdom (London) |
 | Vercel | Hosts the web app and our server functions | United States, with servers worldwide |
 | Expo | Builds the apps and passes notifications to Apple and Google | United States |
-| Apple and Google | Deliver notifications to your phone | United States |
-| Google (Firebase) and Meta | Analytics and crash reports | United States, with servers worldwide |
-| Google (AdMob) and Meta (Audience Network) | Show adverts; each acts as a separate controller for personalised adverts | United States, with servers worldwide |
+| Apple and Google | Deliver notifications to your phone, and turn your phone's position into a town name if you let PlusFore use your location | United States |
 | KLIPY (Kikliko, Inc.) | Supplies GIFs when you search for one in chat; your search words are sent to them | United States |
 
 Club photos in the app come from Wikimedia Commons; your phone loads them from Wikimedia, which
@@ -144,7 +134,6 @@ Data Transfer Addendum, as set out in each provider's terms.
 - **Reports about you** are kept for 2 years after they're resolved.
 - **Accounts banned for breaking our terms:** we keep enough to stop the same person signing up again,
   for 2 years.
-- **Analytics:** for 14 months, then deleted or made anonymous.
 - **Technical logs:** for the short period our providers keep them, usually no more than 30 days.
 
 ## Your rights

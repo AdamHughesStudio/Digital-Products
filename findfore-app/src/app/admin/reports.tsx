@@ -12,7 +12,8 @@ import { supabase } from '@/lib/supabase';
 
 /**
  * Admins only: reports golfers have made about other golfers, newest first. Each can be dismissed,
- * or the golfer banned, which stops them signing in. Apple expects reports to be acted on within a
+ * or the golfer banned, which stops them signing in, takes their photo down and cancels their
+ * upcoming games. Each report shows a copy of their recent messages to the reporter and their bio. Apple expects reports to be acted on within a
  * day, and admins are sent a notification for each new one. The database enforces who can see these.
  */
 
@@ -23,6 +24,8 @@ interface Report {
   reason: string;
   note: string | null;
   created_at: string;
+  /** A copy of what was reported, taken by the database when the report came in */
+  evidence: { profile?: { bio?: string; photo_path?: string | null } | null; messages?: { id: string; body: string; created_at: string }[] } | null;
 }
 
 const REASON: Record<string, string> = {
@@ -56,7 +59,7 @@ export default function Reports() {
     if (!session.session) return setState('signed-out');
     const { data: admin } = await supabase.rpc('is_admin');
     if (!admin) return setState('not-admin');
-    const { data } = await supabase.from('reports').select('id, reporter, reported, reason, note, created_at').eq('status', 'open').order('created_at', { ascending: false }).limit(200);
+    const { data } = await supabase.from('reports').select('id, reporter, reported, reason, note, created_at, evidence').eq('status', 'open').order('created_at', { ascending: false }).limit(200);
     const rows = (data ?? []) as Report[];
     const ids = [...new Set(rows.flatMap((r) => [r.reported, r.reporter]).filter(Boolean))] as string[];
     if (ids.length) {
@@ -81,8 +84,18 @@ export default function Reports() {
     setReports((list) => list.filter((x) => x.id !== r.id));
   };
 
+  const removePhoto = (r: Report) =>
+    confirm('Take their photo down?', 'Their initials show in its place. They can add a new photo, which you can take down again.', 'Take down', async () => {
+      setBusy(r.id);
+      const { error } = await supabase.rpc('admin_remove_photo', { golfer: r.reported });
+      setBusy(null);
+      if (error) return toast('Couldn’t take the photo down', { icon: 'alert-circle-outline' });
+      haptic.success();
+      toast('Photo taken down', { icon: 'image-outline' });
+    });
+
   const ban = (r: Report) =>
-    confirm(`Ban ${names[r.reported] ?? 'this golfer'}?`, 'They won’t be able to sign in again, and every open report about them is closed.', 'Ban', async () => {
+    confirm(`Ban ${names[r.reported] ?? 'this golfer'}?`, 'They won’t be able to sign in again, their photo and profile are hidden, their upcoming games are cancelled and every open report about them is closed.', 'Ban', async () => {
       setBusy(r.id);
       const { data: session } = await supabase.auth.getSession();
       try {
@@ -127,6 +140,22 @@ export default function Reports() {
                 </Pressable>
                 <T variant="smallStrong" style={{ marginTop: 2 }}>{REASON[r.reason] ?? r.reason}</T>
                 {r.note ? <T variant="body" style={{ marginTop: space.sm }}>“{r.note}”</T> : null}
+                {r.evidence?.messages?.length ? (
+                  <View style={s.evidence}>
+                    <T variant="caption" color={colors.textMuted}>Their recent messages to the reporter</T>
+                    {r.evidence.messages.slice(0, 10).map((m) => (
+                      <T key={m.id} variant="small" style={{ marginTop: 4 }}>
+                        “{m.body}” <T variant="caption" color={colors.textFaint}>{timeAgo(m.created_at)}</T>
+                      </T>
+                    ))}
+                  </View>
+                ) : null}
+                {r.evidence?.profile?.bio ? (
+                  <View style={s.evidence}>
+                    <T variant="caption" color={colors.textMuted}>Their bio</T>
+                    <T variant="small" style={{ marginTop: 4 }}>{r.evidence.profile.bio}</T>
+                  </View>
+                ) : null}
                 <T variant="caption" color={colors.textMuted} style={{ marginTop: space.sm }}>
                   Reported by {r.reporter ? names[r.reporter] ?? 'a golfer' : 'a deleted account'} · {timeAgo(r.created_at)}
                 </T>
@@ -134,6 +163,9 @@ export default function Reports() {
                   <Button title="Dismiss" kind="ghost" size="md" disabled={busy === r.id} onPress={() => dismiss(r)} style={{ flex: 1 }} />
                   <Button title="Ban golfer" kind="danger" size="md" loading={busy === r.id} onPress={() => ban(r)} style={{ flex: 1 }} />
                 </Row>
+                {r.evidence?.profile?.photo_path ? (
+                  <Button title="Take their photo down" kind="ghost" size="md" disabled={busy === r.id} onPress={() => removePhoto(r)} style={{ marginTop: space.sm }} />
+                ) : null}
               </View>
             ))}
           </View>
@@ -145,4 +177,5 @@ export default function Reports() {
 
 const s = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: hair, borderColor: hairline, padding: space.lg },
+  evidence: { marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.page },
 });
