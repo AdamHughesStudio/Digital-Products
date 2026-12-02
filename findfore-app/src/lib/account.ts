@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
+import { resetEntered, resetReminders } from '@/data/events';
+import { resetSavedGames } from '@/data/saved-games';
 import { deleteCloudAccount, signOutCloud, type CloudResult } from '@/lib/cloud';
 import { unlinkPhoneFromAccount } from '@/lib/push';
 
@@ -37,6 +39,10 @@ export async function clearAccount(resetDemo: () => void, mode: 'signout' | 'del
     // nothing stored
   }
   resetDemo();
+  // lists kept outside the main state are emptied too, so the next account on this phone starts clean
+  resetSavedGames();
+  resetEntered();
+  resetReminders();
   // a session that ended by itself is explained on the welcome screen
   const to = mode === 'lost' ? '/welcome?signedout=1' : '/welcome';
   // the web app reloads so every on-device store starts empty too

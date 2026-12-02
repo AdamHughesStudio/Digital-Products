@@ -176,6 +176,8 @@ export interface RoundFeedback {
   showedUp?: boolean;
   thumbs?: 'up' | 'down';
   createdAt: string;
+  /** The account has it (or refused it for good); unsent feedback is tried again on the next sync */
+  sent?: boolean;
 }
 
 export interface AppState {

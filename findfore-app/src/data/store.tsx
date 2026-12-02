@@ -44,7 +44,11 @@ import {
   sendMessageCloud,
   clearChatCloud,
   reactCloud,
+  sendFeedbackCloud,
+  feedbackForAccount,
 } from '@/lib/social';
+import { syncEntered } from './events';
+import { syncSavedGames } from './saved-games';
 
 const STORAGE_KEY = 'findfore:state';
 export const ME = 'me';
@@ -78,6 +82,14 @@ export function myRequestFor(s: AppState, gameId: string) {
 
 export function gameChatId(gameId: string) {
   return `chat-game-${gameId}`;
+}
+
+/**
+ * A message hidden because I've blocked its sender: a game chat we're both still in keeps working
+ * for everyone else, but I don't see what they write there. The account hides it both ways.
+ */
+function hiddenByBlock(s: Pick<AppState, 'blockedIds'>, m: Pick<Message, 'conversationId' | 'senderId'>) {
+  return m.senderId !== ME && m.conversationId.startsWith(gameChatId('')) && s.blockedIds.includes(m.senderId);
 }
 
 export function directChatId(a: string, b: string) {
@@ -116,6 +128,22 @@ export function playingPartners(s: AppState, g: Game) {
     .filter((id, i, a) => id !== ME && !s.blockedIds.includes(id) && a.indexOf(id) === i)
     .map((id) => s.golfers[id])
     .filter(Boolean);
+}
+
+/**
+ * Real golfers the phone still refers to outside games and friends: saved, blocked, reported, in a
+ * chat or a notification, or rated after a round. The sync keeps these loaded.
+ */
+export function referencedGolfers(s: AppState): string[] {
+  const ids = new Set<string>([
+    ...s.savedGolferIds,
+    ...s.blockedIds,
+    ...s.reports.map((r) => r.golferId),
+    ...(s.feedback ?? []).map((f) => f.golferId),
+    ...Object.values(s.conversations).flatMap((c) => c.participantIds),
+    ...s.notifications.map((n) => n.golferId ?? ''),
+  ]);
+  return [...ids].filter((id) => id !== ME && isCloudId(id));
 }
 
 /** Requests and invites that need me to act */
@@ -206,6 +234,8 @@ interface Store {
   resetDemo: () => void;
   /** Load real golfers, games and requests from the account, replacing the last load */
   mergeCloud: (snap: CloudSnapshot, prevFriends: CloudFriends | null) => void;
+  /** Golfers found on the account (a search or a profile link) that the last load didn't include */
+  addCloudGolfers: (golfers: Golfer[]) => void;
   /** A message that has just arrived live from the account */
   receiveCloudMessage: (m: Message, gameId?: string, other?: string) => void;
   /** Show "typing" in a conversation for a few seconds */
@@ -789,6 +819,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       mutate((d) => {
         if (!d.blockedIds.includes(golferId)) d.blockedIds.push(golferId);
         d.savedGolferIds = d.savedGolferIds.filter((x) => x !== golferId);
+        // what they wrote in a game chat we share goes; unblocking brings it back with the next sync
+        d.messages = d.messages.filter((m) => !hiddenByBlock(d, m));
       });
       if (isCloudId(golferId)) blockCloud(golferId);
     },
@@ -830,13 +862,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [mutate],
   );
 
+  // Feedback goes to the account once its round is finished, and anything that didn't get there is
+  // tried again with the next sync (at most once a minute, one send at a time).
+  const feedbackSending = useRef(false);
+  const feedbackTriedAt = useRef(0);
+  const sendFeedback = useCallback(
+    (games?: string[], force = false) => {
+      const s = stateRef.current;
+      const finished = new Set([...(s.roundsDone ?? []), ...(games ?? [])]);
+      const due = (s.feedback ?? []).filter((f) => !f.sent && finished.has(f.gameId) && (!games || games.includes(f.gameId)) && feedbackForAccount(f));
+      if (!due.length || feedbackSending.current || (!force && Date.now() - feedbackTriedAt.current < 60000)) return;
+      feedbackSending.current = true;
+      feedbackTriedAt.current = Date.now();
+      sendFeedbackCloud(due)
+        .then((done) => {
+          if (!done.length) return;
+          mutate((d) => {
+            (d.feedback ?? []).forEach((f) => {
+              if (done.some((x) => x.gameId === f.gameId && x.golferId === f.golferId)) f.sent = true;
+            });
+          });
+        })
+        .finally(() => (feedbackSending.current = false));
+    },
+    [mutate],
+  );
+
   const finishRound = useCallback(
     (gameId: string) => {
       mutate((d) => {
         d.roundsDone = [...(d.roundsDone ?? []).filter((x) => x !== gameId), gameId];
       });
+      // kept privately on the account too, where PlusFore can spot repeated no shows
+      sendFeedback([gameId], true);
     },
-    [mutate],
+    [mutate, sendFeedback],
   );
 
   const dismissTip = useCallback(
@@ -923,7 +983,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           d.clearedAt = d.clearedAt ?? {};
           if ((d.clearedAt[r.conversationId] ?? '') < r.clearedAt) d.clearedAt[r.conversationId] = r.clearedAt;
         });
-        snap.messages.forEach((m) => !have.has(m.id) && m.createdAt > (d.clearedAt?.[m.conversationId] ?? '') && d.messages.push(m));
+        snap.messages.forEach((m) => !have.has(m.id) && m.createdAt > (d.clearedAt?.[m.conversationId] ?? '') && !hiddenByBlock(d, m) && d.messages.push(m));
         d.messages.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         snap.directChats.forEach(({ id, other }) => ensureConversation(d, id, [ME, other]));
         snap.reads.forEach((r) => {
@@ -932,6 +992,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
         d.cloudSyncedAt = nowIso();
       });
+      // saved games and entered competitions follow the account between phones
+      syncSavedGames();
+      syncEntered();
+      // round feedback that didn't reach the account last time
+      sendFeedback();
+    },
+    [mutate, sendFeedback],
+  );
+
+  const addCloudGolfers = useCallback(
+    (golfers: Golfer[]) => {
+      const fresh = golfers.filter((g) => isCloudId(g.id) && JSON.stringify(stateRef.current.golfers[g.id]) !== JSON.stringify(g));
+      if (!fresh.length) return;
+      mutate((d) => {
+        fresh.forEach((g) => (d.golfers[g.id] = g));
+      });
     },
     [mutate],
   );
@@ -939,7 +1015,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const receiveCloudMessage = useCallback(
     (m: Message, gameId?: string, other?: string) => {
       mutate((d) => {
-        if (d.messages.some((x) => x.id === m.id)) return;
+        if (d.messages.some((x) => x.id === m.id) || hiddenByBlock(d, m)) return;
         ensureConversation(d, m.conversationId, other ? [ME, other] : [m.senderId, ME], gameId);
         d.messages.push(m);
         if (m.senderId === ME) d.conversations[m.conversationId].lastReadAt[ME] = m.createdAt;
@@ -1046,13 +1122,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       dismissTip,
       resetDemo,
       mergeCloud,
+      addCloudGolfers,
       receiveCloudMessage,
       showTyping,
       deleteChat,
       restoreChat,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [clubsVersion, ready, state, typing, completeOnboarding, updateProfile, postGame, cancelGame, updateGame, leaveGame, removePlayer, requestToJoin, restoreRequest, withdrawRequest, respond, invite, openDirect, sendMessage, retryMessage, react, markRead, markNotificationsRead, toggleSaved, block, unblock, report, rateGolfer, finishRound, dismissTip, resetDemo, mergeCloud, receiveCloudMessage, showTyping, deleteChat, restoreChat],
+    [clubsVersion, ready, state, typing, completeOnboarding, updateProfile, postGame, cancelGame, updateGame, leaveGame, removePlayer, requestToJoin, restoreRequest, withdrawRequest, respond, invite, openDirect, sendMessage, retryMessage, react, markRead, markNotificationsRead, toggleSaved, block, unblock, report, rateGolfer, finishRound, dismissTip, resetDemo, mergeCloud, addCloudGolfers, receiveCloudMessage, showTyping, deleteChat, restoreChat],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

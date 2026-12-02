@@ -39,7 +39,7 @@ import { loadClubs } from '@/data/courses';
 import { addMatchedFriends, cloudFriendsNow, mergeCloudFriends, useFriends } from '@/data/friends';
 import { applyAccountPrefs, loadedNotificationPrefs, useNotificationPrefs } from '@/data/notification-prefs';
 import { refreshIfAllowed } from '@/lib/here';
-import { actionNeeded, directChatId, gameChatId, ME, StoreProvider, totalUnread, useStore } from '@/data/store';
+import { actionNeeded, directChatId, gameChatId, ME, referencedGolfers, StoreProvider, totalUnread, useStore } from '@/data/store';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -89,14 +89,17 @@ function AppStack() {
   );
 }
 
+/** The safety net check: often while live updates are down, rarely while they're flowing */
 const SYNC_EVERY = 30000;
+const SYNC_EVERY_LIVE = 120000;
 const CHAT_IDS: ChatIds = { ME, gameChatId, directChatId };
 
 /**
  * Keeps the phone in step with the account: the profile once per sign in, and real golfers, games,
- * requests, friends and messages on opening, every 30 seconds while open, on coming back to the
- * app, and straight after any change. New messages arrive live, and any change to games, requests
- * or friends prompts a reload, so the 30 second check is only a safety net.
+ * requests, friends and messages on opening, on coming back to the app, and straight after any
+ * change. New messages arrive live, and any change to games, requests or friends prompts a reload,
+ * so the regular check is only a safety net: every 2 minutes while live updates are connected,
+ * every 30 seconds while they aren't.
  */
 function CloudSync({ routesReady }: { routesReady: boolean }) {
   const { ready, me, state, updateProfile, mergeCloud, receiveCloudMessage, resetDemo } = useStore();
@@ -107,6 +110,16 @@ function CloudSync({ routesReady }: { routesReady: boolean }) {
   const profileSynced = useRef<string | null>(null);
   const busy = useRef(false);
   const again = useRef(false);
+  const lastSync = useRef(0);
+  const liveUp = useRef(false);
+  const liveDropped = useRef(false);
+  // what the sync needs from the phone without restarting on every change
+  const stateRef = useRef(state);
+  const meRef = useRef(me);
+  useEffect(() => {
+    stateRef.current = state;
+    meRef.current = me;
+  }, [state, me]);
   const hasMe = !!me;
   const id = session?.user.id ?? null;
 
@@ -178,8 +191,13 @@ function CloudSync({ routesReady }: { routesReady: boolean }) {
     // one at a time; a request made mid sync runs once more afterwards
     if (busy.current) return void (again.current = true);
     busy.current = true;
+    lastSync.current = Date.now();
     try {
-      const snap = await fetchSnapshot(CHAT_IDS);
+      const where = meRef.current?.location;
+      const snap = await fetchSnapshot(CHAT_IDS, {
+        near: where && Number.isFinite(where.lat) && Number.isFinite(where.lng) ? { lat: where.lat, lng: where.lng } : undefined,
+        keep: referencedGolfers(stateRef.current),
+      });
       if (snap) {
         mergeCloud(snap, cloudFriendsNow());
         mergeCloudFriends(snap.friends);
@@ -211,7 +229,10 @@ function CloudSync({ routesReady }: { routesReady: boolean }) {
       soon = setTimeout(sync, 250);
     });
     const visible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
-    const timer = setInterval(() => visible() && sync(), SYNC_EVERY);
+    // checks every 30 seconds whether a safety net sync is due; any other sync puts it back
+    const timer = setInterval(() => {
+      if (visible() && Date.now() - lastSync.current >= (liveUp.current ? SYNC_EVERY_LIVE : SYNC_EVERY) - 1000) sync();
+    }, SYNC_EVERY);
     const onShow = () => visible() && sync();
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onShow);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
@@ -226,11 +247,19 @@ function CloudSync({ routesReady }: { routesReady: boolean }) {
 
   useEffect(() => {
     if (!ready || !hasMe || !id) return;
-    return subscribeLive((row) => {
-      const m = toLocalMessage(row, CHAT_IDS);
-      if (m) receiveCloudMessage(m.message, m.gameId, m.other);
-    });
-  }, [ready, hasMe, id, receiveCloudMessage]);
+    return subscribeLive(
+      (row) => {
+        const m = toLocalMessage(row, CHAT_IDS);
+        if (m) receiveCloudMessage(m.message, m.gameId, m.other);
+      },
+      (connected) => {
+        // back after a drop: catch up on anything missed while it was down
+        if (connected && liveDropped.current) sync();
+        liveDropped.current = !connected && (liveUp.current || liveDropped.current);
+        liveUp.current = connected;
+      },
+    );
+  }, [ready, hasMe, id, receiveCloudMessage, sync]);
 
   useEffect(() => onCloudError((m) => toast(m, { icon: 'alert-circle-outline' })), [toast]);
 

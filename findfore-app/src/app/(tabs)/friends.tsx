@@ -16,6 +16,7 @@ import type { Golfer } from '@/data/types';
 import { distanceMiles, handicapLabel, NO_HANDICAP } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { shareMyProfile } from '@/lib/invite';
+import { searchGolfersCloud } from '@/lib/social';
 
 /** "today", "yesterday", "3 days ago", "2 weeks ago", "4 months ago" */
 function ago(iso: string) {
@@ -33,11 +34,13 @@ const shortClub = (name?: string) => name?.replace(/ Golf (Club|Course|Links)$/,
 
 export default function Friends() {
   const insets = useSafeAreaInsets();
-  const { state, me: profile, openDirect } = useStore();
+  const { state, me: profile, openDirect, addCloudGolfers } = useStore();
   const me = useNearMe(profile);
   const friends = useFriends();
   const toast = useToast();
   const [query, setQuery] = useState('');
+  // the query the account has answered for ('' while it's still looking), and whether it could be asked
+  const [answered, setAnswered] = useState<{ q: string; ok: boolean }>({ q: '', ok: true });
   const invite = async () => {
     if (!me) return;
     if ((await shareMyProfile(me)) === 'copied') toast('Your profile link is copied. Paste it to your golf friends.', { icon: 'link' });
@@ -72,6 +75,25 @@ export default function Friends() {
       : [];
     return { mine, playedWith, near, requests: friends.incoming.filter((r) => live(r.golferId)) };
   }, [state, friends, me]);
+
+  // Golfers already on the phone show straight away; a moment after typing stops, the account is
+  // searched for everyone else, and the golfers it finds join the list below.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.replace(/^@/, '').length < 2) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      const found = await searchGolfersCloud(q);
+      if (!live) return;
+      if (found?.length) addCloudGolfers(found);
+      setAnswered({ q, ok: found !== null });
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [query, addCloudGolfers]);
+  const searching = query.trim().replace(/^@/, '').length >= 2 && answered.q !== query.trim();
 
   const results = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -141,16 +163,22 @@ export default function Friends() {
 
           {query.trim() ? (
             results.length === 0 ? (
-              // Search only covers the golfers already loaded into the app (friends, people you've
-              // played with or met in games, golfers nearby), not every PlusFore account, so the copy says
-              // so. A server side search of all profiles would need a new lookup in the data layer.
-              <EmptyState
-                icon="search-outline"
-                title={`No golfers match “${query.trim()}”`}
-                body="Search covers your friends, golfers you’ve played with and golfers near you. Not here yet? Invite them to PlusFore."
-                action="Invite friends"
-                onAction={invite}
-              />
+              searching ? (
+                <T variant="small" color={colors.textMuted} style={{ marginTop: space.lg }} accessibilityLiveRegion="polite">Searching PlusFore…</T>
+              ) : (
+                // the account searches every golfer; offline, only those already on the phone are covered
+                <EmptyState
+                  icon="search-outline"
+                  title={`No golfers match “${query.trim()}”`}
+                  body={
+                    answered.ok
+                      ? 'Try their @username, or their first name and club. Not on PlusFore yet? Invite them.'
+                      : 'Without a connection, search only covers your friends, golfers you’ve played with and golfers near you. Not here yet? Invite them to PlusFore.'
+                  }
+                  action="Invite friends"
+                  onAction={invite}
+                />
+              )
             ) : (
               <>
                 <Heading title="Golfers" />

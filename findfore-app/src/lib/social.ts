@@ -186,25 +186,133 @@ export function cloudConvKey(c: { gameId?: string; participantIds: string[] } | 
 const local = (id: string, me: string, ME: string) => (id === me ? ME : id);
 const num = (v: number | string | null) => (v === null || v === undefined ? undefined : Number(v));
 
-export async function fetchSnapshot(ids: ChatIds): Promise<CloudSnapshot | null> {
+const DAY = 86400000;
+/** Games anyone can see are loaded from this far back; older ones only if I was in them */
+const RECENT_DAYS = 14;
+/** My own games are kept this far back, for past games on my profile and "played together" */
+const MINE_DAYS = 60;
+/** "Golfers near you" and the friends suggestions draw on this many of the nearest golfers */
+const NEARBY = 200;
+
+/** Split a long list of ids into lists short enough for one request's address */
+function chunks<T>(list: T[], size = 100): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
+
+// golfers found by search or a profile link, kept on the phone through reloads (most recent last)
+const pinned = new Set<string>();
+function pinGolfers(ids: string[]) {
+  ids.forEach((id) => {
+    pinned.delete(id);
+    pinned.add(id);
+  });
+  while (pinned.size > 200) pinned.delete(pinned.values().next().value as string);
+}
+
+interface Stats {
+  friends: Map<string, number>;
+  /** Missing if the account couldn't count them (games played is then counted from loaded games) */
+  games?: Map<string, number>;
+}
+
+/** Friends and games played for these golfers, from golfer_stats; friend_counts if that isn't there yet */
+async function fetchStats(ids: string[]): Promise<Stats> {
+  if (!ids.length) return { friends: new Map(), games: new Map() };
+  const all = await Promise.all(chunks(ids, 500).map((c) => supabase.rpc('golfer_stats', { ids: c })));
+  if (all.every((r) => !r.error)) {
+    const rows = all.flatMap((r) => (r.data ?? []) as { golfer: string; friends: number; games: number }[]);
+    return { friends: new Map(rows.map((r) => [r.golfer, r.friends])), games: new Map(rows.map((r) => [r.golfer, r.games])) };
+  }
+  const counts = await supabase.rpc('friend_counts');
+  return { friends: new Map(((counts.data ?? []) as { golfer: string; friends: number }[]).map((r) => [r.golfer, r.friends])) };
+}
+
+function toGolfer(p: ProfileRow, stats: Stats): Golfer {
+  return { id: p.id, gamesPlayed: stats.games?.get(p.id) ?? 0, friendCount: stats.friends.get(p.id) ?? 0, ...fromRow(p) };
+}
+
+export interface SnapshotOptions {
+  /** Where the golfer is, for the golfers nearest them */
+  near?: { lat: number; lng: number };
+  /** Golfers the phone still refers to (saved, blocked, in a chat or a notification), so they stay loaded */
+  keep?: string[];
+}
+
+/**
+ * Everything the phone shows from the account, kept to what it needs: games from the last fortnight
+ * on (and my own from the last two months), the requests in those games, the golfers in them, my
+ * friends and chats, and the golfers nearest me. Messages are only ever the ones in my own chats.
+ */
+export async function fetchSnapshot(ids: ChatIds, opts: SnapshotOptions = {}): Promise<CloudSnapshot | null> {
   const { ME } = ids;
   const me = myCloudId;
   if (!me) return null;
-  const since = new Date(Date.now() - 60 * 86400000).toISOString();
-  const [profiles, games, requests, friendships, messages, reads, reactions, friendCounts, blocks] = await Promise.all([
-    supabase.from('golfer_profiles').select('*').order('created_at', { ascending: false }).limit(1000),
-    supabase.from('games').select('*').gte('tee_time', since).order('tee_time').limit(1000),
-    supabase.from('game_requests').select('*').limit(5000),
+  const recentFrom = new Date(Date.now() - RECENT_DAYS * DAY).toISOString();
+  const mineFrom = new Date(Date.now() - MINE_DAYS * DAY).toISOString();
+  const nearby = async () => {
+    if (opts.near) {
+      const r = await supabase.rpc('nearby_golfers', { lat: opts.near.lat, lng: opts.near.lng, lim: NEARBY });
+      if (!r.error) return r;
+    }
+    // no location, or the account doesn't have nearby_golfers yet: the newest golfers instead
+    return supabase.from('golfer_profiles').select('*').neq('id', me).order('created_at', { ascending: false }).limit(NEARBY);
+  };
+  const [games, myOlderHosted, myOlderJoined, friendships, messages, reads, reactions, blocks, near] = await Promise.all([
+    supabase.from('games').select('*').gte('tee_time', recentFrom).order('tee_time').limit(1000),
+    supabase.from('games').select('*').eq('host_id', me).gte('tee_time', mineFrom).lt('tee_time', recentFrom),
+    supabase.from('game_requests').select('games!inner(*)').eq('golfer_id', me).eq('status', 'accepted').gte('games.tee_time', mineFrom).lt('games.tee_time', recentFrom),
     supabase.from('friendships').select('*'),
+    // the account only ever returns messages from chats I'm in
     supabase.from('messages').select('*').order('created_at', { ascending: false }).limit(3000),
     supabase.from('conversation_reads').select('*'),
     supabase.from('message_reactions').select('message_id,user_id,emoji').not('emoji', 'is', null).order('created_at', { ascending: false }).limit(5000),
-    supabase.rpc('friend_counts'),
     supabase.from('blocks').select('blocked').eq('blocker', me),
+    nearby(),
   ]);
-  const friendsOf = new Map(((friendCounts.data ?? []) as { golfer: string; friends: number }[]).map((r) => [r.golfer, r.friends]));
-  const failed = profiles.error ?? games.error ?? requests.error ?? friendships.error ?? messages.error ?? reads.error;
+  // my older games are a nicety for past rounds, so the rest still loads without them
+  const failed = games.error ?? friendships.error ?? messages.error ?? reads.error ?? near.error;
   if (failed) throw new Error(failed.message);
+
+  const byId = new Map<string, GameRow>();
+  [
+    ...((myOlderHosted.data ?? []) as GameRow[]),
+    ...((myOlderJoined.data ?? []) as unknown as { games: GameRow | GameRow[] | null }[]).flatMap((r) => (Array.isArray(r.games) ? r.games : r.games ? [r.games] : [])),
+    ...((games.data ?? []) as GameRow[]),
+  ].forEach((g) => byId.set(g.id, g));
+  const gameRows = [...byId.values()].sort((a, b) => a.tee_time.localeCompare(b.tee_time));
+
+  // the requests in just those games
+  const requestParts = await Promise.all(chunks(gameRows.map((g) => g.id)).map((c) => supabase.from('game_requests').select('*').in('game_id', c)));
+  const requestFailed = requestParts.find((r) => r.error)?.error;
+  if (requestFailed) throw new Error(requestFailed.message);
+  const requestRows = requestParts.flatMap((r) => (r.data ?? []) as RequestRow[]);
+
+  // the golfers in them, my friends and chats, anyone the phone still shows, and those nearest me
+  const friendshipRows = (friendships.data ?? []) as FriendshipRow[];
+  const messageRows = (messages.data ?? []) as MessageRow[];
+  const blockedIds = blocks.error ? undefined : ((blocks.data ?? []) as { blocked: string }[]).map((b) => b.blocked);
+  const nearRows = ((near.data ?? []) as ProfileRow[]).filter((p) => p.id !== me);
+  const have = new Set(nearRows.map((p) => p.id));
+  const wanted = new Set<string>([
+    ...gameRows.map((g) => g.host_id),
+    ...requestRows.map((r) => r.golfer_id),
+    ...friendshipRows.flatMap((f) => [f.requester, f.addressee]),
+    ...messageRows.flatMap((m) => [m.sender_id, m.dm_low, m.dm_high]).filter((x): x is string => !!x),
+    ...(blockedIds ?? []),
+    ...(opts.keep ?? []),
+    ...pinned,
+  ]);
+  const missing = [...wanted].filter((id) => id !== me && isCloudId(id) && !have.has(id));
+  const profileIds = [...have, ...missing];
+  const [profileParts, stats] = await Promise.all([
+    Promise.all(chunks(missing).map((c) => supabase.from('golfer_profiles').select('*').in('id', c))),
+    fetchStats(profileIds),
+  ]);
+  const profileFailed = profileParts.find((r) => r.error)?.error;
+  if (profileFailed) throw new Error(profileFailed.message);
+  const profileRows = [...nearRows, ...profileParts.flatMap((r) => (r.data ?? []) as ProfileRow[])];
 
   // reactions by message; a missing table just means none yet
   const reactionsBy = new Map<string, Record<string, string>>();
@@ -220,7 +328,6 @@ export async function fetchSnapshot(ids: ChatIds): Promise<CloudSnapshot | null>
     reactionsBy.set(messageId, all);
   });
 
-  const messageRows = (messages.data ?? []) as MessageRow[];
   const mapped = messageRows.map((r) => {
     const m = toLocalMessage(r, ids);
     const reacted = reactionsBy.get(r.id);
@@ -236,21 +343,22 @@ export async function fetchSnapshot(ids: ChatIds): Promise<CloudSnapshot | null>
     if (m) convByKey.set(r.conv, m.message.conversationId);
   });
   // a game chat with no messages yet still needs its key matched
-  ((games.data ?? []) as GameRow[]).forEach((g) => convByKey.set(`game:${g.id}`, ids.gameChatId(g.id)));
+  gameRows.forEach((g) => convByKey.set(`game:${g.id}`, ids.gameChatId(g.id)));
 
-  const gameRows = (games.data ?? []) as GameRow[];
-  const requestRows = ((requests.data ?? []) as RequestRow[]).filter((r) => gameRows.some((g) => g.id === r.game_id));
   const isPastGame = (g: GameRow) => new Date(g.tee_time).getTime() < Date.now() && !g.cancelled;
-
-  const golfers: Golfer[] = ((profiles.data ?? []) as ProfileRow[])
+  const golfers: Golfer[] = profileRows
     .filter((p) => p.id !== me)
     .map((p) => {
-      const played = gameRows.filter((g) => isPastGame(g) && (g.host_id === p.id || requestRows.some((r) => r.game_id === g.id && r.golfer_id === p.id && r.status === 'accepted'))).length;
-      return { id: p.id, gamesPlayed: played, friendCount: friendsOf.get(p.id) ?? 0, ...fromRow(p) };
+      const golfer = toGolfer(p, stats);
+      // without counts from the account, count the games loaded here, as before
+      if (!stats.games) {
+        golfer.gamesPlayed = gameRows.filter((g) => isPastGame(g) && (g.host_id === p.id || requestRows.some((r) => r.game_id === g.id && r.golfer_id === p.id && r.status === 'accepted'))).length;
+      }
+      return golfer;
     });
 
   return {
-    blocked: blocks.error ? undefined : ((blocks.data ?? []) as { blocked: string }[]).map((b) => b.blocked),
+    blocked: blockedIds,
     golfers,
     games: gameRows.map((g) => ({
       id: g.id,
@@ -278,11 +386,11 @@ export async function fetchSnapshot(ids: ChatIds): Promise<CloudSnapshot | null>
       removedAt: r.removed_at ?? undefined,
     })),
     friends: {
-      friends: (friendships.data as FriendshipRow[]).filter((f) => f.status === 'accepted').map((f) => (f.requester === me ? f.addressee : f.requester)),
-      incoming: (friendships.data as FriendshipRow[])
+      friends: friendshipRows.filter((f) => f.status === 'accepted').map((f) => (f.requester === me ? f.addressee : f.requester)),
+      incoming: friendshipRows
         .filter((f) => f.status === 'pending' && f.addressee === me)
         .map((f) => ({ golferId: f.requester, createdAt: f.created_at, note: f.note ?? undefined })),
-      outgoing: (friendships.data as FriendshipRow[]).filter((f) => f.status === 'pending' && f.requester === me).map((f) => f.addressee),
+      outgoing: friendshipRows.filter((f) => f.status === 'pending' && f.requester === me).map((f) => f.addressee),
     },
     messages: msgs.map((m) => m.message).reverse(),
     directChats: [...directChats].map(([id, other]) => ({ id, other })),
@@ -295,6 +403,48 @@ export async function fetchSnapshot(ids: ChatIds): Promise<CloudSnapshot | null>
         clearedAt: r.user_id === me ? r.cleared_at ?? undefined : undefined,
       })),
   };
+}
+
+// ---------- finding golfers the phone hasn't loaded ----------
+
+/** Golfers from the account, with their counts, kept on the phone through later reloads */
+async function lookedUp(rows: ProfileRow[]): Promise<Golfer[]> {
+  const me = myCloudId;
+  const list = rows.filter((p) => p.id !== me);
+  if (!list.length) return [];
+  pinGolfers(list.map((p) => p.id));
+  const stats = await fetchStats(list.map((p) => p.id)).catch((): Stats => ({ friends: new Map() }));
+  return list.map((p) => toGolfer(p, stats));
+}
+
+/**
+ * Search every golfer on PlusFore by username, name or home club, as each golfer lets others see
+ * them (a hidden surname matches only its initial; a hidden club not at all). Leaves out me and
+ * anyone either of us has blocked. Null when the account couldn't be asked.
+ */
+export async function searchGolfersCloud(query: string, limit = 20): Promise<Golfer[] | null> {
+  const q = query.trim();
+  if (!myCloudId || q.replace(/^@/, '').length < 2) return [];
+  try {
+    const { data, error } = await supabase.rpc('search_golfers', { q, lim: limit });
+    if (error) return null;
+    return await lookedUp((data ?? []) as ProfileRow[]);
+  } catch {
+    return null;
+  }
+}
+
+/** The golfer with this username: null if there's no one, undefined if the account couldn't be asked */
+export async function golferByUsernameCloud(handle: string): Promise<Golfer | null | undefined> {
+  if (!myCloudId) return undefined;
+  try {
+    const { data, error } = await supabase.rpc('golfer_by_username', { handle });
+    if (error) return undefined;
+    const [g] = await lookedUp((data ?? []) as ProfileRow[]);
+    return g ?? null;
+  } catch {
+    return undefined;
+  }
 }
 
 // ---------- games ----------
@@ -420,14 +570,16 @@ export function markReadCloud(key: string) {
  * Messages are handed over straight away; everything else asks for a reload. The database only
  * sends what this golfer is allowed to see.
  */
-export function subscribeLive(onMessage: (row: MessageRow) => void) {
+export function subscribeLive(onMessage: (row: MessageRow) => void, onConnected?: (connected: boolean) => void) {
   const channel = supabase.channel(`live-${myCloudId}`);
   channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => onMessage(p.new as MessageRow));
   ['games', 'game_requests', 'friendships', 'conversation_reads', 'message_reactions'].forEach((table) =>
     channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => requestSync()),
   );
-  channel.subscribe();
+  // whether live updates are flowing, so the safety net check can wait longer while they are
+  channel.subscribe((status) => onConnected?.(status === 'SUBSCRIBED'));
   return () => {
+    onConnected?.(false);
     supabase.removeChannel(channel);
   };
 }
@@ -556,4 +708,49 @@ export function unblockCloud(golferId: string) {
 /** Send a report to PlusFore, where an admin is told and reviews it */
 export function reportCloud(golferId: string, reason: string, note?: string) {
   return send(() => supabase.from('reports').insert({ reported: golferId, reason, note: note ?? null }));
+}
+
+// ---------- after-round feedback ----------
+
+export interface FeedbackRow {
+  gameId: string;
+  golferId: string;
+  showedUp?: boolean;
+  thumbs?: 'up' | 'down';
+}
+
+/** Feedback that can go to the account: about a real golfer, in a real game, with something said */
+export const feedbackForAccount = (r: FeedbackRow) =>
+  isCloudId(r.gameId) && isCloudId(r.golferId) && r.golferId !== myCloudId && (r.showedUp !== undefined || !!r.thumbs);
+
+/**
+ * Keep a round's feedback privately on the account: only its author and PlusFore's admins can read
+ * it, never the golfer it is about. Written once; a repeat send changes nothing. Quiet, because the
+ * copy on the phone is already saved, and it doesn't ask for a reload.
+ *
+ * Each row goes on its own, so one the account refuses can't hold up the rest. Resolves with the
+ * rows that are finished with: saved, or refused for good (the game or golfer has gone, or they
+ * didn't play together). Anything else, such as no connection, is left to try again later.
+ */
+export async function sendFeedbackCloud(rows: FeedbackRow[]): Promise<FeedbackRow[]> {
+  const me = myCloudId;
+  if (!me) return [];
+  const done = await Promise.all(
+    rows.filter(feedbackForAccount).map(async (r) => {
+      try {
+        const { error } = await supabase
+          .from('round_feedback')
+          .upsert(
+            { author: me, subject: r.golferId, game_id: r.gameId, showed_up: r.showedUp ?? null, thumbs: r.thumbs ?? null },
+            { onConflict: 'author,game_id,subject', ignoreDuplicates: true },
+          );
+        // 23xxx: the game or golfer is gone or the row breaks a rule; 42501: not played together
+        const final = !error || /^23/.test(error.code ?? '') || error.code === '42501';
+        return final ? r : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return done.filter((r) => r !== null);
 }

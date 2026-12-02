@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { createLocalStore } from './local-store';
+import { createAccountList } from './saved-games';
 
 import { startOfDay } from '@/lib/format';
 import { SITE_URL } from '@/constants/site';
@@ -154,6 +155,14 @@ export function setRemindersFromAccount(ids: string[]) {
   emit();
 }
 
+/** Forget the saves in memory after signing out, so the next account on this phone starts empty */
+export function resetReminders() {
+  reminders = [];
+  loading = null;
+  fromAccount = false;
+  emit();
+}
+
 export function useReminders() {
   useEffect(() => {
     load();
@@ -170,15 +179,16 @@ export function useReminders() {
 
 // ---------- entered: the events you've put your name down for, so your season is in one place ----------
 
-const enteredStore = createLocalStore<string[]>('findfore:event-entered', []);
+// on this phone, and on the account when signed in, like saved competitions but private to you
+const enteredStore = createAccountList('findfore:event-entered', 'entered_competitions', 'event_id');
 export const useEntered = enteredStore.use;
+export const syncEntered = enteredStore.sync;
+export const resetEntered = enteredStore.reset;
 export function toggleEntered(id: string) {
-  const cur = enteredStore.get();
-  const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-  enteredStore.set(next);
+  const on = enteredStore.toggle(id);
   // an entered event is always on your calendar too
-  if (next.includes(id) && !reminders.includes(id)) toggleReminder(id);
-  return next.includes(id);
+  if (on && !reminders.includes(id)) toggleReminder(id);
+  return on;
 }
 
 // ---------- alerts: saved searches that email you when a matching event is listed ----------
