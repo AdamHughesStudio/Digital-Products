@@ -225,3 +225,15 @@ Crosland Heath and Scarborough South Cliff (weak wording), several-course clubs 
 Runcorn, Lees Hall, Rochdale), Alston Moor ("18 holes over its 10 greens") and Oulton Hall (27 on
 its page, 36 on a sister site). Ageas Bowl is 9 until its extension to 18 opens. The East Midlands,
 West Midlands and South West follow once their opens pass finishes.
+
+## Midlands and South West second pass, 2 December 2026
+
+The East Midlands, West Midlands and South West were run the same way as the north: 291 clubs with a
+website and no future opens, 239 reached. 190 opens at 27 clubs were added (4 December 2026 to
+9 December 2027), every weekday checked: Yelverton 19, Launceston 14, Clevedon, Falmouth, Oake
+Manor, Stinchcombe Hill and Worksop 11 each, Whittington Heath 10, Carlyon Bay 9, and 18 more clubs.
+Naunton Downs' two dates are provisional on its page and say so in their notes. Held back (in
+`second-pass-mids-sw-2026-12-02.csv`): a weekday mismatch at Carlyon Bay, Tehidy's unconfirmed
+calendar, invitation days, events run by other companies, Falmouth's TBC day, old lists, clubs with
+no dates yet, and lists only on booking systems (Matlock, Worcestershire, Thurlestone, Long Ashton).
+52 sites couldn't be reached (Burnham & Berrow, East Devon, Weston-super-Mare, Swindon and others).
