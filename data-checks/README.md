@@ -250,3 +250,14 @@ count from the operator's own pages. Left out: Widney Manor (its site is branded
 Club), several-course clubs with no stated total (Woodhall Spa, St Enodoc, Hawkstone Park and
 others), Morley Hayes (three records share one site), history-only counts, Hartland Forest (still
 restoring its 18th), weak wording (Kettering, Cotswold Edge) and a journalist's quote (Cavendish).
+
+## North of England retry, 2 December 2026
+
+The 86 northern clubs whose sites failed in the second pass were tried again with a plain
+"PlusFore/1.0" user agent (some sites had dropped the earlier one). 20 answered. 15 opens were added:
+Skipton 10 (its 2027 table) and Rochdale 5 (its 2027 list; "Spooky Shoot" left out as a social
+event). Held back: Skipton's Three Peaks Festival (run across three clubs, booked elsewhere),
+Manchester's Autumn Open (its weekday doesn't match the date), clubs with only past 2026 dates
+(Queensbury, Hebden Bridge, Barnsley, Kirkby Lonsdale), and Caldy and Royal Birkdale, whose dates
+are only on booking platforms. About 66 sites still can't be reached (Didsbury, Settle, Walmersley,
+Tynemouth, Hoylake, Warkworth and others): try again another day.
