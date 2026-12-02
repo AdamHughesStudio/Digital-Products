@@ -50,6 +50,8 @@ const SIGNED_IN_STATE = `{
   const j = JSON.parse(localStorage.getItem('findfore:state'));
   j.meId = 'me';
   j.golfers.me = { ...j.golfers['g-ryan'], id: 'me', firstName: 'Test', lastName: 'Golfer', username: 'testgolfer', photoUri: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
+  // first-time help sheets would sit over the page
+  j.dismissedTips = ['intro-game-v1', 'intro-competition-v1'];
   localStorage.setItem('findfore:state', JSON.stringify(j));
   localStorage.setItem('findfore:location-asked', '1');
 }`;
@@ -176,6 +178,53 @@ const CHECKS = [
     if (!(await waitForText(page, /Seems to be under 18/))) throw new Error('report reason not shown');
     const t = await text(page);
     for (const want of ['I’m only 15', 'Remove', 'Ban golfer', 'Take their photo down']) if (!t.includes(want)) throw new Error(`missing "${want}"`);
+    return errors;
+  }],
+  ['Notifications: friend requests in a bar at the top, then Today', async (b) => {
+    const init = SIGNED_IN_STATE + `{
+      const j = JSON.parse(localStorage.getItem('findfore:state'));
+      j.notifications = [{ id: 'n1', kind: 'request_received', title: 'Ryan wants to join your game', body: 'Dundonald Links, Saturday at 9:10', golferId: 'g-ryan', href: '/', createdAt: new Date().toISOString(), read: false }];
+      localStorage.setItem('findfore:state', JSON.stringify(j));
+      localStorage.setItem('findfore:friends', JSON.stringify({ friends: [], incoming: [{ golferId: 'g-tom', createdAt: new Date().toISOString() }, { golferId: 'g-hannah', createdAt: new Date().toISOString() }], outgoing: [] }));
+    }`;
+    const { page, errors } = await open(b, { init });
+    await page.goto(`${BASE}/notifications`);
+    if (!(await waitForText(page, /2 friend requests/))) throw new Error('no friend requests bar');
+    const t = await text(page);
+    if (!/TODAY/i.test(t) || !t.includes('Ryan wants to join your game')) throw new Error('no Today section with the notification');
+    return errors;
+  }],
+  ['Accepting a friend request makes you friends', async (b) => {
+    const init = SIGNED_IN_STATE + `{
+      localStorage.setItem('findfore:friends', JSON.stringify({ friends: [], incoming: [{ golferId: 'g-tom', createdAt: new Date().toISOString() }], outgoing: [] }));
+    }`;
+    const { page, errors } = await open(b, { init });
+    await page.goto(`${BASE}/friends`);
+    await page.getByText('Accept', { exact: true }).first().click({ timeout: 15000 });
+    if (!(await waitForText(page, /You and Tom are now friends/))) throw new Error('no confirmation after accepting');
+    return errors;
+  }],
+  ['Blocking a golfer from their profile', async (b) => {
+    const { page, errors } = await open(b, { init: SIGNED_IN_STATE });
+    await page.goto(`${BASE}/golfer/g-ryan`);
+    await page.getByLabel('More options: report or block Ryan').click({ timeout: 15000 });
+    await page.getByText('Block Ryan', { exact: true }).click();
+    if (!(await waitForText(page, /Ryan is blocked/))) throw new Error('no blocked confirmation');
+    return errors;
+  }],
+  ['Saving a championship puts it in My season', async (b) => {
+    const { page, errors } = await open(b, { init: SIGNED_IN_STATE });
+    await page.goto(`${BASE}/championship/ire-open-2027`);
+    await page.getByText('Save', { exact: true }).first().click({ timeout: 15000 });
+    if (!(await waitForText(page, /Saved to My season/))) throw new Error('no "Saved to My season"');
+    return errors;
+  }],
+  ['Edit profile offers areas in Wales and Ireland', async (b) => {
+    const { page, errors } = await open(b, { init: SIGNED_IN_STATE });
+    await page.goto(`${BASE}/profile/edit`);
+    if (!(await waitForText(page, /Your area/))) throw new Error('no area picker');
+    const t = await text(page);
+    for (const want of ['Wales', 'Ireland', 'Cardiff', 'Dublin', 'Belfast']) if (!t.includes(want)) throw new Error(`area list is missing ${want}`);
     return errors;
   }],
   ['Signed out elsewhere: the message shows once the launch animation ends', async (b) => {
