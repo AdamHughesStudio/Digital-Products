@@ -107,15 +107,10 @@ export default function NotificationSettings() {
         ) : null}
 
         <SectionHeader title="What to tell me about" />
-        <View
-          style={[ui.panel, muted && s.muted]}
-          pointerEvents={muted ? 'none' : 'auto'}
-          accessibilityState={{ disabled: muted }}
-          importantForAccessibility={muted ? 'no-hide-descendants' : 'auto'}
-          accessibilityElementsHidden={muted}>
+        <View style={ui.panel}>
           {PUSH.map((p, i) => (
             <View key={p.key} style={i > 0 ? ui.panelDivider : undefined}>
-              <ToggleRow label={p.label} detail={p.detail} value={prefs[p.key]} onChange={(v) => setNotificationPref(p.key, v)} />
+              <ToggleRow label={p.label} detail={p.detail} value={prefs[p.key]} onChange={(v) => setNotificationPref(p.key, v)} disabled={muted} />
             </View>
           ))}
         </View>
@@ -132,6 +127,5 @@ export default function NotificationSettings() {
 const s = StyleSheet.create({
   card: { backgroundColor: colors.mist, borderRadius: radius.lg, padding: space.xl, marginTop: space.lg },
   cardOn: { backgroundColor: colors.accentSoft },
-  muted: { opacity: 0.45 },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 });

@@ -46,23 +46,24 @@ function WebSwitch({ value }: { value: boolean }) {
   );
 }
 
-function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ value, onChange, disabled }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   if (Platform.OS === 'web') return <WebSwitch value={value} />;
-  return <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.sageDeep, false: colors.surfaceHigh }} ios_backgroundColor={colors.surfaceHigh} thumbColor={colors.white} />;
+  return <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: colors.sageDeep, false: colors.surfaceHigh }} ios_backgroundColor={colors.surfaceHigh} thumbColor={colors.white} />;
 }
 
-export function ToggleRow({ label, detail, value, onChange }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void }) {
+/** A labelled switch. `disabled` dims the row and stops it taking taps, for a choice that does not apply yet */
+export function ToggleRow({ label, detail, value, onChange, disabled }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   const change = (v: boolean) => {
     haptic.select();
     onChange(v);
   };
   return (
-    <Pressable onPress={() => change(!value)} style={s.toggle} accessibilityRole="switch" accessibilityState={{ checked: value }}>
+    <Pressable onPress={() => change(!value)} disabled={disabled} style={[s.toggle, disabled && s.toggleOff]} accessibilityRole="switch" accessibilityState={{ checked: value, disabled: !!disabled }}>
       <View style={{ flex: 1 }}>
         <T variant="bodyStrong">{label}</T>
         {detail ? <T variant="small" color={colors.textMuted}>{detail}</T> : null}
       </View>
-      <Toggle value={value} onChange={change} />
+      <Toggle value={value} onChange={change} disabled={disabled} />
     </Pressable>
   );
 }
@@ -89,6 +90,7 @@ export function Hint({ children }: { children: string }) {
 
 const s = StyleSheet.create({
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingVertical: space.md, minHeight: 52 },
+  toggleOff: { opacity: 0.45 },
   track: { width: 51, height: 31, borderRadius: radius.pill, padding: 2 },
   // the thumb's shadow is part of the control, as on the iPhone's own switch
   thumb: { width: 27, height: 27, borderRadius: radius.pill, backgroundColor: colors.white, shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 3, shadowOffset: { width: 0, height: 2 } },

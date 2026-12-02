@@ -39,7 +39,7 @@ export function ClubEventCard({ event, miles, width, showClub, first }: { event:
     if (isSaved) {
       toggleReminder(event.id);
       haptic.select();
-      toast('Removed from your calendar', { icon: 'bookmark-outline', action: { label: 'Undo', onPress: () => toggleReminder(event.id) } });
+      toast('Removed from My season', { icon: 'bookmark-outline', action: { label: 'Undo', onPress: () => toggleReminder(event.id) } });
       return;
     }
     toggleReminder(event.id);
@@ -73,7 +73,7 @@ export function ClubEventCard({ event, miles, width, showClub, first }: { event:
         <InterestedStrip eventId={event.id} style={{ marginTop: space.sm }} />
       </Pressable>
 
-      <Pressable onPress={save} hitSlop={{ top: 11, bottom: 11, left: 8, right: 4 }} accessibilityRole="button" accessibilityState={{ selected: isSaved }} accessibilityLabel={isSaved ? 'Saved. Tap to remove' : 'Save to my calendar'} style={({ pressed }) => [s.save, pressed && { opacity: 0.5 }]}>
+      <Pressable onPress={save} hitSlop={{ top: 11, bottom: 11, left: 8, right: 4 }} accessibilityRole="button" accessibilityState={{ selected: isSaved }} accessibilityLabel={isSaved ? 'Saved. Tap to remove' : 'Save to My season'} style={({ pressed }) => [s.save, pressed && { opacity: 0.5 }]}>
         <Ionicons name={isSaved ? 'bookmark' : 'bookmark-outline'} size={22} color={isSaved ? colors.sageDeep : colors.text} />
       </Pressable>
       <Pressable onPress={() => Linking.openURL(event.entryUrl ?? ENTRY_URL)} hitSlop={{ top: 6, bottom: 6, right: 6 }} accessibilityRole="link" accessibilityLabel={event.real ? `Enter ${title} on the club's website` : `Enter ${title}, opens the entry page`} style={({ pressed }) => [s.enter, pressed && { opacity: 0.85 }]}>
@@ -84,7 +84,7 @@ export function ClubEventCard({ event, miles, width, showClub, first }: { event:
       <SavedSheet
         visible={confirm}
         onClose={() => setConfirm(false)}
-        heading="Saved to your calendar"
+        heading="Saved to My season"
         summary={`${title} at ${course.name}, ${when}`}
         emailNote="Your friends on PlusFore can see you’re interested"
         items={[item]}

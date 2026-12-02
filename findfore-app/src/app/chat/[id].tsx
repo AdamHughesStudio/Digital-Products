@@ -193,13 +193,22 @@ export default function Chat() {
         area && ({ position: 'fixed', top: area.top, left: 0, right: 0, height: area.height, flex: 0 } as object),
       ]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <TopBar title={title} right={single ? <IconButton icon="ellipsis-horizontal" label="More" onPress={() => setMenu(true)} /> : undefined} />
-      {game ? (
+      {/* a direct chat shows who it's with; a game chat says which round, and opens it */}
+      <TopBar
+        title={title}
+        avatar={single ? <Avatar golfer={single} size={32} /> : undefined}
+        subtitle={isGroup && game ? `${relativeDay(new Date(game.teeTime))} at ${formatTime(new Date(game.teeTime))}${game.cancelled ? ', cancelled' : ''}` : undefined}
+        onTitlePress={isGroup && game ? () => router.push(`/game/${game.id}`) : single ? () => router.push(`/golfer/${single.id}`) : undefined}
+        titleLabel={isGroup && game ? `${title}. Open the game` : single ? `${title}. Open their profile` : undefined}
+        right={single ? <IconButton icon="ellipsis-horizontal" label="More" onPress={() => setMenu(true)} /> : undefined}
+      />
+      {/* a direct chat about a game keeps a bar for it; a game chat has the round in its header */}
+      {game && !isGroup ? (
         <Pressable onPress={() => router.push(`/game/${game.id}`)} style={({ pressed }) => [s.gameBar, pressed && ui.pressed]}>
           <View style={[ui.contentWidth, s.gameBarInner]}>
             <AvatarStack golfers={others.slice(0, 3)} size={26} />
             <View style={{ flex: 1 }}>
-              <T variant="smallStrong" numberOfLines={1}>{isGroup ? others.map((o) => o.firstName).join(', ') + ' and you' : game && gameCourseName(game)}</T>
+              <T variant="smallStrong" numberOfLines={1}>{gameCourseName(game)}</T>
               <T variant="caption" color={colors.textMuted}>{relativeDay(new Date(game.teeTime))} at {formatTime(new Date(game.teeTime))}{game.cancelled ? '  ·  Cancelled' : ''}</T>
             </View>
             <T variant="smallStrong" color={colors.text}>View game</T>

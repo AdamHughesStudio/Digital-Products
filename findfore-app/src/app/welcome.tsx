@@ -182,10 +182,11 @@ export default function Welcome() {
                 Golfers near you who want a game. Opens and championships worth entering. And a way onto great courses that isn’t the rack rate.
               </T>
               <View style={{ marginTop: space.xl, gap: space.sm }}>
-                {['Every UK open, one tap from entry', 'A nudge before entries close', 'Play as a guest, not a visitor'].map((t) => (
+                {['Every UK and Irish open, one tap to enter', 'A nudge before entries close', 'Play with members at their guest rate'].map((t) => (
                   <Row key={t} gap={10}>
                     <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                    <T variant="bodyStrong" color={colors.onInk}>{t}</T>
+                    {/* wraps on the narrowest phones rather than running off the edge */}
+                    <T variant="bodyStrong" color={colors.onInk} style={{ flexShrink: 1 }}>{t}</T>
                   </Row>
                 ))}
               </View>

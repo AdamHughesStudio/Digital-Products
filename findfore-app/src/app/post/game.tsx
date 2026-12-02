@@ -22,10 +22,10 @@ const HCP: { label: string; value: HandicapPreference }[] = [
   { label: 'Under 18', value: { kind: 'max', max: 18 } },
   { label: 'Under 28', value: { kind: 'max', max: 28 } },
 ];
-const STEPS = ['Where and when', 'Who’s it for', 'Cost and details'];
+const STEPS = ['Where and when', 'Who and how much'];
 const POST_FAILED = 'Couldn’t post your game. Check your signal and try again.';
 
-/** Posting a game in three short steps, with a review before it goes live */
+/** Posting a game in two short steps, with a review before it goes live */
 export default function PostGame() {
   // club and course arrive from a course page's Post a game button
   const params = useLocalSearchParams<{ member?: string; edit?: string; club?: string; course?: string }>();
@@ -90,7 +90,7 @@ export default function PostGame() {
   const options = layoutsFor(course ?? undefined);
   const layoutOk = options.length === 0 || options.some((o) => o.name === layout);
   const chosenLayout = options.length ? layout : undefined;
-  const stepOk = [!!course && layoutOk && !inPast, true, costOk][step];
+  const stepOk = [!!course && layoutOk && !inPast, costOk][step];
   const last = step === STEPS.length - 1;
 
   const next = () => {
@@ -248,12 +248,10 @@ export default function PostGame() {
                 <Chip key={h.label} label={h.label} selected={hcp === i} onPress={() => setHcp(i)} />
               ))}
             </ChipRow>
-          </>
-        ) : null}
 
-        {step === 2 ? (
-          <>
-            <ToggleRow label={course ? `I’m a member at ${course.name.replace(/ Golf (Club|Course|Links)$/i, '')}` : 'I’m a member at this club'} detail="Golfers will see your price is a members’ guest rate." value={member} onChange={setMember} />
+            <View style={{ marginTop: space.lg }}>
+              <ToggleRow label={course ? `I’m a member at ${course.name.replace(/ Golf (Club|Course|Links)$/i, '')}` : 'I’m a member at this club'} detail="Golfers will see your price is a members’ guest rate." value={member} onChange={setMember} />
+            </View>
 
             <FormLabel optional>{member ? 'Guest rate per golfer' : 'Cost per golfer'}</FormLabel>
             <Field value={cost} onChangeText={setCost} placeholder="£ e.g. 40" keyboardType="decimal-pad" hint="Leave blank if you’d rather sort it on the day. Payment happens off the app." error={!costOk} />
@@ -278,7 +276,7 @@ export default function PostGame() {
             <View style={s.review}>
               <ReviewRow icon="flag" text={course ? gameCourseName({ courseId: course.id, layout: chosenLayout }) ?? course.name : ''} sub={course ? placeLabel(course) : ''} onPress={() => setStep(0)} />
               <ReviewRow icon="calendar" text={`${longDate(teeDate)} at ${fmtMins(teeMins)}`} onPress={() => setStep(0)} divider />
-              <ReviewRow icon="people" text={`${spaces} space${spaces === 1 ? '' : 's'}`} sub={handicapPrefLabel(HCP[hcp].value)} onPress={() => setStep(1)} divider />
+              <ReviewRow icon="people" text={`${spaces} space${spaces === 1 ? '' : 's'}`} sub={handicapPrefLabel(HCP[hcp].value)} onPress={() => {}} divider />
               <ReviewRow icon="pricetag" text={priceLabel(costNum)} sub={costNum === undefined ? 'Sorted on the day' : member ? 'Members’ guest rate, paid at the club' : 'Per golfer, paid at the club'} onPress={() => {}} divider />
             </View>
             {postFailed ? (

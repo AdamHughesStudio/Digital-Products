@@ -85,7 +85,7 @@ export default function OpenProfile() {
     toggleReminder(e.id);
     if (saved) {
       haptic.select();
-      toast('Removed from your calendar', { icon: 'bookmark-outline', action: { label: 'Undo', onPress: () => toggleReminder(e.id) } });
+      toast('Removed from My season', { icon: 'bookmark-outline', action: { label: 'Undo', onPress: () => toggleReminder(e.id) } });
     } else {
       haptic.success();
       setConfirm(true);
@@ -202,7 +202,7 @@ export default function OpenProfile() {
 
       <FirstTimeIntro kind="competition" />
       <InviteFriendsSheet visible={inviteOpen} onClose={() => setInviteOpen(false)} title={title} detail={`${c.name}, ${when}`} path={`/open/${e.id}`} />
-      <SavedSheet visible={confirm} onClose={() => setConfirm(false)} heading="Saved to your calendar" summary={`${title} at ${c.name}, ${when}`} emailNote={me ? 'Your friends on PlusFore can see you’re interested' : 'Join PlusFore and your friends can see you’re interested'} items={[clubEventItem(e)]} />
+      <SavedSheet visible={confirm} onClose={() => setConfirm(false)} heading="Saved to My season" summary={`${title} at ${c.name}, ${when}`} emailNote={me ? 'Your friends on PlusFore can see you’re interested' : 'Join PlusFore and your friends can see you’re interested'} items={[clubEventItem(e)]} />
     </View>
   );
 }

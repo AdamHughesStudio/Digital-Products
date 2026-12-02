@@ -1,20 +1,14 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { useEffect } from 'react';
 
-import { BottomNav, setLastTab } from '@/components/bottom-nav';
+import { BottomNav } from '@/components/bottom-nav';
 import { TermsGate } from '@/components/terms-gate';
 import { colors } from '@/constants/theme';
 import { useStore } from '@/data/store';
 
 function TabBar({ state, navigation }: BottomTabBarProps) {
   const current = state.routes[state.index]?.name;
-  // remembered so the same bar on a game or club page shows where you came from
-  useEffect(() => {
-    if (current) setLastTab(current);
-  }, [current]);
-
   return (
     <BottomNav
       active={current}

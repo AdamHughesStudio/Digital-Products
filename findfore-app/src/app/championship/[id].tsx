@@ -62,7 +62,7 @@ export default function ChampionshipProfile() {
     toggleReminder(e.id);
     if (saved) {
       haptic.select();
-      toast('Removed from your calendar', { icon: 'bookmark-outline', action: { label: 'Undo', onPress: () => toggleReminder(e.id) } });
+      toast('Removed from My season', { icon: 'bookmark-outline', action: { label: 'Undo', onPress: () => toggleReminder(e.id) } });
     } else {
       haptic.success();
       setConfirm(true);

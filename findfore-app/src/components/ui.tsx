@@ -81,20 +81,40 @@ export function Screen({ children, scroll = true, padded = true, footer, style }
   );
 }
 
-/** Top bar for pushed screens: back chevron, title and optional right action */
-export function TopBar({ title, right, onBack }: { title?: string; right?: ReactNode; onBack?: () => void }) {
+/**
+ * Top bar for pushed screens: back chevron, title and optional right action. A chat can add a
+ * `subtitle` under the title, an `avatar` beside it, and `onTitlePress` to make the middle a link.
+ */
+export function TopBar({ title, right, onBack, subtitle, avatar, onTitlePress, titleLabel }: { title?: string; right?: ReactNode; onBack?: () => void; subtitle?: string; avatar?: ReactNode; onTitlePress?: () => void; titleLabel?: string }) {
   const insets = useSafeAreaInsets();
   // an icon button brings its own inset; a text action is brought in to the page margin
   const iconRight = isValidElement(right) && right.type === IconButton;
+  const heading = (
+    <Row gap={space.sm} style={{ justifyContent: 'center' }}>
+      {avatar}
+      <View style={{ flexShrink: 1, alignItems: avatar ? 'flex-start' : 'center' }}>
+        <T variant="subheading" accessibilityRole="header" numberOfLines={1} style={{ textAlign: avatar ? 'left' : 'center' }}>
+          {title ?? ''}
+        </T>
+        {subtitle ? <T variant="caption" color={colors.textMuted} tabular numberOfLines={1} style={{ textAlign: avatar ? 'left' : 'center' }}>{subtitle}</T> : null}
+      </View>
+    </Row>
+  );
   return (
     <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>
       <View style={[styles.contentWidth, styles.topBarInner]}>
         {/* the title is centred on the screen whatever sits either side of it */}
-        <View pointerEvents="none" style={styles.topBarTitle}>
-          <T variant="subheading" accessibilityRole="header" numberOfLines={1} style={{ textAlign: 'center' }}>
-            {title ?? ''}
-          </T>
-        </View>
+        {onTitlePress ? (
+          <View pointerEvents="box-none" style={styles.topBarTitle}>
+            <Pressable onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={titleLabel} style={({ pressed }) => [styles.topBarTitlePress, pressed && styles.pressed]}>
+              {heading}
+            </Pressable>
+          </View>
+        ) : (
+          <View pointerEvents="none" style={styles.topBarTitle}>
+            {heading}
+          </View>
+        )}
         <IconButton icon="chevron-back" size={26} label="Back" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} style={styles.backButton} />
         <View style={[styles.topBarRight, !iconRight && styles.topBarRightInset]}>{right}</View>
       </View>
@@ -123,6 +143,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
       <T variant="heading" accessibilityRole="header" style={{ flexShrink: 1 }}>{title}</T>
       {action ? (
         <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button" style={({ pressed }) => [styles.headerAction, pressed && styles.pressed]}>
+          <TapArea by={10} />
           <T variant="smallStrong" color={colors.sageDeep}>{action}</T>
           <Ionicons name="chevron-forward" size={12} color={colors.sageDeep} />
         </Pressable>
@@ -164,6 +185,16 @@ function usePressSpring(dim: number) {
   };
 }
 
+/**
+ * The web build ignores hitSlop, so there a control shorter than 44 pt carries a see-through layer
+ * that reaches past its top and bottom edges by `by`. Taps on it land on the control, and nothing
+ * around it moves. Phones use hitSlop and draw nothing.
+ */
+export function TapArea({ by }: { by: number }) {
+  if (Platform.OS !== 'web' || by <= 0) return null;
+  return <View style={[styles.tapArea, { top: -by, bottom: -by }]} />;
+}
+
 type ButtonKind = 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger';
 
 export function Button({ title, onPress, kind = 'primary', icon, disabled, loading, style, size = 'lg' }: { title: string; onPress?: () => void; kind?: ButtonKind; icon?: IconName; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle>; size?: 'lg' | 'md' | 'sm' }) {
@@ -199,6 +230,7 @@ export function Button({ title, onPress, kind = 'primary', icon, disabled, loadi
         (disabled || loading) && !filled && { opacity: 0.45 },
         style,
       ]}>
+      <TapArea by={size === 'sm' ? 6 : size === 'md' ? 2 : 0} />
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Ionicons name={icon} size={size === 'sm' ? 16 : 18} color={fg} /> : null}
       <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[styles.buttonText, size === 'md' && { fontSize: 15 }, size === 'sm' && { fontSize: 14 }, { color: fg }]}>{title}</Text>
     </AnimatedPressable>
@@ -243,6 +275,7 @@ export function Chip({ label, selected, onPress, icon, style }: { label: string;
         onPress();
       } : undefined}
       style={[styles.chip, selected && styles.chipSelected, press.style, style]}>
+      <TapArea by={4} />
       {icon ? <Ionicons name={icon} size={15} color={selected ? colors.onInk : colors.textMuted} /> : null}
       <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
     </AnimatedPressable>
@@ -494,6 +527,7 @@ export const styles = StyleSheet.create({
   topBar: { backgroundColor: colors.page, paddingHorizontal: space.md, paddingBottom: space.xs },
   topBarInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   topBarTitle: { position: 'absolute', left: 64, right: 64, top: 0, bottom: 0, justifyContent: 'center' },
+  topBarTitlePress: { alignSelf: 'center', maxWidth: '100%', minHeight: 44, justifyContent: 'center', paddingHorizontal: space.xs },
   topBarRight: { minWidth: 44, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   topBarRightInset: { paddingRight: space.sm },
   backButton: { alignItems: 'flex-start' },
@@ -510,6 +544,7 @@ export const styles = StyleSheet.create({
   // every kind has a border, see-through unless outlined, so buttons side by side are the same height
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 18, minWidth: 0 },
   buttonMd: { height: 40, paddingHorizontal: 16 },
+  tapArea: { position: 'absolute', left: 0, right: 0 },
   buttonSm: { height: 32, paddingHorizontal: 12, gap: 6, borderRadius: radius.sm },
   buttonText: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 20, letterSpacing: -0.2 },
   // the radius only shows where a caller gives the button a background

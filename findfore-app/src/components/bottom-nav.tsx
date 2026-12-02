@@ -29,16 +29,6 @@ const KEEPS_NAV = [/^\/club\//, /^\/course\//, /^\/open\//, /^\/championship\//,
 /** Whether the shared bottom bar shows over this page (the tab screens have their own) */
 export const sharedNavFor = (path: string) => !TAB_PATHS.includes(path) && KEEPS_NAV.some((r) => r.test(path));
 
-// ---------- the last tab used ----------
-
-// Kept for the tab screens to report where you are. The bar on a page opened on top of the tabs
-// highlights no tab, since that page isn't any of them; a tap there still goes to the tab chosen.
-let lastTab = 'index';
-export function setLastTab(name: string) {
-  if (NAV_TABS.some((t) => t.name === name)) lastTab = name;
-}
-export const currentTab = () => lastTab;
-
 // The bar's own height: a 52 pt row of tabs, 6 above and below it, and its 1 pt rim
 const BAR_HEIGHT = 52 + 2 * 6 + 2;
 
@@ -135,7 +125,6 @@ export function SharedBottomNav() {
         onTab={(name) => {
           const tab = NAV_TABS.find((t) => t.name === name);
           if (!tab) return;
-          setLastTab(name);
           router.navigate(tab.path as never);
         }}
       />

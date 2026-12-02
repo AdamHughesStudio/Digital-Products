@@ -194,9 +194,12 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
         ) : null}
         <View style={s.segment} accessibilityRole="tablist">
           {(['list', 'month'] as const).map((v) => (
-            <Pressable key={v} onPress={() => setView(v)} accessibilityRole="tab" accessibilityState={{ selected: view === v }} style={[s.segItem, view === v && s.segOn]}>
-              <Ionicons name={v === 'month' ? 'calendar-outline' : 'list'} size={16} color={view === v ? colors.text : colors.textMuted} />
-              <T variant={view === v ? 'smallStrong' : 'small'} color={view === v ? colors.text : colors.textMuted} style={{ fontSize: 14 }}>{v === 'month' ? 'Month' : 'List'}</T>
+            // the tap target reaches past the track above and below, to 44 pt, without moving anything
+            <Pressable key={v} onPress={() => setView(v)} accessibilityRole="tab" accessibilityState={{ selected: view === v }} style={s.segTap}>
+              <View style={[s.segItem, view === v && s.segOn]}>
+                <Ionicons name={v === 'month' ? 'calendar-outline' : 'list'} size={16} color={view === v ? colors.text : colors.textMuted} />
+                <T variant={view === v ? 'smallStrong' : 'small'} color={view === v ? colors.text : colors.textMuted} style={{ fontSize: 14 }}>{v === 'month' ? 'Month' : 'List'}</T>
+              </View>
             </Pressable>
           ))}
         </View>
@@ -413,7 +416,8 @@ function Row_({ item }: { item: CalendarItem }) {
 const s = StyleSheet.create({
   // one track with the chosen view raised on it
   segment: { flexDirection: 'row', backgroundColor: colors.mist, borderRadius: radius.sm, padding: 2 },
-  segItem: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 32, borderRadius: 8 },
+  segTap: { flex: 1, paddingVertical: 6, marginVertical: -6 },
+  segItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 32, borderRadius: 8 },
   segOn: { backgroundColor: colors.surface, ...shadowSoft },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.xl, marginBottom: space.md },
   todayBtn: { height: 36, justifyContent: 'center', paddingLeft: 12 },

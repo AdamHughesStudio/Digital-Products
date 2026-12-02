@@ -217,5 +217,5 @@ const s = StyleSheet.create({
   unread: { minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, backgroundColor: colors.sageDeep, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
   // which game the request is about: a ruled line inside the card, not a box of its own
   gameBox: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, borderTopWidth: hair, borderBottomWidth: hair, borderColor: colors.borderStrong },
-  withdraw: { minHeight: 32, justifyContent: 'center', paddingLeft: 8 },
+  withdraw: { minHeight: 44, justifyContent: 'center', paddingLeft: 8 },
 });
