@@ -1,7 +1,7 @@
 import { courseById } from '@/data/courses';
 import { isFull, isPast, ME } from '@/data/store';
 import type { AppState, Game, Golfer, TimeOfDay } from '@/data/types';
-import { distanceMiles, handicapFits, isoDate, startOfDay, timeOfDayFor } from './format';
+import { distanceMiles, handicapFits, startOfDay, timeOfDayFor } from './format';
 
 export type FeedItem = { kind: 'game'; game: Game; miles: number; at: number };
 

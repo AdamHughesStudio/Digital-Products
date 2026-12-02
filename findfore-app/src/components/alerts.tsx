@@ -4,10 +4,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useToast } from './toast';
-import { Button, Chip, ChipRow, Field, Row, Sheet, T, styles as ui } from './ui';
+import { Button, Chip, ChipRow, Field, Row, Sheet, T } from './ui';
 import { colors, radius, space } from '@/constants/theme';
 import { addAlert, removeAlert, setAlertCadence, useAlerts, type AlertCadence } from '@/data/events';
-import { useStore } from '@/data/store';
 import { haptic } from '@/lib/haptics';
 
 export const CADENCES: { key: AlertCadence; label: string; detail: string }[] = [
@@ -22,7 +21,6 @@ export const ALERTS_LIVE = false;
 
 export function AlertSheet({ visible, onClose, suggestedName, filters }: { visible: boolean; onClose: () => void; suggestedName: string; filters: Record<string, string | number | boolean | undefined> }) {
   const toast = useToast();
-  const alerts = useAlerts();
   const [name, setName] = useState('');
   const [cadence, setCadence] = useState<AlertCadence>('instant');
 

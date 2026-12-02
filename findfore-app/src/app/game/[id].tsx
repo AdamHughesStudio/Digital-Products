@@ -14,9 +14,9 @@ import { useToast } from '@/components/toast';
 import { useRequestActions } from '@/lib/actions';
 import { haptic } from '@/lib/haptics';
 import { PlaceMap } from '@/components/place-map';
-import { Avatar, Button, EmptyState, Field, IconButton, LoadingScreen, Pill, Row, SectionHeader, Sheet, SheetOption, T, TopBar, styles as ui, useAwaitingFirstSync, type IconName } from '@/components/ui';
-import { colors, hair, radius, shadow, space } from '@/constants/theme';
-import { SITE_HOST, SITE_URL } from '@/constants/site';
+import { Avatar, Button, EmptyState, Field, LoadingScreen, Pill, Row, SectionHeader, Sheet, SheetOption, T, TopBar, styles as ui, useAwaitingFirstSync } from '@/components/ui';
+import { colors, hair, radius, space } from '@/constants/theme';
+import { SITE_URL } from '@/constants/site';
 import { clubShortName, courseById, coursePath, gameCourseName } from '@/data/courses';
 import { acceptedFor, gameChatId, isFull, isPast, ME, myRequestFor, spacesLeft, useStore } from '@/data/store';
 import type { Golfer, JoinRequest } from '@/data/types';
@@ -320,7 +320,6 @@ export default function GameDetail() {
 }
 
 /** "Tees off today", "Tees off tomorrow", "Tees off in 3 days" */
-const AMBER = '#D9A441';
 
 function countdown(d: Date) {
   const n = dayDiff(d, new Date());

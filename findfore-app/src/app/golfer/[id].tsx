@@ -10,7 +10,7 @@ import { SafetySheet } from '@/components/safety';
 import { Avatar, Button, EmptyState, IconButton, LoadingScreen, Row, Screen, SectionHeader, T, TopBar, styles as ui, useAwaitingFirstSync } from '@/components/ui';
 import { colors, space } from '@/constants/theme';
 import { friendStatus, useFriends, useMutualFriends } from '@/data/friends';
-import { acceptedFor, directChatId, isFull, isPast, ME, useStore } from '@/data/store';
+import { acceptedFor, isFull, isPast, ME, useStore } from '@/data/store';
 
 export default function GolferProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();

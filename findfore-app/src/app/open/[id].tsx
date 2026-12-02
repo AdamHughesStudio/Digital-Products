@@ -15,7 +15,6 @@ import { PlaceMap } from '@/components/place-map';
 import { useToast } from '@/components/toast';
 import { Button, EmptyState, IconButton, Row, SectionHeader, T, styles as ui } from '@/components/ui';
 import { colors, hair, radius, space } from '@/constants/theme';
-import { SITE_HOST, SITE_URL } from '@/constants/site';
 import { entryLabel, entryLine, eventTitle, feeLabel, formatLabel, genderById, useClubEvents, useCompetitionsChecked } from '@/data/club-events';
 import { useCourse } from '@/data/courses';
 import { addDays, ENTRY_URL, toggleReminder, useReminders } from '@/data/events';
@@ -164,7 +163,7 @@ export default function OpenProfile() {
           {e.sourceUrl ? (
             <Pressable onPress={() => Linking.openURL(e.sourceUrl!)} accessibilityRole="link" accessibilityLabel={`Listed by ${e.host ?? c.name} on their website. Open the club’s page for the latest details`} style={({ pressed }) => [{ marginTop: space.md }, pressed && ui.pressed]}>
               <T variant="small" color={colors.textMuted}>
-                Listed by {e.host ?? c.name} on their website. Check the club's page for the latest details before you enter.
+                Listed by {e.host ?? c.name} on their website. Check the club’s page for the latest details before you enter.
               </T>
             </Pressable>
           ) : null}

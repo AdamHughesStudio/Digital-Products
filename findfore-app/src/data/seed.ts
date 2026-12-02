@@ -1,6 +1,5 @@
 import { places } from './courses';
 import type { AppState, Game, Golfer } from './types';
-import { isoDate } from '@/lib/format';
 
 export const STATE_VERSION = 1;
 
@@ -12,12 +11,6 @@ function teeTime(days: number, hh: number, mm: number) {
   d.setDate(d.getDate() + days);
   d.setHours(hh, mm, 0, 0);
   return d.toISOString();
-}
-
-function daysFromNow(days: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return isoDate(d);
 }
 
 function hoursAgo(h: number) {

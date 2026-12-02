@@ -11,7 +11,7 @@ import { useFriends } from '@/data/friends';
 import { HowItWorksSteps } from '@/components/how-it-works';
 import { GameRow, ProfileHeader } from '@/components/profile';
 import { Avatar, Button, Row, SectionHeader, Sheet, T, styles as ui, type IconName } from '@/components/ui';
-import { colors, hair, hairline, radius, shadowSoft, space } from '@/constants/theme';
+import { colors, hair, space } from '@/constants/theme';
 import { SITE_HOST, SITE_URL } from '@/constants/site';
 import { isPast, ME, myGames, useStore } from '@/data/store';
 import { useToast } from '@/components/toast';

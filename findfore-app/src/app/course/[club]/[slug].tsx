@@ -10,7 +10,7 @@ import { EventCard } from '@/components/event-card';
 import { PlaceMap } from '@/components/place-map';
 import { Top100Card, Top100Tag } from '@/components/top100';
 import { useToast } from '@/components/toast';
-import { Button, EmptyState, IconButton, Row, SectionHeader, T, styles as ui, type IconName } from '@/components/ui';
+import { Button, EmptyState, IconButton, SectionHeader, T, styles as ui, type IconName } from '@/components/ui';
 import { colors, hair, space } from '@/constants/theme';
 import { nationalsAt, opensAt } from '@/data/clubs';
 import { useClubEvents } from '@/data/club-events';

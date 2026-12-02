@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavHeight } from './bottom-nav';
 import { useToast } from './toast';
 import { Button, EmptyState, Row, Screen, Sheet, T, TopBar, styles as ui } from './ui';
-import { colors, fonts, hair, hairline, radius, shadow, shadowSoft, space } from '@/constants/theme';
+import { colors, fonts, hair, radius, shadowSoft, space } from '@/constants/theme';
 import { useEntered, useReminders } from '@/data/events';
 import { useStore } from '@/data/store';
 import { useClubEvents } from '@/data/club-events';
@@ -52,7 +52,6 @@ const weeksOf = (m: Date) => {
 };
 const gridHeight = (m: Date) => weeksOf(m).length * WEEK_H;
 const monthKey = (m: Date) => m.getFullYear() * 12 + m.getMonth();
-const ICON: Record<CalendarKind, 'golf' | 'hourglass' | 'trophy' | 'alarm'> = { game: 'golf', requested: 'hourglass', competition: 'trophy', entry: 'alarm' };
 
 type View_ = 'month' | 'list';
 

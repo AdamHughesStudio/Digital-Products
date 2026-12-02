@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SwipeRow } from '@/components/swipe-row';
 import { useToast } from '@/components/toast';
 import { Avatar, Button, EmptyState, Row, T, styles as ui } from '@/components/ui';
-import { colors, fonts, hair, radius, space } from '@/constants/theme';
+import { colors, fonts, hair, space } from '@/constants/theme';
 import { courseById, gameCourseName } from '@/data/courses';
 import { useRequestActions } from '@/lib/actions';
 import { actionNeeded, ME, unreadCount, useStore } from '@/data/store';

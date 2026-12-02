@@ -7,7 +7,7 @@ import { ToggleRow } from '@/components/form';
 import { TeeTimePicker, fmtMins } from '@/components/time-picker';
 import { haptic } from '@/lib/haptics';
 import { Button, Chip, ChipRow, Field, FormLabel, Row, Screen, Stepper, T, TopBar, styles as ui } from '@/components/ui';
-import { colors, hair, hairline, radius, shadowSoft, space } from '@/constants/theme';
+import { colors, hair, hairline, radius, space } from '@/constants/theme';
 import { clubShortName, courseById, courses, gameCourseName, layoutsFor, searchCourses, useClubsVersion, type CourseResult } from '@/data/courses';
 import { acceptedFor, useStore } from '@/data/store';
 import { SuggestCourseSheet } from '@/components/suggest-course';

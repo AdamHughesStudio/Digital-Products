@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { courseById, notifyClubs, places } from './courses';
+import { courseById, notifyClubs } from './courses';
 import type { Course, Place } from './types';
 import { addDays, associationById, EVENTS, type Association, type AmateurEvent } from './events';
 import { dayDiff, distanceMiles, isoDate } from '@/lib/format';

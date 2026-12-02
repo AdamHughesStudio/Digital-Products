@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { courseById, gameCourseName, useClubsVersion } from './courses';
+import { gameCourseName, useClubsVersion } from './courses';
 import { createSeedState, STATE_VERSION } from './seed';
 import type {
   AppNotification,
@@ -13,12 +13,10 @@ import type {
   JoinRequest,
   Message,
   NotificationKind,
-  Place,
   ReportReason,
   RoundFeedback,
-  TimeOfDay,
 } from './types';
-import { dayDiff, distanceMiles, formatTime, handicapFits, isoDate, relativeDay, timeOfDayFor } from '@/lib/format';
+import { dayDiff, formatTime, relativeDay } from '@/lib/format';
 import { suggestUsername, usernameTaken } from '@/lib/username';
 import {
   cancelGameCloud,

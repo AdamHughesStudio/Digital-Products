@@ -110,7 +110,6 @@ export default function Chat() {
 
   const others = c.participantIds.filter((p) => p !== ME).map((p) => state.golfers[p]).filter(Boolean);
   const game = c.gameId ? state.games[c.gameId] : undefined;
-  const course = game ? courseById(game.courseId) : undefined;
   const isGroup = !!game && c.id.startsWith('chat-game-');
   const title = isGroup ? (game && gameCourseName(game)) ?? 'Game chat' : others[0] ? displayName(others[0]) : 'Chat';
   const blocked = others.length > 0 && others.every((o) => state.blockedIds.includes(o.id));

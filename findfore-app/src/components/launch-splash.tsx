@@ -2,7 +2,7 @@ import { setStatusBarColour } from '@/lib/status-bar';
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { T } from './ui';

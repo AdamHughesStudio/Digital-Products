@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Chip, ChipRow, T, styles as ui } from './ui';
-import { colors, fonts, hair, hairline, radius, shadow, space } from '@/constants/theme';
+import { colors, fonts, hair, hairline, radius, space } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
 const MIN = 5 * 60;
