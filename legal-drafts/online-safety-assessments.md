@@ -64,12 +64,14 @@ Use Ofcom's Risk Assessment Guidance and Risk Profiles. Record each step.
 
 - [ ] Users can report illegal content and other golfers easily from profiles and chats (in place:
       check it covers every place content appears).
-- [ ] Users can complain about content, about action taken against their own content or account, and
-      about the service not meeting its duties. Decide how: in the app, by email, or both.
-- [ ] Set and record response times (the terms say reports are reviewed within 24 hours) and how
-      people are told the outcome.
-- [ ] Appeals: a way to challenge a removal or ban, with a named person to review it.
-- [ ] Terms of use explain how reporting and complaints work, in plain English. Update the terms if
+- [x] Users can complain about content, about action taken against their own content or account, and
+      about the service not meeting its duties: by email with "Complaint" in the subject, set out on
+      getplusfore.app/support#complaints and in the terms (section 3). Done 2 December 2026.
+- [x] Response times: reports acted on within 24 hours; complaints and appeals acknowledged within two
+      working days and answered within 14 days, by email. Keep a simple log of each one and its outcome.
+- [ ] Appeals: a way to challenge a removal or ban (in place: email "Appeal" within 28 days, open to
+      banned golfers too). Still to do: name the person who reviews appeals.
+- [x] Terms of use explain how reporting and complaints work, in plain English. Update the terms if
       the process changes.
 - [ ] Decide how to handle reports of child sexual abuse material or immediate danger (report to the
       police or the relevant body, preserve evidence).

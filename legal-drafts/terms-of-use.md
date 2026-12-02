@@ -3,7 +3,7 @@
 > Draft for Adam to review. Items marked **[CONFIRM]** need a decision or a fact only you can give.
 > This is a plain-English draft, not legal advice; have it checked before launch.
 
-Last updated 22 November 2026
+Last updated 2 December 2026
 
 These terms are the agreement between you and Adam Hughes Studio, 24 Garve Avenue, Glasgow G44 3NT, United Kingdom
 (“PlusFore”, “we”, “us”) for using the PlusFore apps and web app. By creating an account you agree
@@ -44,6 +44,13 @@ PlusFore only works if golfers can trust each other. You must not:
 anything they’ve sent from their profile or a chat, and block them so they can’t contact you. We
 review every report, aim to act within 24 hours, and may remove content and suspend or ban accounts
 that break these terms, with or without warning.
+
+**Complaints and appeals.** You can complain about content on PlusFore, or about how we handled a
+report, and you can appeal if we remove something of yours or suspend or ban your account. Email us
+with “Complaint” or “Appeal” in the subject (see section 12 for how to reach us); for an appeal, write
+from the address you sign in with, within 28 days of the decision. We confirm we’ve received it within
+two working days and give you our answer within 14 days. The full process is on our support page at
+getplusfore.app/support.
 
 ## 4. Playing safely
 
