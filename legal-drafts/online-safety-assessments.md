@@ -73,8 +73,9 @@ Use Ofcom's Risk Assessment Guidance and Risk Profiles. Record each step.
       banned golfers too). Still to do: name the person who reviews appeals.
 - [x] Terms of use explain how reporting and complaints work, in plain English. Update the terms if
       the process changes.
-- [ ] Decide how to handle reports of child sexual abuse material or immediate danger (report to the
-      police or the relevant body, preserve evidence).
+- [x] How to handle child sexual abuse material, grooming, threats and immediate danger is written up
+      in moderation-playbook.md (999, IWF, CEOP, police; preserve, don't copy). Still to check: the
+      National Crime Agency reporting duty.
 
 ## 5. Terms and transparency
 
