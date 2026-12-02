@@ -94,13 +94,19 @@ Sign-in required: **Yes**
 Notes for the reviewer:
 
 > PlusFore signs in with a code sent by email, with no password. Reviewers can't receive our
-> emails, so this review account has a fixed code: type the email above, tap Send my code (nothing
-> is sent), then enter the code.
+> emails, so this review account has a fixed code: tap Log in, type the email above, tap Send my
+> code (nothing is sent), then enter the code.
 >
-> Once in, you'll set up a profile like any new golfer. Location is only requested when you search
-> or tap the location button on the map, and the app works fully if you decline. Golfers can
-> report or block anyone from their profile or a chat; reports reach our team straight away and
-> we act within 24 hours. Accounts can be deleted under Profile, then Delete account.
+> PlusFore is for adults only (18+). Signing up starts by asking "Are you 18 or over?"; anyone who
+> answers no is stopped before any details are taken. Signed-in members who haven't agreed to the
+> current terms see a full page asking them to confirm they're 18 or over and agree; "I'm under 18"
+> there explains the app is for adults and offers to delete the account.
+>
+> Location is asked for once, with the system prompt, on the "Where do you play?" step of setting up
+> a profile (while using the app only, never "always"). It fills in the golfer's area; the app works
+> fully if you decline. Golfers can report or block anyone from their profile or a chat; reports
+> reach our team straight away and we act within 24 hours, and complaints and appeals are explained
+> at getplusfore.app/support. Accounts can be deleted under Profile, then Delete account.
 
 ## Screenshots
 
