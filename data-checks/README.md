@@ -120,6 +120,20 @@ The same day Loch View Golf Course (osm-w24634056, Coatbridge) was hidden as a d
 Lochview Family Golf Centre (osm-n13966627809), 150 m away; its website, the council's
 Lochview Family Golf Centre page, was moved onto the entry that keeps the centre's own name.
 
+## Duplicate clubs sweep, 2 December 2026
+
+Active clubs under 1.5 km apart with matching names were compared (29 pairs). Most are separate
+clubs and were left alone (Formby and Formby Ladies, Lundin and Lundin Ladies, Portmarnock Golf Club
+and Portmarnock Links, Irvine and Irvine Ravenspark, Addington and Addington Palace, Drumoig and the
+golf centre beside it, and others). Six were the same club listed twice, none with opens, leads or
+games attached, so the extra entry was hidden: Craigielaw Golf Course (osm-r19018950), Mannings Heath
+Golf Course (osm-w424340558), Adare Manor Hotel & Golf Resort Ireland (osm-w283343615), Tapton Park
+Golf Club (Dobbin Course) (osm-w279112671), Breedon Priory Golf Centre (Main Course) (osm-w195553878)
+and Stapleford Abbotts - Priors Golf Course (osm-w4282738), whose photo moved to Stapleford Abbotts
+Golf Course. Left for a person to decide: Royal Lytham & St Annes is listed as a Golf Club with 9
+holes and a Golf Course with 18 (keep one with the right holes); Stepaside Golf Course and Stepaside
+Golf Centre, Thorney Golf Centre and Thorney Lakes, and Allhallows' two entries may each be one place.
+
 Cowork follow-up, 29 November 2026 (England, 10 clubs): hidden on dated evidence were Northolt
 (footgolf since 2017; clubhouse approved as a clinic 31 May 2024), Canons Court (closed 2014 per
 Golf's Missing Links) and Norton (closed 2016 per Persimmon's September 2025 planning statement).
