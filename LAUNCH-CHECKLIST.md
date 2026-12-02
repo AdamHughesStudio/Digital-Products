@@ -21,6 +21,29 @@ person with the accounts; everything else is done and pushed. Last updated 2 Dec
 4. **You: have the terms and privacy policy read by someone qualified.** Drafts are in
    `legal-drafts/`; the website and app copies are built from them.
 
+## 1b. Finish the move from FindFore to PlusFore
+
+The code and website now say PlusFore throughout. Two places users still see the old name, both in
+dashboards rather than the code:
+
+1. **You: sign-in emails.** Supabase dashboard, for the PlusFore project:
+   - Authentication, Emails, SMTP Settings: sender name **PlusFore** and a sender address on
+     getplusfore.app (for example hello@getplusfore.app), through a sending service with the
+     getplusfore.app domain verified (see item 1 above). Remove any findfore address or domain there,
+     and in the sending service itself.
+   - Authentication, Emails, Templates: check every template (Magic link and OTP code especially,
+     plus Confirm signup, Change email and Reauthentication) for "FindFore" in the subject or body.
+   - Authentication, URL Configuration: Site URL https://getplusfore.app, and remove any findfore
+     addresses from the Redirect URLs list.
+   Then send yourself a code and check the sender, subject and wording.
+2. **You: the web app's address.** It's served at findfore-app.vercel.app, which people see in the
+   address bar and in every link from the website. Vercel, findfore-app project, Settings, Domains:
+   add **app.getplusfore.app** (getplusfore.app's DNS is already on Vercel, so it connects by itself).
+   Tell me when it shows as valid and I'll point the website's links, the phone apps and the database
+   at it, keeping the old address working. People signed in to the web app at the old address will
+   need to log in once on the new one. Optionally rename the Vercel projects too; nobody outside sees
+   those names.
+
 ## 2. Phone apps
 
 5. **You (decision): version 1.0.0?** The app is still 0.1.0 (`findfore-app/app.json`). Say the word
