@@ -1,7 +1,7 @@
 /**
  * Sends push notifications. The database calls this whenever a request, invite, friend request or
- * message is created or answered, and once each evening for game reminders and for saved opens
- * whose entries open tomorrow or close in two days.
+ * message is created or answered, and once each evening for game reminders and for saved opens and
+ * championships whose entries open tomorrow or close in two days.
  *
  * Nothing in the call is trusted: it only names which record changed. This function re-reads that
  * record with full access, only acts on changes from the last few minutes, and logs each push it
@@ -160,6 +160,14 @@ async function onMessage(db, ctx, id) {
   }
   recipients = [...new Set(recipients)].filter((r) => r && r !== m.sender_id);
   if (recipients.length === 0) return 0;
+  // a golfer blocked either way never sees the sender's game chat messages (0034), so isn't told about them
+  const [{ data: blockedBy }, { data: blocking }] = await Promise.all([
+    db.from('blocks').select('blocked').eq('blocker', m.sender_id).in('blocked', recipients),
+    db.from('blocks').select('blocker').eq('blocked', m.sender_id).in('blocker', recipients),
+  ]);
+  const shut = new Set([...(blockedBy || []).map((b) => b.blocked), ...(blocking || []).map((b) => b.blocker)]);
+  recipients = recipients.filter((r) => !shut.has(r));
+  if (recipients.length === 0) return 0;
   const { data: reads } = await db.from('conversation_reads').select('user_id, last_read_at').eq('conv', m.conv).in('user_id', recipients);
   const watching = new Set((reads || []).filter((r) => Date.now() - new Date(r.last_read_at).getTime() < ACTIVE_MS).map((r) => r.user_id));
   const note = { title, body: m.gif ? 'Sent a GIF' : clip(m.body, 160), url };
@@ -256,10 +264,17 @@ async function onOpenReminders(db, ctx) {
   const tomorrow = day(1);
   const closing = day(2);
   const fields = 'id, title, host, starts_on, entry_opens, entry_closes';
-  const [{ data: opening }, { data: closes }] = await Promise.all([
+  // national championships live in their own table (0040), kept in step with the app's list
+  const champFields = 'id, title, venue, starts_on, entry_opens, entry_closes';
+  const asOpen = (rows) => (rows || []).map((c) => ({ id: c.id, title: c.title, host: c.venue, starts_on: c.starts_on, entry_opens: c.entry_opens, entry_closes: c.entry_closes, page: `/championship/${c.id}` }));
+  const [{ data: openingClubs }, { data: closesClubs }, { data: openingChamps }, { data: closesChamps }] = await Promise.all([
     db.from('competitions').select(fields).eq('active', true).eq('entry_opens', tomorrow),
     db.from('competitions').select(fields).eq('active', true).eq('entry_closes', closing).gte('starts_on', day(0)),
+    db.from('championships').select(champFields).eq('entry_opens', tomorrow),
+    db.from('championships').select(champFields).eq('entry_closes', closing).gte('starts_on', day(0)),
   ]);
+  const opening = [...(openingClubs || []), ...asOpen(openingChamps)];
+  const closes = [...(closesClubs || []), ...asOpen(closesChamps)];
   const longDate = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${iso}T12:00:00Z`));
   const jobs = [
     ...(opening || []).map((c) => ({ c, kind: 'opens', title: 'Entries open tomorrow' })),
@@ -269,7 +284,7 @@ async function onOpenReminders(db, ctx) {
   for (const { c, kind, title } of jobs) {
     const { data: savers } = await db.from('saved_competitions').select('user_id').eq('event_id', c.id);
     if (!savers || savers.length === 0) continue;
-    const note = { title, body: `${clip(c.title, 80)} at ${c.host}, ${longDate(c.starts_on)}.`, url: `/open/${c.id}` };
+    const note = { title, body: `${clip(c.title, 80)} at ${c.host}, ${longDate(c.starts_on)}.`, url: c.page || `/open/${c.id}` };
     for (const s of savers) sent += await ctx.deliver(s.user_id, 'entriesOpening', note, `open:${c.id}:${kind}`);
   }
   return sent;

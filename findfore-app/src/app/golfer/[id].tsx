@@ -7,21 +7,24 @@ import { FriendButton } from '@/components/friend-button';
 import { InviteToGameSheet } from '@/components/invite';
 import { GameRow, ProfileHeader } from '@/components/profile';
 import { SafetySheet } from '@/components/safety';
-import { Avatar, Button, EmptyState, IconButton, Row, Screen, SectionHeader, T, TopBar, styles as ui } from '@/components/ui';
+import { Avatar, Button, EmptyState, IconButton, LoadingScreen, Row, Screen, SectionHeader, T, TopBar, styles as ui, useAwaitingFirstSync } from '@/components/ui';
 import { colors, space } from '@/constants/theme';
 import { friendStatus, useFriends, useMutualFriends } from '@/data/friends';
 import { acceptedFor, directChatId, isFull, isPast, ME, useStore } from '@/data/store';
 
 export default function GolferProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state, me, openDirect } = useStore();
+  const { state, me, ready, openDirect } = useStore();
   const friends = useFriends();
   const [menu, setMenu] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const mutualIds = useMutualFriends(id);
+  // opened from a notification on a cold start: the golfer may only arrive with the first sync
+  const awaiting = useAwaitingFirstSync(!!state.cloudSyncedAt, ready);
 
   const g = state.golfers[id];
   if (!g || !me) {
+    if (awaiting) return <LoadingScreen />;
     return (
       <View style={ui.screen}>
         <TopBar />

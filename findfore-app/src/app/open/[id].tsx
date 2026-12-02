@@ -137,10 +137,10 @@ export default function OpenProfile() {
           <Row gap={space.sm} style={{ marginTop: space.lg }}>
             <Pressable onPress={save} accessibilityRole="button" accessibilityState={{ selected: saved }} style={({ pressed }) => [s.btn, s.save, saved && s.saveOn, pressed && ui.pressed]}>
               <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={17} color={colors.ink} />
-              <T variant="bodyStrong">{saved ? 'Saved' : 'Save'}</T>
+              <T variant="bodyStrong" numberOfLines={1} maxFontSizeMultiplier={1.6} style={s.btnText}>{saved ? 'Saved' : 'Save'}</T>
             </Pressable>
             <Pressable onPress={() => Linking.openURL(enterUrl)} accessibilityRole="link" accessibilityLabel={e.real ? `Enter ${title} on ${c.name}'s website` : `Enter ${title}, opens the entry page`} style={({ pressed }) => [s.btn, s.enter, pressed && ui.pressed]}>
-              <T variant="bodyStrong" color={colors.onInk}>{e.real ? 'Enter on club site' : 'Enter this open'}</T>
+              <T variant="bodyStrong" color={colors.onInk} numberOfLines={1} maxFontSizeMultiplier={1.6} style={s.btnText}>{e.real ? 'Enter on club site' : 'Enter this open'}</T>
               <Ionicons name="open-outline" size={16} color={colors.onInk} />
             </Pressable>
           </Row>
@@ -209,7 +209,9 @@ export default function OpenProfile() {
 
 const s = StyleSheet.create({
   titleBlock: { marginTop: space.md },
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 48, borderRadius: radius.md },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md },
+  // with large text, button labels shrink to one line rather than spill out of the button
+  btnText: { flexShrink: 1 },
   save: { flex: 1, backgroundColor: colors.bg },
   saveOn: { backgroundColor: colors.accentSoft },
   enter: { flex: 1.6, backgroundColor: colors.sageDeep },

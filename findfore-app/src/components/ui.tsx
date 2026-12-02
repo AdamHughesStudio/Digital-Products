@@ -28,6 +28,7 @@ import { useNavSpace } from '@/components/bottom-nav';
 import { colors, fonts, hair, hairline, maxContentWidth, radius, shadowSoft, space, tabularNums } from '@/constants/theme';
 import type { Golfer } from '@/data/types';
 import { initials } from '@/lib/format';
+import { supabase } from '@/lib/supabase';
 import { useVisibleArea } from '@/lib/keyboard';
 import { haptic } from '@/lib/haptics';
 
@@ -52,8 +53,9 @@ const variantStyles: Record<Variant, TextStyle> = {
   label: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
 };
 
-// How far each style may grow with the phone's text size setting before layouts would break
-const maxScale: Record<Variant, number> = { display: 1.15, title: 1.3, heading: 1.3, subheading: 1.4, body: 1.5, bodyStrong: 1.5, small: 1.5, smallStrong: 1.5, caption: 1.4, label: 1.3 };
+// How far each style may grow with the phone's text size setting. Reading text follows the setting
+// up to double; big headings grow less, as they start large and would push everything off screen.
+const maxScale: Record<Variant, number> = { display: 1.4, title: 1.6, heading: 1.6, subheading: 1.8, body: 2, bodyStrong: 2, small: 2, smallStrong: 2, caption: 1.8, label: 1.8 };
 
 /** Text in one of the app's styles. `tabular` sets figures at equal width, for times, prices, dates and counts */
 export function T({ variant = 'body', color = colors.text, tabular, style, ...rest }: TextProps & { variant?: Variant; color?: string; tabular?: boolean }) {
@@ -232,7 +234,7 @@ export function Button({ title, onPress, kind = 'primary', icon, disabled, loadi
       ]}>
       <TapArea by={size === 'sm' ? 6 : size === 'md' ? 2 : 0} />
       {loading ? <ActivityIndicator color={fg} /> : icon ? <Ionicons name={icon} size={size === 'sm' ? 16 : 18} color={fg} /> : null}
-      <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[styles.buttonText, size === 'md' && { fontSize: 15 }, size === 'sm' && { fontSize: 14 }, { color: fg }]}>{title}</Text>
+      <Text maxFontSizeMultiplier={1.6} numberOfLines={1} style={[styles.buttonText, size === 'md' && { fontSize: 15 }, size === 'sm' && { fontSize: 14 }, { color: fg }]}>{title}</Text>
     </AnimatedPressable>
   );
 }
@@ -407,6 +409,48 @@ export function AvatarStack({ golfers, size = 30, extra = 0, ring }: { golfers: 
   );
 }
 
+// ---------- waiting for the first sync ----------
+
+const FIRST_SYNC_WAIT_MS = 8000;
+
+/**
+ * True while a page opened from a notification should wait rather than say "not found": the phone
+ * is still loading, or someone is signed in and their account hasn't finished its first sync. Gives
+ * up after about eight seconds, so a page that really is gone still says so.
+ */
+export function useAwaitingFirstSync(synced: boolean, ready = true) {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    let live = true;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => live && setSignedIn(!!data.session))
+      .catch(() => live && setSignedIn(false));
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (synced) return;
+    const t = setTimeout(() => setTimedOut(true), FIRST_SYNC_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [synced]);
+  if (synced || timedOut) return false;
+  if (!ready) return true;
+  return signedIn !== false;
+}
+
+/** A calm stand in while a page's details arrive */
+export function LoadingScreen() {
+  return (
+    <View style={styles.screen}>
+      <TopBar />
+      <ActivityIndicator color={colors.textMuted} style={{ marginTop: 48 }} accessibilityLabel="Loading" />
+    </View>
+  );
+}
+
 // ---------- empty state ----------
 
 export function EmptyState({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
@@ -542,10 +586,10 @@ export const styles = StyleSheet.create({
   /** Rows, cards and links dim while held; buttons, chips and icon buttons have their own spring */
   pressed: { opacity: 0.7 },
   // every kind has a border, see-through unless outlined, so buttons side by side are the same height
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 18, minWidth: 0 },
-  buttonMd: { height: 40, paddingHorizontal: 16 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', paddingHorizontal: 18, minWidth: 0 },
+  buttonMd: { minHeight: 40, paddingHorizontal: 16 },
   tapArea: { position: 'absolute', left: 0, right: 0 },
-  buttonSm: { height: 32, paddingHorizontal: 12, gap: 6, borderRadius: radius.sm },
+  buttonSm: { minHeight: 32, paddingVertical: 4, paddingHorizontal: 12, gap: 6, borderRadius: radius.sm },
   buttonText: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 20, letterSpacing: -0.2 },
   // the radius only shows where a caller gives the button a background
   iconButton: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GifPicker } from '@/components/gif-picker';
 import { SafetySheet } from '@/components/safety';
 import { useToast } from '@/components/toast';
-import { Avatar, AvatarStack, EmptyState, IconButton, T, TopBar, styles as ui } from '@/components/ui';
+import { Avatar, AvatarStack, EmptyState, IconButton, LoadingScreen, T, TopBar, styles as ui, useAwaitingFirstSync } from '@/components/ui';
 import { colors, fonts, hair, hairline, radius, shadowSoft, space } from '@/constants/theme';
 import { SITE_URL } from '@/constants/site';
 import { eventTitle, feeLabel, useClubEvents } from '@/data/club-events';
@@ -24,7 +24,9 @@ import { dayDiff, displayName, formatTime, longDate, relativeDay, shortDate } fr
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { state, typing, sendMessage, retryMessage, react, markRead, showTyping } = useStore();
+  const { state, ready, typing, sendMessage, retryMessage, react, markRead, showTyping } = useStore();
+  // opened from a notification on a cold start: the chat may only arrive with the first sync
+  const awaiting = useAwaitingFirstSync(!!state.cloudSyncedAt, ready);
   const toast = useToast();
   const [text, setText] = useState('');
   const [mentionIds, setMentionIds] = useState<string[]>([]);
@@ -85,6 +87,7 @@ export default function Chat() {
   const notifyTyping = useTypingChannel(cloudConvKey(c, ME), (who) => showTyping(id, who));
 
   if (!c) {
+    if (awaiting) return <LoadingScreen />;
     return (
       <View style={ui.screen}>
         <TopBar />

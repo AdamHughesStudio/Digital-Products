@@ -14,7 +14,7 @@ import { useToast } from '@/components/toast';
 import { useRequestActions } from '@/lib/actions';
 import { haptic } from '@/lib/haptics';
 import { PlaceMap } from '@/components/place-map';
-import { Avatar, Button, EmptyState, Field, IconButton, Pill, Row, SectionHeader, Sheet, SheetOption, T, TopBar, styles as ui, type IconName } from '@/components/ui';
+import { Avatar, Button, EmptyState, Field, IconButton, LoadingScreen, Pill, Row, SectionHeader, Sheet, SheetOption, T, TopBar, styles as ui, useAwaitingFirstSync, type IconName } from '@/components/ui';
 import { colors, hair, radius, shadow, space } from '@/constants/theme';
 import { SITE_HOST, SITE_URL } from '@/constants/site';
 import { clubShortName, courseById, coursePath, gameCourseName } from '@/data/courses';
@@ -36,9 +36,12 @@ export default function GameDetail() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  // opened from a notification on a cold start: the game may only arrive with the first sync
+  const awaiting = useAwaitingFirstSync(!!state.cloudSyncedAt, store.ready);
 
   const g = state.games[id];
   if (!g || !me) {
+    if (awaiting) return <LoadingScreen />;
     return (
       <View style={ui.screen}>
         <TopBar />
