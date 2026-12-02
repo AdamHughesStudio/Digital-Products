@@ -237,3 +237,16 @@ Naunton Downs' two dates are provisional on its page and say so in their notes. 
 calendar, invitation days, events run by other companies, Falmouth's TBC day, old lists, clubs with
 no dates yet, and lists only on booking systems (Matlock, Worcestershire, Thurlestone, Long Ashton).
 52 sites couldn't be reached (Burnham & Berrow, East Devon, Weston-super-Mare, Swindon and others).
+
+## English hole counts, part 2, 2 December 2026
+
+228 active clubs in the East Midlands, West Midlands and South West (no hole count, with a website)
+were checked with part 1's scripts; 213 sites read. 79 got a count from a present tense statement on
+the club's own page (`england-holes-part2-2026-12-02.csv`): 18 holes 53, 9 holes 16, 27 holes 4
+(Crane Valley, Woodspring, Hellidon Lakes, Stonebridge), 36 holes 4 (Saunton, The Nottinghamshire,
+Whittlebury, St Mellion), Stanedge and Alfreton 10, and Cumberwell Park 54 ("Wiltshire's only 54
+hole golf course"). Three council courses (Boldmere, Cocks Moors Woods, Lickey Hills) take their
+count from the operator's own pages. Left out: Widney Manor (its site is branded Solihull Golf
+Club), several-course clubs with no stated total (Woodhall Spa, St Enodoc, Hawkstone Park and
+others), Morley Hayes (three records share one site), history-only counts, Hartland Forest (still
+restoring its 18th), weak wording (Kettering, Cotswold Edge) and a journalist's quote (Cavendish).
