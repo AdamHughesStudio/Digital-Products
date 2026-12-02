@@ -21,13 +21,23 @@ module.exports = async (req, res) => {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return res.status(503).json({ error: 'Review sign-in is not set up' });
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body;
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  } catch {
+    return res.status(400).json({ error: 'That request wasn’t understood' });
+  }
   const email = String(body.email || '').trim().toLowerCase();
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  // no more than 10 wrong codes an hour, from anyone, so the code can't be found by trying many at once
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { count: recent } = await admin.from('review_attempts').select('at', { count: 'exact', head: true }).gte('at', hourAgo);
+  if ((recent || 0) >= 10) return res.status(429).json({ error: 'Too many tries. Wait an hour, then try again.' });
   const { data: row } = email === REVIEW_EMAIL ? await admin.from('review_access').select('code_hash').eq('email', email).maybeSingle() : { data: null };
   const given = crypto.createHash('sha256').update(String(body.code || '').trim()).digest('hex');
   if (!row || !same(given, row.code_hash)) {
-    // slow down guessing
+    // slow down guessing, and count it towards the hourly limit
+    if (email === REVIEW_EMAIL) await admin.from('review_attempts').insert({}).then(() => {}, () => {});
     await new Promise((r) => setTimeout(r, 1500));
     return res.status(401).json({ error: 'That code didn’t work.' });
   }

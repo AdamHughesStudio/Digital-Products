@@ -37,8 +37,23 @@ function toGif(item) {
   return { id: String(item.id || item.slug || main.url), url: main.url, preview: preview.url, width: main.width, height: main.height, title: item.title || '' };
 }
 
+/** Whether the caller's sign in token belongs to an admin */
+async function isAdmin(req) {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!url || !serviceKey || !token) return false;
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data } = await admin.auth.getUser(token);
+  if (!data || !data.user) return false;
+  const { data: row } = await admin.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle();
+  return !!row;
+}
+
 module.exports = async (req, res) => {
   const key = process.env.KLIPY_API_KEY;
+  // the live check spends a request from KLIPY's hourly allowance, so only admins may run it
+  if (req.query.check === 'live' && key && !(await isAdmin(req))) return res.status(403).json({ error: 'Admins only' });
   if (req.query.check === 'live' && key) {
     // one trending GIF, to show the key works; nothing about the key or the reply is passed on
     try {

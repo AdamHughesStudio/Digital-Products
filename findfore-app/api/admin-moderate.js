@@ -23,7 +23,12 @@ module.exports = async (req, res) => {
   const { data: isAdmin } = await admin.from('admins').select('user_id').eq('user_id', who.user.id).maybeSingle();
   if (!isAdmin) return res.status(403).json({ error: 'Admins only' });
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body;
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  } catch {
+    return res.status(400).json({ error: 'That request wasn’t understood' });
+  }
   const { action, golferId, note } = body;
   if (action !== 'ban' || !uuid.test(golferId || '')) return res.status(400).json({ error: 'Say who to ban' });
   if (golferId === who.user.id) return res.status(400).json({ error: 'You can’t ban yourself' });

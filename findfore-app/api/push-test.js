@@ -51,7 +51,12 @@ module.exports = async (req, res) => {
   const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
   if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return res.status(503).json({ error: 'Push keys are not set up on the server yet' });
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body;
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  } catch {
+    return res.status(400).json({ error: 'That request wasn’t understood' });
+  }
   const sub = body.subscription;
   if (!sub || !sub.endpoint || !sub.keys || !allowed(sub.endpoint)) return res.status(400).json({ error: 'Missing or unexpected subscription' });
   if (!secretMatches(req) && !(await signedInAllowed(req, sub.endpoint).catch(() => false))) return res.status(401).json({ error: 'Sign in first' });
