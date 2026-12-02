@@ -95,6 +95,19 @@ export default function Reports() {
       toast('Photo taken down', { icon: 'image-outline' });
     });
 
+  // take down one message; the report keeps its copy, so it stays on the card, marked as removed
+  const [removed, setRemoved] = useState<string[]>([]);
+  const removeMessage = (r: Report, messageId: string) =>
+    confirm('Remove this message?', 'It disappears from the chat for everyone. The copy in this report stays.', 'Remove', async () => {
+      setBusy(r.id);
+      const { error } = await supabase.rpc('admin_remove_message', { msg: messageId });
+      setBusy(null);
+      if (error) return toast('Couldn’t remove that message', { icon: 'alert-circle-outline' });
+      haptic.success();
+      setRemoved((list) => [...list, messageId]);
+      toast('Message removed', { icon: 'trash-outline' });
+    });
+
   const ban = (r: Report) =>
     confirm(`Ban ${names[r.reported] ?? 'this golfer'}?`, 'They won’t be able to sign in again, their photo and profile are hidden, their upcoming games are cancelled and every open report about them is closed.', 'Ban', async () => {
       setBusy(r.id);
@@ -145,9 +158,18 @@ export default function Reports() {
                   <View style={s.evidence}>
                     <T variant="caption" color={colors.textMuted}>Their recent messages to the reporter</T>
                     {r.evidence.messages.slice(0, 10).map((m) => (
-                      <T key={m.id} variant="small" style={{ marginTop: 4 }}>
-                        “{m.body}” <T variant="caption" color={colors.textFaint}>{timeAgo(m.created_at)}</T>
-                      </T>
+                      <Row key={m.id} gap={space.sm} align="flex-start" style={{ marginTop: 4 }}>
+                        <T variant="small" style={{ flex: 1 }}>
+                          “{m.body}” <T variant="caption" color={colors.textFaint}>{timeAgo(m.created_at)}</T>
+                        </T>
+                        {removed.includes(m.id) ? (
+                          <T variant="caption" color={colors.textMuted}>Removed</T>
+                        ) : (
+                          <Pressable onPress={() => removeMessage(r, m.id)} disabled={busy === r.id} accessibilityRole="button" accessibilityLabel="Remove this message" style={s.remove}>
+                            <T variant="caption" color={colors.danger}>Remove</T>
+                          </Pressable>
+                        )}
+                      </Row>
                     ))}
                   </View>
                 ) : null}
@@ -178,5 +200,6 @@ export default function Reports() {
 
 const s = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: hair, borderColor: hairline, padding: space.lg },
+  remove: { minHeight: 32, paddingHorizontal: space.xs, justifyContent: 'center' },
   evidence: { marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.page },
 });

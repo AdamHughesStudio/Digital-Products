@@ -29,6 +29,8 @@ follow on a phone.
 2. Decide:
    - **Nothing wrong:** Dismiss.
    - **Bad photo only:** "Take their photo down". They see their initials until they add a new one.
+   - **One bad message, otherwise fine:** "Remove" beside it. It disappears from the chat for
+     everyone; the report keeps its copy.
    - **Abuse, harassment, threats, hate, spam or a fake profile:** "Ban golfer". This stops them
      signing in, hides their profile, removes their photo and cancels games they were hosting.
    - **No show or guest misuse once:** usually no action. A pattern across several reports: ban.
@@ -94,7 +96,5 @@ illegal material into it; describe it.
 
 ## Gaps to close
 
-- Admins can't yet remove a single message from a chat; today the options are to ban or leave it.
-  A "remove this message" action for admins would help.
 - Name the person responsible for online safety, and who reviews appeals (see
   online-safety-assessments.md).
