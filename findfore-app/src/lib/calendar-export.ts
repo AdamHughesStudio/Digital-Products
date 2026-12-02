@@ -46,9 +46,16 @@ export function googleLink(it: CalendarItem) {
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
+/**
+ * Whether this device can hand over an .ics file. Only the web app can for now: on iPhone and
+ * Android it needs a native module (expo-sharing, or expo-calendar) and a new app build, so the
+ * Apple option is hidden there and Google Calendar's link is offered instead.
+ */
+export const canSaveIcs = Platform.OS === 'web';
+
 /** Saves the .ics file (web only). Returns false where downloads aren't available. */
 export function downloadIcs(items: CalendarItem[]) {
-  if (Platform.OS !== 'web' || typeof document === 'undefined') return false;
+  if (!canSaveIcs || typeof document === 'undefined') return false;
   const blob = new Blob([buildIcs(items)], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

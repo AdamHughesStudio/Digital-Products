@@ -36,6 +36,8 @@ export interface AmateurEvent {
   playedIn: number;
   /** Number of days the event runs */
   days: number;
+  /** The event's own entry or event page, when the association has published one */
+  entryUrl?: string;
 }
 
 /**
@@ -43,7 +45,9 @@ export interface AmateurEvent {
  * published are listed; the rest are added as the associations publish them. Entry dates are left
  * out until the association gives them.
  */
-const CHAMPIONSHIPS: { id: string; association: Association; title: string; venue: string; starts: string; days: number; provisional?: boolean }[] = [
+// entryUrl: add the championship's own entry or event page once the association publishes it. Until
+// then the button says where it really goes (the association's site) rather than "Enter".
+const CHAMPIONSHIPS: { id: string; association: Association; title: string; venue: string; starts: string; days: number; provisional?: boolean; entryUrl?: string }[] = [
   // European Golf Association 2027 calendar (13 November 2026) and Golf Ireland
   { id: 'ire-open-2027', association: 'ireland', title: 'Irish Men’s Amateur Open Championship', venue: 'Enniscrone', starts: '2027-04-02', days: 3 },
   // European Golf Association 2027 calendar (13 November 2026)
@@ -58,9 +62,24 @@ const dayFrom = (iso: string) => {
   return Math.round((new Date(y, m - 1, d).getTime() - startOfDay(new Date()).getTime()) / 86400000);
 };
 
-export const EVENTS: AmateurEvent[] = CHAMPIONSHIPS.map((c) => ({ id: c.id, association: c.association, title: c.title, venue: c.venue, playedIn: dayFrom(c.starts), days: c.days, provisional: c.provisional })).filter(
+export const EVENTS: AmateurEvent[] = CHAMPIONSHIPS.map((c) => ({ id: c.id, association: c.association, title: c.title, venue: c.venue, playedIn: dayFrom(c.starts), days: c.days, provisional: c.provisional, entryUrl: c.entryUrl })).filter(
   (e) => e.playedIn + e.days > 0,
 );
+
+/**
+ * Where a championship's button goes and what it honestly says. With the event's own page known it
+ * is "Enter this championship" (or "Entry details" before entries open); otherwise it is the
+ * governing body's site, labelled "Visit Scottish Golf" and so on. short is for small buttons.
+ */
+export function championshipLink(e: AmateurEvent, isOpen: boolean): { url: string; label: string; short: string; a11y: string } {
+  const assoc = associationById(e.association);
+  if (e.entryUrl) {
+    return isOpen
+      ? { url: e.entryUrl, label: 'Enter this championship', short: 'Enter', a11y: `Enter ${e.title}, opens the entry page` }
+      : { url: e.entryUrl, label: 'Entry details', short: 'Details', a11y: `Entry details for ${e.title}` };
+  }
+  return { url: assoc.site, label: `Visit ${assoc.name}`, short: 'Website', a11y: `Visit ${assoc.name}, opens their website` };
+}
 
 export function addDays(days: number) {
   const d = startOfDay(new Date());

@@ -8,7 +8,7 @@ import { useToast } from './toast';
 import { SavedSheet } from './competition-sheets';
 import { T, styles as ui } from './ui';
 import { colors, hair, radius, space } from '@/constants/theme';
-import { addDays, associationById, entryStatus, toggleReminder, useReminders, type AmateurEvent } from '@/data/events';
+import { addDays, associationById, championshipLink, entryStatus, toggleReminder, useReminders, type AmateurEvent } from '@/data/events';
 import { nationalEventItems } from '@/lib/calendar';
 import { shortDate } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -26,6 +26,7 @@ export function EventCard({ event, width, onPress: onPressProp, first }: { event
   const assoc = associationById(event.association);
   const status = entryStatus(event);
   const isOpen = status.kind === 'open' || status.kind === 'closing';
+  const link = championshipLink(event, isOpen);
   const on = reminders.includes(event.id);
 
   const played = addDays(event.playedIn);
@@ -69,8 +70,8 @@ export function EventCard({ event, width, onPress: onPressProp, first }: { event
       <Pressable onPress={remind} hitSlop={{ top: 11, bottom: 11, left: 8, right: 4 }} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? 'Saved. Tap to remove' : 'Save to My season'} style={({ pressed }) => [s.save, pressed && { opacity: 0.5 }]}>
         <Ionicons name={on ? 'bookmark' : 'bookmark-outline'} size={22} color={on ? colors.sageDeep : colors.text} />
       </Pressable>
-      <Pressable onPress={() => Linking.openURL(assoc.site)} hitSlop={{ top: 6, bottom: 6, right: 6 }} accessibilityRole="link" accessibilityLabel={isOpen ? `Enter on ${assoc.name}` : `Entry details on ${assoc.name}`} style={({ pressed }) => [s.enter, pressed && { opacity: 0.85 }]}>
-        <T variant="smallStrong" color={colors.onInk} style={s.enterText}>{isOpen ? 'Enter' : 'Details'}</T>
+      <Pressable onPress={() => Linking.openURL(link.url)} hitSlop={{ top: 6, bottom: 6, right: 6 }} accessibilityRole="link" accessibilityLabel={link.a11y} style={({ pressed }) => [s.enter, pressed && { opacity: 0.85 }]}>
+        <T variant="smallStrong" color={colors.onInk} style={s.enterText}>{link.short}</T>
         <Ionicons name="open-outline" size={14} color={colors.onInk} />
       </Pressable>
 

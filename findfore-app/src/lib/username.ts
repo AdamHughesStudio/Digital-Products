@@ -19,9 +19,16 @@ export function usernameError(u: string): string | null {
   return null;
 }
 
+/**
+ * Whether a real golfer on this phone already has this username. Demo golfers don't count: their
+ * handles are made up, so a real account can take them. The account's own check
+ * (usernameAvailable in cloud.ts) is the one that decides.
+ */
 export function usernameTaken(s: Pick<AppState, 'golfers'>, u: string, exceptId?: string) {
-  return Object.values(s.golfers).some((g) => g.id !== exceptId && g.username === u);
+  return Object.values(s.golfers).some((g) => g.id !== exceptId && g.username === u && isCloudGolferId(g.id));
 }
+
+const isCloudGolferId = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
 /** A free handle from someone's name: "tomfraser", then "tomfraser2" and so on */
 export function suggestUsername(first: string, last: string, s: Pick<AppState, 'golfers'>, exceptId?: string) {

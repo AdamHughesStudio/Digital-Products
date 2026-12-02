@@ -97,9 +97,11 @@ export async function sendTestPush(): Promise<{ ok: boolean; error?: string }> {
   const sub = await currentSubscription();
   if (!sub) return { ok: false, error: 'Notifications are not turned on' };
   try {
+    // the server only sends a test to the signed in golfer whose phone this is
+    const { data } = await supabase.auth.getSession();
     const res = await fetch('/api/push-test', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
       body: JSON.stringify({ subscription: sub.toJSON(), title: 'PlusFore', body: 'Notifications are on. You’ll hear about requests, replies and messages here.', url: '/settings/notifications' }),
     });
     const json = await res.json().catch(() => ({}));

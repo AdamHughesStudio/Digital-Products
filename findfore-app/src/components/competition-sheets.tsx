@@ -6,7 +6,7 @@ import { useToast } from './toast';
 import { Button, Row, Sheet, T } from './ui';
 import { colors, radius, space } from '@/constants/theme';
 import type { CalendarItem } from '@/lib/calendar';
-import { downloadIcs, googleLink } from '@/lib/calendar-export';
+import { canSaveIcs, downloadIcs, googleLink } from '@/lib/calendar-export';
 import { shortDate } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 
@@ -22,7 +22,7 @@ export function SavedSheet({ visible, onClose, heading, summary, emailNote, item
     if (downloadIcs(items)) {
       haptic.success();
       toast('Tap Add to Calendar to finish', { icon: 'logo-apple' });
-    } else toast('Adding to Calendar works in the web app', { icon: 'information-circle' });
+    }
   };
 
   return (
@@ -38,10 +38,13 @@ export function SavedSheet({ visible, onClose, heading, summary, emailNote, item
 
       <T variant="label" color={colors.textMuted} style={{ marginTop: space.xl, marginBottom: space.sm }}>Also add it to</T>
       <Row gap={space.sm}>
-        <Pressable onPress={apple} accessibilityRole="button" accessibilityLabel="Add to Apple Calendar" style={({ pressed }) => [s.cal, pressed && { opacity: 0.8 }]}>
-          <Ionicons name="logo-apple" size={19} color={colors.text} />
-          <T variant="bodyStrong">Apple</T>
-        </Pressable>
+        {/* the .ics file can only be handed over in the web app for now, so the apps offer Google alone */}
+        {canSaveIcs ? (
+          <Pressable onPress={apple} accessibilityRole="button" accessibilityLabel="Add to Apple Calendar" style={({ pressed }) => [s.cal, pressed && { opacity: 0.8 }]}>
+            <Ionicons name="logo-apple" size={19} color={colors.text} />
+            <T variant="bodyStrong">Apple</T>
+          </Pressable>
+        ) : null}
         <Pressable onPress={() => first && Linking.openURL(googleLink(first))} accessibilityRole="link" accessibilityLabel="Add to Google Calendar" style={({ pressed }) => [s.cal, pressed && { opacity: 0.8 }]}>
           <Ionicons name="logo-google" size={17} color={colors.text} />
           <T variant="bodyStrong">Google</T>

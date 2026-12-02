@@ -6,7 +6,8 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { DefaultTheme, router, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -18,12 +19,12 @@ import { launchFinished } from '@/lib/launch';
 import { fetchMyProfile, golferPatch, useSession } from '@/lib/cloud';
 import { supabase } from '@/lib/supabase';
 import { linkPhoneToAccount, onNotificationTap, registerServiceWorker, setIconBadge } from '@/lib/push';
-import { fetchSnapshot, onCloudError, onSyncRequested, savePrefsCloud, setCloudUser, subscribeLive, toLocalMessage, type ChatIds } from '@/lib/social';
-import { AppState, View } from 'react-native';
+import { fetchPrefsCloud, fetchSnapshot, onCloudError, onSyncRequested, savePrefsCloud, setCloudUser, subscribeLive, toLocalMessage, type ChatIds } from '@/lib/social';
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { colors } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 import { LaunchSplash } from '@/components/launch-splash';
 import { MatchNoticeProvider } from '@/components/match-notice';
 import { PhotoCropProvider } from '@/components/photo-cropper';
@@ -36,7 +37,7 @@ import { setFriendSaves } from '@/data/interest';
 import { fetchSavedCloud, uploadLocalSavesOnce } from '@/lib/saved-cloud';
 import { loadClubs } from '@/data/courses';
 import { addMatchedFriends, cloudFriendsNow, mergeCloudFriends, useFriends } from '@/data/friends';
-import { useNotificationPrefs } from '@/data/notification-prefs';
+import { applyAccountPrefs, loadedNotificationPrefs, useNotificationPrefs } from '@/data/notification-prefs';
 import { refreshIfAllowed } from '@/lib/here';
 import { actionNeeded, directChatId, gameChatId, ME, StoreProvider, totalUnread, useStore } from '@/data/store';
 
@@ -118,10 +119,40 @@ function CloudSync({ routesReady }: { routesReady: boolean }) {
     if (id) linkPhoneToAccount();
   }, [id]);
 
-  // the server checks these before sending anything
+  // Notification switches: on signing in, the account's saved choices come to this phone first, so a
+  // new phone never overwrites them with everything on. The phone's own choices only go up when the
+  // account has none yet, or when the golfer changes something. The server checks them before sending.
+  const prefsReadyFor = useRef<string | null>(null);
+  const prefsSent = useRef<string | null>(null);
   useEffect(() => {
+    prefsReadyFor.current = null;
     if (!id) return;
-    const t = setTimeout(() => savePrefsCloud(prefs), 500);
+    let live = true;
+    (async () => {
+      const saved = await fetchPrefsCloud();
+      if (!live) return;
+      if (saved) {
+        prefsSent.current = JSON.stringify(await applyAccountPrefs(saved));
+      } else {
+        const local = await loadedNotificationPrefs();
+        prefsSent.current = JSON.stringify(local);
+        // null is an account with nothing saved; undefined is offline, when nothing is sent until a change
+        if (saved === null) await savePrefsCloud(local);
+      }
+      if (live) prefsReadyFor.current = id;
+    })();
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  useEffect(() => {
+    if (!id || prefsReadyFor.current !== id) return;
+    const json = JSON.stringify(prefs);
+    if (json === prefsSent.current) return;
+    const t = setTimeout(() => {
+      prefsSent.current = json;
+      savePrefsCloud(prefs);
+    }, 500);
     return () => clearTimeout(t);
   }, [id, prefs]);
 
@@ -267,3 +298,50 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+/**
+ * Shown in place of the app if a screen crashes while drawing, instead of a blank or red screen.
+ * Plain parts only (no providers), as whatever failed may be one of them.
+ */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const goHome = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.location.assign('/');
+      return;
+    }
+    retry();
+    setTimeout(() => {
+      try {
+        router.replace('/');
+      } catch {
+        // the app is starting again; Try again still works
+      }
+    }, 0);
+  };
+  return (
+    <View style={eb.page} accessibilityRole="alert">
+      <View style={eb.badge}>
+        <Ionicons name="golf-outline" size={30} color={colors.onInk} />
+      </View>
+      <Text style={eb.title}>Something went wrong</Text>
+      <Text style={eb.body}>This screen didn’t load properly. Your games, messages and saved events are safe.</Text>
+      <Pressable onPress={retry} accessibilityRole="button" style={({ pressed }) => [eb.btn, eb.primary, pressed && { opacity: 0.85 }]}>
+        <Text style={[eb.btnText, { color: colors.onInk }]}>Try again</Text>
+      </Pressable>
+      <Pressable onPress={goHome} accessibilityRole="button" style={({ pressed }) => [eb.btn, eb.secondary, pressed && { opacity: 0.85 }]}>
+        <Text style={[eb.btnText, { color: colors.text }]}>Go to home</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const eb = StyleSheet.create({
+  page: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xxl, backgroundColor: colors.page },
+  badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink, marginBottom: space.xl },
+  title: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 22, color: colors.text, textAlign: 'center' },
+  body: { fontFamily: 'PlusJakartaSans_400Regular', fontSize: 16, lineHeight: 23, color: colors.textMuted, textAlign: 'center', marginTop: space.sm, marginBottom: space.xxl, maxWidth: 340 },
+  btn: { alignSelf: 'stretch', maxWidth: 340, width: '100%', height: 50, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginTop: space.sm },
+  primary: { backgroundColor: colors.ink },
+  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+  btnText: { fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16 },
+});

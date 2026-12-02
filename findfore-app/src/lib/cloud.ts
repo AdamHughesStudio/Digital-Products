@@ -154,7 +154,8 @@ export async function signOutCloud() {
 export async function deleteCloudAccount(): Promise<CloudResult> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) return { ok: true, value: undefined };
+  // without a sign in the server can't know whose account to delete, so nothing is wiped from the phone either
+  if (!token) return { ok: false, error: 'You’re signed out, so we couldn’t delete your account. Sign in again, then try once more.' };
   try {
     const res = await fetch(apiUrl('/api/delete-account'), { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) return { ok: false, error: 'We couldn’t delete your account just now. Try again.' };

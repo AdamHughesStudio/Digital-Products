@@ -16,7 +16,7 @@ import { FirstTimeIntro } from '@/components/first-time';
 import { Button, EmptyState, IconButton, Row, SectionHeader, T, styles as ui } from '@/components/ui';
 import { colors, hair, radius, space } from '@/constants/theme';
 import { courses } from '@/data/courses';
-import { addDays, associationById, EVENTS, entryStatus, toggleReminder, useReminders } from '@/data/events';
+import { addDays, associationById, championshipLink, EVENTS, entryStatus, toggleReminder, useReminders } from '@/data/events';
 import { nationalEventItems } from '@/lib/calendar';
 import { shortDate } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -103,8 +103,8 @@ export default function ChampionshipProfile() {
               <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={17} color={colors.ink} />
               <T variant="bodyStrong">{saved ? 'Saved' : 'Save'}</T>
             </Pressable>
-            <Pressable onPress={() => Linking.openURL(assoc.site)} accessibilityRole="link" accessibilityLabel={`${isOpen ? 'Enter' : 'Details'} on ${assoc.name}`} style={({ pressed }) => [s.btn, s.enter, pressed && ui.pressed]}>
-              <T variant="bodyStrong" color={colors.onInk}>{isOpen ? 'Enter this championship' : 'Entry details'}</T>
+            <Pressable onPress={() => Linking.openURL(championshipLink(e, isOpen).url)} accessibilityRole="link" accessibilityLabel={championshipLink(e, isOpen).a11y} style={({ pressed }) => [s.btn, s.enter, pressed && ui.pressed]}>
+              <T variant="bodyStrong" color={colors.onInk}>{championshipLink(e, isOpen).label}</T>
               <Ionicons name="open-outline" size={16} color={colors.onInk} />
             </Pressable>
           </Row>

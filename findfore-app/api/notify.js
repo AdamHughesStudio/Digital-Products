@@ -7,6 +7,7 @@
  * record with full access, only acts on changes from the last few minutes, and logs each push it
  * sends, so a repeated or made up call can never send anything twice or to the wrong person.
  */
+const crypto = require('crypto');
 const webpush = require('web-push');
 const { createClient } = require('@supabase/supabase-js');
 
@@ -274,8 +275,24 @@ async function onOpenReminders(db, ctx) {
   return sent;
 }
 
+/**
+ * Only the database may call this: it sends the shared secret (kept in Supabase Vault as
+ * notify_secret) in the x-plusfore-secret header. While NOTIFY_SECRET isn't set on the server the
+ * check is skipped, so notifications keep working until both sides have the secret.
+ */
+function callerAllowed(req) {
+  const expected = process.env.NOTIFY_SECRET;
+  if (!expected) return true;
+  const given = req.headers['x-plusfore-secret'];
+  if (typeof given !== 'string') return false;
+  // hashed first, so both sides are the same length and the comparison takes the same time
+  const hash = (v) => crypto.createHash('sha256').update(v).digest();
+  return crypto.timingSafeEqual(hash(given), hash(expected));
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
+  if (!callerAllowed(req)) return res.status(401).json({ error: 'Not allowed' });
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const { SUPABASE_SERVICE_ROLE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
   if (!url || !SUPABASE_SERVICE_ROLE_KEY || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return res.status(503).json({ error: 'Notifications are not set up on the server' });

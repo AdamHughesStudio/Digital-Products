@@ -506,6 +506,23 @@ export async function fetchMutualFriendsCloud(golferId: string): Promise<string[
 
 // ---------- notification settings ----------
 
+/**
+ * The notification switches saved on the account: an object, null when the account has none yet,
+ * or undefined when it couldn't be read (offline), so nothing is overwritten by mistake.
+ */
+export async function fetchPrefsCloud(): Promise<Record<string, unknown> | null | undefined> {
+  const me = myCloudId;
+  if (!me) return undefined;
+  try {
+    const { data, error } = await supabase.from('notification_prefs').select('prefs').eq('user_id', me).maybeSingle();
+    if (error) return undefined;
+    const prefs = (data as { prefs?: unknown } | null)?.prefs;
+    return prefs && typeof prefs === 'object' ? (prefs as Record<string, unknown>) : null;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Copy the golfer's notification switches to the account, where the server checks them */
 export async function savePrefsCloud(prefs: object) {
   const me = myCloudId;

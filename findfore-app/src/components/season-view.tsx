@@ -12,7 +12,7 @@ import { useEntered, useReminders } from '@/data/events';
 import { useStore } from '@/data/store';
 import { useClubEvents } from '@/data/club-events';
 import { buildCalendar, dayKey, type CalendarItem, type CalendarKind } from '@/lib/calendar';
-import { downloadIcs, googleLink } from '@/lib/calendar-export';
+import { canSaveIcs, downloadIcs, googleLink } from '@/lib/calendar-export';
 import { dayDiff, longDate, shortDate, startOfDay } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 
@@ -164,10 +164,13 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
     <>
       <T variant="smallStrong" color={colors.textMuted} style={{ marginTop: space.xl, marginBottom: space.sm }}>Add to your calendar</T>
       <Row gap={space.sm}>
-        <Pressable onPress={addApple} accessibilityRole="button" accessibilityLabel="Add to Apple Calendar" style={({ pressed }) => [s.syncBtn, pressed && ui.pressed]}>
-          <Ionicons name="logo-apple" size={19} color={colors.text} />
-          <T variant="bodyStrong">Apple</T>
-        </Pressable>
+        {/* the Apple calendar file can only be handed over in the web app for now */}
+        {canSaveIcs ? (
+          <Pressable onPress={addApple} accessibilityRole="button" accessibilityLabel="Add to Apple Calendar" style={({ pressed }) => [s.syncBtn, pressed && ui.pressed]}>
+            <Ionicons name="logo-apple" size={19} color={colors.text} />
+            <T variant="bodyStrong">Apple</T>
+          </Pressable>
+        ) : null}
         <Pressable onPress={() => setGoogleOpen(true)} accessibilityRole="button" accessibilityLabel="Add to Google Calendar" style={({ pressed }) => [s.syncBtn, pressed && ui.pressed]}>
           <Ionicons name="logo-google" size={17} color={colors.text} />
           <T variant="bodyStrong">Google</T>

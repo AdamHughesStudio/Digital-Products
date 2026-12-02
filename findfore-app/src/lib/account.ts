@@ -16,12 +16,14 @@ export const isClearingAccount = () => clearing;
 export async function clearAccount(resetDemo: () => void, mode: 'signout' | 'delete' | 'lost' = 'signout'): Promise<CloudResult> {
   clearing = true;
   try {
-    // this phone stops getting the account's notifications
-    await unlinkPhoneFromAccount();
     if (mode === 'delete') {
+      // nothing is unlinked first, so a delete that fails leaves notifications working. Once it
+      // succeeds the account's phones go with it on the server (they are deleted along with the profile).
       const r = await deleteCloudAccount();
       if (!r.ok) return r;
     } else {
+      // this phone stops getting the account's notifications
+      await unlinkPhoneFromAccount();
       await signOutCloud();
     }
   } finally {
