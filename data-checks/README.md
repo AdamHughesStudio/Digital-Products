@@ -185,3 +185,14 @@ Bannatyne, which plays 12 then repeats 5). Left out: four whose count came only 
 (Thornhill, Colville Park, Port Glasgow, Kilsyth Lennox), clubs with several courses and no stated
 total (Fairmont St Andrews, Dullatur, Turnberry, St Andrews Links, Royal Dornoch and others), and
 counts seen only in green fees or competition text.
+## Irish hole counts, 2 December 2026
+
+The 313 active clubs in the Republic and Northern Ireland with a website and no hole count were
+checked the same way as Scotland. 122 got a count from a present tense statement on the club's own
+page (listed with URL and phrase in `ireland-holes-2026-12-02.csv`): 18 holes 82, 9 holes 27,
+27 holes 9, 36 holes 2 (Carton House, Lough Erne) and Clonakilty at 14 (its page says "Our 14 hole
+parkland course"; its 18-hole layout opens next summer, so update it then). Left out: Ballyearl
+(count only on a council booking page), Borris (a journalist's quote), history-only mentions (North
+West, Rathdowney, Monkstown, Courtown, Rockmount, Connemara), clubs with several courses and no
+stated total (Ballybunion, Lahinch, Royal County Down, Portstewart, Rosapenna, Ballyliffin and
+others), and pages where the number came from blog titles, captions or competitions.
