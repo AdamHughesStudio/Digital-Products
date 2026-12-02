@@ -1,7 +1,7 @@
 // Made by scripts/build-legal.py from legal-drafts/. Edit those, then run the script.
 
 /** The version golfers agree to. Change it when the terms change in a way that matters, and everyone is asked again. */
-export const TERMS_VERSION = '2026-11';
+export const TERMS_VERSION = '2026-12';
 
 export const LEGAL = {
   "terms": {

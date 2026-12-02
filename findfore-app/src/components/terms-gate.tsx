@@ -49,7 +49,7 @@ export function TermsGate() {
     <Sheet visible={needed} onClose={() => {}} title="Our terms">
       <View style={{ gap: space.md }}>
         <T variant="body" color={colors.textMuted}>
-          Before you carry on, please read and agree to PlusFore’s terms of use and privacy policy. They set out how golfers treat each other here, and how we look after your information.
+          PlusFore is for golfers aged 18 or over. Before you carry on, please confirm your age and agree to PlusFore’s terms of use and privacy policy. They set out how golfers treat each other here, and how we look after your information.
         </T>
         <View style={{ gap: space.sm }}>
           <Pressable onPress={() => read('terms')} accessibilityRole="link" hitSlop={6}>
@@ -62,7 +62,7 @@ export function TermsGate() {
         <T variant="small" color={colors.textMuted}>
           We don’t allow abuse, harassment or objectionable content. You can report or block any golfer, and we act on every report.
         </T>
-        <Button title="I agree" loading={busy} onPress={agree} style={{ marginTop: space.sm }} />
+        <Button title="I’m 18 or over and agree" loading={busy} onPress={agree} style={{ marginTop: space.sm }} />
       </View>
     </Sheet>
   );

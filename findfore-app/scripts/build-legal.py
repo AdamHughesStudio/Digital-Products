@@ -17,7 +17,7 @@ for key, name in docs.items():
 
 ts = '// Made by scripts/build-legal.py from legal-drafts/. Edit those, then run the script.\n\n'
 ts += '/** The version golfers agree to. Change it when the terms change in a way that matters, and everyone is asked again. */\n'
-ts += "export const TERMS_VERSION = '2026-11';\n\n"
+ts += "export const TERMS_VERSION = '2026-12';\n\n"
 ts += f'export const LEGAL = {json.dumps(out, indent=2, ensure_ascii=False)} as const;\n\n'
 ts += 'export type LegalDoc = keyof typeof LEGAL;\n'
 (root / 'findfore-app/src/constants/legal.ts').write_text(ts)
