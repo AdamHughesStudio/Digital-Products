@@ -57,15 +57,21 @@ function friendlyError(message?: string) {
   return message;
 }
 
-/** Run a change against the account, then reload so the phone matches what the server decided */
-async function send(run: () => PromiseLike<{ error: { message: string } | null }>) {
+/**
+ * Run a change against the account, then reload so the phone matches what the server decided.
+ * Resolves true if the account took the change. Quiet leaves telling the golfer to the caller.
+ */
+async function send(run: () => PromiseLike<{ error: { message: string } | null }>, quiet = false) {
+  let ok = false;
   try {
     const { error } = await run();
-    if (error) errorListeners.forEach((fn) => fn(friendlyError(error.message)));
+    if (error && !quiet) errorListeners.forEach((fn) => fn(friendlyError(error.message)));
+    ok = !error;
   } catch (e) {
-    errorListeners.forEach((fn) => fn(friendlyError((e as Error)?.message)));
+    if (!quiet) errorListeners.forEach((fn) => fn(friendlyError((e as Error)?.message)));
   }
   requestSync();
+  return ok;
 }
 
 // ---------- loading ----------
@@ -186,7 +192,7 @@ export async function fetchSnapshot(ids: ChatIds): Promise<CloudSnapshot | null>
   if (!me) return null;
   const since = new Date(Date.now() - 60 * 86400000).toISOString();
   const [profiles, games, requests, friendships, messages, reads, reactions, friendCounts, blocks] = await Promise.all([
-    supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(1000),
+    supabase.from('golfer_profiles').select('*').order('created_at', { ascending: false }).limit(1000),
     supabase.from('games').select('*').gte('tee_time', since).order('tee_time').limit(1000),
     supabase.from('game_requests').select('*').limit(5000),
     supabase.from('friendships').select('*'),
@@ -313,7 +319,12 @@ function gameRow(g: Partial<GameFields>) {
   return row;
 }
 
-export const postGameCloud = (id: string, g: GameFields) => send(() => supabase.from('games').insert({ id, ...gameRow(g) }));
+/** Resolves true once the game is on the account. Trying again with the same id is safe: one that already got there counts as posted. */
+export const postGameCloud = (id: string, g: GameFields) =>
+  send(async () => {
+    const r = await supabase.from('games').insert({ id, ...gameRow(g) });
+    return r.error?.code === '23505' ? { error: null } : r;
+  }, true);
 export const updateGameCloud = (id: string, patch: Partial<GameFields>) => send(() => supabase.from('games').update(gameRow(patch)).eq('id', id));
 export const cancelGameCloud = (id: string) => send(() => supabase.rpc('cancel_game', { game: id }));
 
@@ -346,9 +357,10 @@ export const endFriendCloud = (golferId: string) => {
 const unconfirmed = new Set<string>();
 export const isUnconfirmed = (id: string) => unconfirmed.has(id);
 
+/** Resolves true once the account has the message */
 export function sendMessageCloud(id: string, key: string, body: string, gif?: Gif, mentions?: string[], replyTo?: string) {
   const me = myCloudId;
-  if (!me) return Promise.resolve();
+  if (!me) return Promise.resolve(false);
   const row: Record<string, unknown> = { id, body };
   if (gif) row.gif = gif;
   // only real golfers can be told they were mentioned

@@ -173,7 +173,8 @@ interface Store {
   typing: Record<string, string>;
   completeOnboarding: (p: ProfileInput) => void;
   updateProfile: (patch: Partial<Golfer>) => void;
-  postGame: (g: NewGameInput) => string;
+  /** Resolves the new game's id, or null if the account couldn't save it. Pass the same id to try again. */
+  postGame: (g: NewGameInput, id?: string) => Promise<string | null>;
   cancelGame: (gameId: string) => void;
   /** Change a game you host. Everyone playing is told in the game chat */
   updateGame: (gameId: string, patch: Partial<NewGameInput>) => void;
@@ -189,6 +190,8 @@ interface Store {
   openDirect: (otherId: string, gameId?: string) => string;
   /** Send text, or a GIF (with "GIF" as its text) */
   sendMessage: (convId: string, body: string, gif?: Gif, mentions?: string[], replyTo?: string) => void;
+  /** Send a message that didn't go through again */
+  retryMessage: (messageId: string) => void;
   /** React to a message with an emoji, or null to take my reaction off */
   react: (messageId: string, emoji: string | null) => void;
   markRead: (convId: string) => void;
@@ -245,6 +248,19 @@ function addMessage(d: Draft, conversationId: string, senderId: string, body: st
     const c = d.conversations[conversationId];
     if (c) c.lastReadAt[ME] = createdAt;
   }
+}
+
+/** A signed in golfer sees only real people and games: the demo ones are cleared away */
+function clearDemo(d: Draft) {
+  const demoGolfer = (id: string) => id !== ME && !isCloudId(id);
+  Object.keys(d.golfers).forEach((id) => demoGolfer(id) && delete d.golfers[id]);
+  Object.keys(d.games).forEach((id) => !isCloudId(id) && delete d.games[id]);
+  Object.keys(d.requests).forEach((id) => !isCloudId(id) && delete d.requests[id]);
+  Object.values(d.conversations).forEach((c) => {
+    if ((c.gameId && !isCloudId(c.gameId)) || c.participantIds.some(demoGolfer)) delete d.conversations[c.id];
+  });
+  d.messages = d.messages.filter((m) => d.conversations[m.conversationId] && !demoGolfer(m.senderId));
+  d.savedGolferIds = (d.savedGolferIds ?? []).filter((id) => !demoGolfer(id));
 }
 
 /** Accept a request or invite, keep the listing honest about spaces, and open the game chat. Returns true if accepted */
@@ -311,8 +327,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             // any that have gone by are set to their usual day from today, and new ones are added
             const fresh = createSeedState();
             parsed.games = parsed.games ?? {};
-            // only the demo profile has demo games; a signed in account keeps to real ones
-            if (!parsed.cloudSyncedAt) Object.values(fresh.games).forEach((g) => {
+            // only the signed out preview has demo games; a profile belongs to an account, which keeps to real ones
+            if (!parsed.cloudSyncedAt && !parsed.meId) Object.values(fresh.games).forEach((g) => {
               if (g.id.startsWith('game-past')) return;
               const old = parsed.games[g.id];
               if (!old) parsed.games[g.id] = g;
@@ -366,6 +382,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeOnboarding = useCallback(
     (p: ProfileInput) => {
       mutate((d) => {
+        // every profile belongs to an account, so it starts with real golfers and games only, never demo activity
+        clearDemo(d);
+        d.notifications = [];
         d.golfers[ME] = {
           id: ME,
           firstName: p.firstName.trim(),
@@ -378,32 +397,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           homeClub: p.homeClub?.trim() || undefined,
           avatar: p.avatar,
           bio: p.bio.trim(),
-          gamesPlayed: 1,
+          gamesPlayed: 0,
           memberSince: new Date().getFullYear(),
           showSurname: p.showSurname ?? true,
           showHomeClub: p.showHomeClub ?? true,
         };
         d.meId = ME;
-
-        // A starter set of activity so every screen has something real to show
-        const past: JoinRequest = { id: uid('req'), gameId: 'game-past-gailes', golferId: ME, kind: 'request', status: 'accepted', createdAt: new Date(Date.now() - 8 * 86400000).toISOString() };
-        d.requests[past.id] = past;
-        const pastChat = gameChatId('game-past-gailes');
-        ensureConversation(d, pastChat, ['g-jamie', ME], 'game-past-gailes');
-        addMessage(d, pastChat, 'g-jamie', 'Great to meet you today. Would be happy to host again sometime.', new Date(Date.now() - 6 * 86400000 + 5 * 3600000).toISOString());
-        d.conversations[pastChat].lastReadAt[ME] = nowIso();
-
-        const upcoming: JoinRequest = { id: uid('req'), gameId: 'game-carrick', golferId: ME, kind: 'request', status: 'accepted', createdAt: new Date(Date.now() - 20 * 3600000).toISOString() };
-        d.requests[upcoming.id] = upcoming;
-        const chat = gameChatId('game-carrick');
-        ensureConversation(d, chat, ['g-james', ME], 'game-carrick');
-        const carrick = d.games['game-carrick'];
-        addMessage(d, chat, 'g-james', `Welcome aboard! We’re on the tee at ${formatTime(new Date(carrick.teeTime))}. Meet by the pro shop 20 minutes before?`, new Date(Date.now() - 50 * 60000).toISOString());
-
-        const inviteReq: JoinRequest = { id: uid('req'), gameId: 'game-buchanan', golferId: ME, kind: 'invite', status: 'pending', message: 'Saw you’re Glasgow based. Fancy a twilight nine holes plus?', createdAt: new Date(Date.now() - 35 * 60000).toISOString() };
-        d.requests[inviteReq.id] = inviteReq;
-        notify(d, 'invited', 'Euan invited you to a game', `Buchanan Castle, ${relativeDay(new Date(d.games['game-buchanan'].teeTime))} at ${formatTime(new Date(d.games['game-buchanan'].teeTime))}`, '/messages?tab=requests', 'g-euan');
-        notify(d, 'request_accepted', 'James accepted your request', `You’re in for The Carrick, ${relativeDay(new Date(carrick.teeTime))}. You’re now friends, so you can message each other.`, `/game/game-carrick`, 'g-james');
       });
     },
     [mutate],
@@ -419,17 +418,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const postGame = useCallback(
-    (input: NewGameInput) => {
+    async (input: NewGameInput, retryId?: string) => {
       const cloud = !!cloudUser();
-      const id = cloud ? newId() : uid('game');
+      const id = cloud ? retryId ?? newId() : uid('game');
+      // signed in: the game is real, so it is saved to the account first and only shows once it's there
+      if (cloud && !(await postGameCloud(id, input))) return null;
       mutate((d) => {
         d.games[id] = { id, hostId: ME, createdAt: nowIso(), ...input };
       });
-      // signed in: the game is real, so it goes to the account and real golfers can ask to join
-      if (cloud) {
-        postGameCloud(id, input);
-        return id;
-      }
+      if (cloud) return id;
       // demo: a nearby golfer asks to join a few seconds later
       const candidates = ['g-mark', 'g-priya', 'g-tom', 'g-ryan', 'g-callum'];
       const bot = candidates[Math.floor(Math.random() * candidates.length)];
@@ -691,7 +688,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (m && replyTo) m.replyTo = replyTo;
       });
       if (key) {
-        sendMessageCloud(id, key, text, gif, mentions, replyTo);
+        // if the account doesn't take it, it stays on screen marked as not sent
+        sendMessageCloud(id, key, text, gif, mentions, replyTo).then((ok) => {
+          if (!ok) mutate((d) => {
+            const m = d.messages.find((x) => x.id === id);
+            if (m) m.failed = true;
+          });
+        });
         return;
       }
       const s = stateRef.current;
@@ -719,6 +722,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     },
     [mutate, later],
+  );
+
+  const retryMessage = useCallback(
+    (messageId: string) => {
+      const m = stateRef.current.messages.find((x) => x.id === messageId);
+      const key = m && cloudConvKey(stateRef.current.conversations[m.conversationId], ME);
+      if (!m || !m.failed || !key) return;
+      const setFailed = (failed: boolean) =>
+        mutate((d) => {
+          const x = d.messages.find((y) => y.id === messageId);
+          if (x) x.failed = failed || undefined;
+        });
+      setFailed(false);
+      sendMessageCloud(m.id, key, m.body, m.gif, m.mentions, m.replyTo).then((ok) => !ok && setFailed(true));
+    },
+    [mutate],
   );
 
   const react = useCallback(
@@ -836,18 +855,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const prevRequests = new Map(Object.values(d.requests).filter((r) => isCloudId(r.id)).map((r) => [r.id, r]));
         const prevCancelled = new Set(Object.values(d.games).filter((g) => isCloudId(g.id) && g.cancelled).map((g) => g.id));
 
-        // a signed in golfer sees only real people and games: the demo ones are cleared away
-        const demoGolfer = (id: string) => id !== ME && !isCloudId(id);
-        Object.keys(d.golfers).forEach((id) => demoGolfer(id) && delete d.golfers[id]);
-        Object.keys(d.games).forEach((id) => !isCloudId(id) && delete d.games[id]);
-        Object.keys(d.requests).forEach((id) => !isCloudId(id) && delete d.requests[id]);
-        Object.values(d.conversations).forEach((c) => {
-          if ((c.gameId && !isCloudId(c.gameId)) || c.participantIds.some(demoGolfer)) delete d.conversations[c.id];
-        });
-        d.messages = d.messages.filter((m) => d.conversations[m.conversationId] && !demoGolfer(m.senderId));
+        clearDemo(d);
         if (first) d.notifications = [];
         if (snap.blocked) d.blockedIds = [...d.blockedIds.filter((id) => !isCloudId(id)), ...snap.blocked];
-        d.savedGolferIds = (d.savedGolferIds ?? []).filter((id) => !demoGolfer(id));
 
         // the account is the truth for everything real
         Object.keys(d.golfers).forEach((id) => isCloudId(id) && delete d.golfers[id]);
@@ -904,8 +914,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               .forEach((id) => notify(d, 'friend_accepted', `You and ${name(id)} are now friends`, 'You can invite each other to games and message.', `/golfer/${id}`, id));
           }
         }
-        // messages: the account's copy wins, apart from ones this phone is still sending
-        d.messages = d.messages.filter((m) => !isCloudId(m.id) || isUnconfirmed(m.id));
+        // messages: the account's copy wins, apart from ones this phone is still sending or couldn't send
+        const fromAccount = new Set(snap.messages.map((m) => m.id));
+        d.messages = d.messages.filter((m) => !isCloudId(m.id) || ((isUnconfirmed(m.id) || m.failed) && !fromAccount.has(m.id)));
         const have = new Set(d.messages.map((m) => m.id));
         snap.reads.forEach((r) => {
           if (!r.clearedAt) return;
@@ -1022,6 +1033,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       invite,
       openDirect,
       sendMessage,
+      retryMessage,
       react,
       markRead,
       markNotificationsRead,
@@ -1040,7 +1052,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       restoreChat,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [clubsVersion, ready, state, typing, completeOnboarding, updateProfile, postGame, cancelGame, updateGame, leaveGame, removePlayer, requestToJoin, restoreRequest, withdrawRequest, respond, invite, openDirect, sendMessage, react, markRead, markNotificationsRead, toggleSaved, block, unblock, report, rateGolfer, finishRound, dismissTip, resetDemo, mergeCloud, receiveCloudMessage, showTyping, deleteChat, restoreChat],
+    [clubsVersion, ready, state, typing, completeOnboarding, updateProfile, postGame, cancelGame, updateGame, leaveGame, removePlayer, requestToJoin, restoreRequest, withdrawRequest, respond, invite, openDirect, sendMessage, retryMessage, react, markRead, markNotificationsRead, toggleSaved, block, unblock, report, rateGolfer, finishRound, dismissTip, resetDemo, mergeCloud, receiveCloudMessage, showTyping, deleteChat, restoreChat],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

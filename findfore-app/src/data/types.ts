@@ -124,6 +124,8 @@ export interface Message {
   gif?: Gif;
   /** Emoji reactions, one per golfer, by golfer id */
   reactions?: Record<string, string>;
+  /** Mine, and the account didn't take it: shown as not sent, with a tap to try again */
+  failed?: boolean;
 }
 
 export interface Conversation {

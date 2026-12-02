@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +10,8 @@ import { HeroArt } from '@/components/hero-art';
 import { SignIn } from '@/components/sign-in';
 import { useToast } from '@/components/toast';
 import { usePickProfilePhoto } from '@/components/photo-cropper';
-import { currentUserId, fetchMyProfile, golferPatch, saveMyProfile, uploadProfilePhoto, useUsernameTaken } from '@/lib/cloud';
+import { currentUserId, fetchMyProfile, golferPatch, saveMyProfile, signOutCloud, uploadProfilePhoto, useUsernameTaken } from '@/lib/cloud';
+import { supabase } from '@/lib/supabase';
 import { NO_HANDICAP } from '@/lib/format';
 import { linkPhoneToAccount, pushState, turnOnPush, type PushState } from '@/lib/push';
 import { parseHandicap, PlacePicker, RadiusPicker, ToggleRow } from '@/components/form';
@@ -23,6 +24,13 @@ import type { Place } from '@/data/types';
 
 const STEPS = 6;
 
+/** Where to go once signed in, e.g. a shared profile link. Only a path inside the app, never another site. */
+function safeNext(v: string | string[] | undefined) {
+  const p = Array.isArray(v) ? v[0] : v;
+  if (!p || !p.startsWith('/') || p.startsWith('//') || p.startsWith('/\\') || p.startsWith('/welcome')) return null;
+  return p;
+}
+
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { completeOnboarding, updateProfile } = useStore();
@@ -32,6 +40,11 @@ export default function Welcome() {
   // signing in comes before the profile steps; signedIn means the profile is saved to an account
   const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  // which button they came in by and the email they used, so a wrong email can be changed
+  const [entry, setEntry] = useState<'signup' | 'login'>('signup');
+  const [email, setEmail] = useState('');
+  const params = useLocalSearchParams<{ next?: string; signedout?: string }>();
+  const next = safeNext(params.next) ?? '/';
   const [saving, setSaving] = useState(false);
   // every account has a photo, so golfers know who they're meeting
   const [photo, setPhoto] = useState<string | null>(null);
@@ -50,6 +63,15 @@ export default function Welcome() {
   const [bio, setBio] = useState('');
   const [showSurname, setShowSurname] = useState(true);
   const [showHomeClub, setShowHomeClub] = useState(true);
+
+  // the session ended by itself (it expired, or they signed out elsewhere), so the phone was cleared
+  useEffect(() => {
+    if (!params.signedout) return;
+    // on a fresh start the launch animation covers the first few seconds, so wait for it to finish
+    const sinceStart = typeof performance !== 'undefined' ? performance.now() : Infinity;
+    const t = setTimeout(() => toast('You’ve been signed out. Log in again to carry on.', { icon: 'log-out-outline' }), Math.max(0, 3400 - sinceStart));
+    return () => clearTimeout(t);
+  }, [params.signedout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handicap = noHcp ? NO_HANDICAP : parseHandicap(hcp);
   const hcpError = !noHcp && hcp.trim() !== '' && handicap === undefined;
@@ -100,7 +122,7 @@ export default function Welcome() {
     completeOnboarding(profile);
     // keep the exact username the account has, even if a demo golfer shares it
     updateProfile(signedIn ? { username, photoUri } : { photoUri });
-    router.replace('/');
+    router.replace(next as never);
   };
 
   // after the code is checked: returning golfers go straight in, new ones make their profile
@@ -112,18 +134,30 @@ export default function Welcome() {
       completeOnboarding({ ...p });
       updateProfile(golferPatch(p));
       toast(`Welcome back, ${p.firstName}`);
-      router.replace('/');
+      router.replace(next as never);
       return;
     }
+    const { data } = await supabase.auth.getSession();
+    setEmail(data.session?.user.email ?? '');
     setSignedIn(true);
     setAuthMode(null);
     setStep(1);
   };
 
   const start = async (mode: 'signup' | 'login') => {
+    setEntry(mode);
     // already signed in from an earlier visit that stopped part way through
     if (await currentUserId()) return afterSignIn();
     setAuthMode(mode);
+  };
+
+  // a wrong email: drop the half finished sign in and go back to typing one
+  const changeEmail = async () => {
+    await signOutCloud();
+    setSignedIn(false);
+    setEmail('');
+    setStep(0);
+    setAuthMode(entry);
   };
 
   if (authMode) return <SignIn mode={authMode} onBack={() => setAuthMode(null)} onSignedIn={afterSignIn} />;
@@ -185,6 +219,14 @@ export default function Welcome() {
             <>
               <T variant="display" style={{ marginTop: space.xl }}>What’s your name?</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>Golfers see this when you post or request a game.</T>
+              {signedIn ? (
+                <Pressable onPress={changeEmail} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [{ alignSelf: 'flex-start', marginTop: space.md }, pressed && ui.pressed]}>
+                  <T variant="small" color={colors.textMuted}>
+                    {email ? `Signed in as ${email}. ` : ''}
+                    <T variant="smallStrong" color={colors.sageDeep}>Use a different email</T>
+                  </T>
+                </Pressable>
+              ) : null}
               <View style={{ gap: space.lg, marginTop: space.xl }}>
                 <Field label="First name" value={firstName} onChangeText={setFirst} placeholder="First name" autoCapitalize="words" autoComplete="given-name" autoFocus />
                 <Field label="Surname" value={lastName} onChangeText={setLast} placeholder="Surname" autoCapitalize="words" autoComplete="family-name" />

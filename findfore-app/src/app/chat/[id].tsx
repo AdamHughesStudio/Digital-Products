@@ -24,7 +24,7 @@ import { dayDiff, displayName, formatTime, longDate, relativeDay, shortDate } fr
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { state, typing, sendMessage, react, markRead, showTyping } = useStore();
+  const { state, typing, sendMessage, retryMessage, react, markRead, showTyping } = useStore();
   const toast = useToast();
   const [text, setText] = useState('');
   const [mentionIds, setMentionIds] = useState<string[]>([]);
@@ -243,7 +243,12 @@ export default function Chat() {
                     {m.reactions ? <ReactionPill reactions={m.reactions} onPress={() => openPicker(m)} /> : null}
                   </Holdable>
                 </View>
-                {i === lastMineIndex && seen ? (
+                {mine && m.failed ? (
+                  <Pressable onPress={() => retryMessage(m.id)} accessibilityRole="button" accessibilityLabel="Not sent. Tap to try again" hitSlop={8} style={({ pressed }) => [{ alignSelf: 'flex-end', marginTop: m.reactions ? 19 : 3, marginRight: 4 }, pressed && ui.pressed]}>
+                    <T variant="caption" color={colors.danger}>Not sent. Tap to try again</T>
+                  </Pressable>
+                ) : null}
+                {i === lastMineIndex && seen && !m.failed ? (
                   <T variant="caption" color={colors.textFaint} style={{ alignSelf: 'flex-end', marginTop: m.reactions ? 19 : 3, marginRight: 4 }}>
                     Seen
                   </T>

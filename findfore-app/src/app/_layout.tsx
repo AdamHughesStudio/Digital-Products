@@ -11,7 +11,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { clearAccount, isClearingAccount } from '@/lib/account';
 import { fetchMyProfile, golferPatch, useSession } from '@/lib/cloud';
+import { supabase } from '@/lib/supabase';
 import { linkPhoneToAccount, onNotificationTap, registerServiceWorker, setIconBadge } from '@/lib/push';
 import { fetchSnapshot, onCloudError, onSyncRequested, savePrefsCloud, setCloudUser, subscribeLive, toLocalMessage, type ChatIds } from '@/lib/social';
 import { AppState, View } from 'react-native';
@@ -74,7 +78,7 @@ function AppStack() {
       {loaded ? <AppRoutes /> : null}
       {loaded ? <SharedBottomNav /> : null}
       {loaded ? <PhotoGate /> : null}
-      <CloudSync />
+      <CloudSync routesReady={loaded} />
       {!splashDone ? <LaunchSplash ready={loaded} onDone={finishSplash} /> : null}
     </View>
   );
@@ -89,8 +93,8 @@ const CHAT_IDS: ChatIds = { ME, gameChatId, directChatId };
  * app, and straight after any change. New messages arrive live, and any change to games, requests
  * or friends prompts a reload, so the 30 second check is only a safety net.
  */
-function CloudSync() {
-  const { ready, me, state, updateProfile, mergeCloud, receiveCloudMessage } = useStore();
+function CloudSync({ routesReady }: { routesReady: boolean }) {
+  const { ready, me, state, updateProfile, mergeCloud, receiveCloudMessage, resetDemo } = useStore();
   const prefs = useNotificationPrefs();
   const friends = useFriends();
   const toast = useToast();
@@ -194,6 +198,37 @@ function CloudSync() {
   }, [ready, hasMe, id, receiveCloudMessage]);
 
   useEffect(() => onCloudError((m) => toast(m, { icon: 'alert-circle-outline' })), [toast]);
+
+  // The session can end without anyone tapping Sign out: it expired, the account was suspended, or
+  // they signed out on another device. The profile on this phone then goes too, just as on signing
+  // out, and they're asked to log in again. 'missing' is a phone opened with no saved session at all.
+  const [lost, setLost] = useState<{ kind: 'signedout' | 'missing'; n: number } | null>(null);
+  const lostHandled = useRef(0);
+  useEffect(() => {
+    let n = 0;
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT' && !isClearingAccount()) setLost({ kind: 'signedout', n: ++n });
+      else if (event === 'INITIAL_SESSION' && !s) setLost({ kind: 'missing', n: ++n });
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const synced = !!state.cloudSyncedAt;
+  useEffect(() => {
+    // waits for the profile saved on the phone, and the screens, to load before deciding anything
+    if (!lost || !routesReady || lostHandled.current === lost.n) return;
+    lostHandled.current = lost.n;
+    if (!hasMe) return;
+    (async () => {
+      if (lost.kind === 'missing') {
+        // only a profile that was on an account, and only when no session is saved at all: being
+        // offline also opens with no session, but then the saved one is still there for later
+        if (!synced) return;
+        const keys = await AsyncStorage.getAllKeys().catch(() => null);
+        if (!keys || keys.some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))) return;
+      }
+      await clearAccount(resetDemo, 'lost');
+    })();
+  }, [lost, routesReady, hasMe, synced, resetDemo]);
   return null;
 }
 

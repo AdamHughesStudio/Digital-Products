@@ -13,6 +13,7 @@ import { acceptedFor, useStore } from '@/data/store';
 import { SuggestCourseSheet } from '@/components/suggest-course';
 import { useToast } from '@/components/toast';
 import type { Course, HandicapPreference } from '@/data/types';
+import { newId } from '@/lib/social';
 import { dayDiff, dayLabel, distanceMiles, handicapPrefLabel, longDate, milesLabel, monthLabel, placeLabel, priceLabel } from '@/lib/format';
 
 const HCP: { label: string; value: HandicapPreference }[] = [
@@ -22,6 +23,7 @@ const HCP: { label: string; value: HandicapPreference }[] = [
   { label: 'Under 28', value: { kind: 'max', max: 28 } },
 ];
 const STEPS = ['Where and when', 'Who’s it for', 'Cost and details'];
+const POST_FAILED = 'Couldn’t post your game. Check your signal and try again.';
 
 /** Posting a game in three short steps, with a review before it goes live */
 export default function PostGame() {
@@ -51,6 +53,10 @@ export default function PostGame() {
   const [visitorFee, setVisitorFee] = useState(editing?.visitorFee !== undefined ? String(editing.visitorFee) : '');
   const [hcp, setHcp] = useState(editing ? Math.max(0, HCP.findIndex((h) => JSON.stringify(h.value) === JSON.stringify(editing.handicap))) : 0);
   const [description, setDescription] = useState(editing?.description ?? '');
+  // posting waits for the account; the same id on every try means a retry never posts the game twice
+  const [postId] = useState(newId);
+  const [posting, setPosting] = useState(false);
+  const [postFailed, setPostFailed] = useState(false);
 
   const days = useMemo(
     () =>
@@ -96,8 +102,8 @@ export default function PostGame() {
     if (step === 0) return router.canGoBack() ? router.back() : router.replace('/');
     setStep((s) => s - 1);
   };
-  const submit = () => {
-    if (!course || !stepOk) return;
+  const submit = async () => {
+    if (!course || !stepOk || posting) return;
     if (editing) {
       updateGame(editing.id, {
         courseId: course.id,
@@ -115,7 +121,9 @@ export default function PostGame() {
       router.back();
       return;
     }
-    const id = postGame({
+    setPosting(true);
+    setPostFailed(false);
+    const id = await postGame({
       courseId: course.id,
       layout: chosenLayout,
       teeTime: teeDate.toISOString(),
@@ -125,7 +133,15 @@ export default function PostGame() {
       memberHost: member || undefined,
       handicap: HCP[hcp].value,
       description: description.trim(),
-    });
+    }, postId);
+    setPosting(false);
+    // not saved: stay on the form with everything as typed, so they can try again
+    if (!id) {
+      haptic.warn();
+      setPostFailed(true);
+      toast(POST_FAILED, { icon: 'alert-circle-outline' });
+      return;
+    }
     haptic.success();
     router.replace(`/game/${id}?posted=1`);
   };
@@ -140,7 +156,7 @@ export default function PostGame() {
         footer={
           <Row gap={space.sm}>
             {step > 0 ? <Button title="Back" kind="ghost" onPress={back} style={{ flex: 1 }} /> : null}
-            <Button title={last ? (editing ? 'Save changes' : 'Post game') : 'Continue'} icon={last ? 'checkmark' : undefined} disabled={!stepOk} onPress={last ? submit : next} style={{ flex: 2 }} />
+            <Button title={last ? (editing ? 'Save changes' : 'Post game') : 'Continue'} icon={last ? 'checkmark' : undefined} disabled={!stepOk} loading={last && posting} onPress={last ? submit : next} style={{ flex: 2 }} />
           </Row>
         }>
         <T variant="caption" color={colors.textMuted} style={{ marginTop: space.lg }}>Step {step + 1} of {STEPS.length}</T>
@@ -265,6 +281,9 @@ export default function PostGame() {
               <ReviewRow icon="people" text={`${spaces} space${spaces === 1 ? '' : 's'}`} sub={handicapPrefLabel(HCP[hcp].value)} onPress={() => setStep(1)} divider />
               <ReviewRow icon="pricetag" text={priceLabel(costNum)} sub={costNum === undefined ? 'Sorted on the day' : member ? 'Members’ guest rate, paid at the club' : 'Per golfer, paid at the club'} onPress={() => {}} divider />
             </View>
+            {postFailed ? (
+              <T variant="small" color={colors.danger} accessibilityLiveRegion="polite" style={{ marginTop: space.md }}>{POST_FAILED}</T>
+            ) : null}
           </>
         ) : null}
       </Screen>
