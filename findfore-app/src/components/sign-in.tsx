@@ -111,9 +111,12 @@ export function SignIn({ mode, onBack, onSignedIn }: { mode: 'signup' | 'login';
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: agreed }}
                   accessibilityLabel="I’m 18 or over and agree to the PlusFore terms of use and privacy policy"
-                  style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginTop: space.lg }}>
-                  <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={agreed ? colors.sageDeep : colors.textMuted} />
-                  <T variant="small" color={colors.textMuted} style={{ flex: 1 }}>
+                  style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginTop: space.lg - 10, minHeight: 44 }}>
+                  {/* the box sits in a 44pt square, pulled back by the negative margins so the row looks the same */}
+                  <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10, marginRight: -10 }}>
+                    <Ionicons name={agreed ? 'checkbox' : 'square-outline'} size={24} color={agreed ? colors.sageDeep : colors.textMuted} />
+                  </View>
+                  <T variant="small" color={colors.textMuted} style={{ flex: 1, marginTop: 10 }}>
                     I’m 18 or over and agree to the{' '}
                     <T variant="smallStrong" color={colors.text} style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/legal/terms' as never)}>terms of use</T>
                     {' '}and{' '}

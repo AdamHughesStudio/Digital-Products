@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SwipeRow } from '@/components/swipe-row';
 import { useToast } from '@/components/toast';
-import { Avatar, Button, EmptyState, Row, T, styles as ui } from '@/components/ui';
+import { Avatar, Button, Row, T, styles as ui } from '@/components/ui';
 import { colors, fonts, hair, radius, space } from '@/constants/theme';
 import { courseById, gameCourseName } from '@/data/courses';
 import { useRequestActions } from '@/lib/actions';
@@ -44,12 +44,21 @@ export default function Messages() {
 
   return (
     <View style={ui.screen}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
         <View style={[ui.contentWidth, ui.padded]}>
-          <T variant="title" accessibilityRole="header">Messages</T>
+          <T variant="display" accessibilityRole="header">Messages</T>
 
           {empty ? (
-            <EmptyState icon="chatbubbles-outline" title="Nothing here yet" body="Chats open once you request a game, get accepted or invite someone to play." action="Find a game" onAction={() => router.push('/')} />
+            // every friend row has a message button, so say so here as well as requesting a game
+            <View style={ui.empty}>
+              <Ionicons name="chatbubbles-outline" size={28} color={colors.textFaint} style={ui.emptyIcon} />
+              <T variant="subheading" style={{ textAlign: 'center' }}>No messages yet</T>
+              <T variant="small" color={colors.textMuted} style={{ textAlign: 'center', maxWidth: 280 }}>Message a friend or request a game, and your chats will show up here.</T>
+              <Row gap={space.sm} style={{ marginTop: space.md, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <Button title="Message a friend" icon="people-outline" size="md" onPress={() => router.push('/friends')} />
+                <Button title="Find a game" kind="ghost" size="md" onPress={() => router.push('/')} />
+              </Row>
+            </View>
           ) : null}
 
           {pending.length > 0 ? (

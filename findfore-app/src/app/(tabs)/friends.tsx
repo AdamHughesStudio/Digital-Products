@@ -104,13 +104,17 @@ export default function Friends() {
             <View>
               <T variant="display" accessibilityRole="header">Friends</T>
               <T variant="small" color={colors.textMuted}>
-                {list.mine.length} friend{list.mine.length === 1 ? '' : 's'}
-                {list.requests.length ? ` · ${list.requests.length} request${list.requests.length === 1 ? '' : 's'}` : ''}
+                {list.mine.length === 0 && list.requests.length === 0
+                  ? 'Golf’s better with friends'
+                  : `${list.mine.length} friend${list.mine.length === 1 ? '' : 's'}${list.requests.length ? ` · ${list.requests.length} request${list.requests.length === 1 ? '' : 's'}` : ''}`}
               </T>
             </View>
-            <Pressable onPress={invite} accessibilityRole="button" accessibilityLabel="Invite friends to PlusFore" style={({ pressed }) => [s.invite, pressed && ui.pressed]}>
-              <Ionicons name="person-add-outline" size={16} color={colors.text} />
-              <T variant="smallStrong" style={{ fontSize: 14 }}>Invite</T>
+            {/* a 44pt tap area around the 32pt pill: padding, since the web ignores hitSlop */}
+            <Pressable onPress={invite} accessibilityRole="button" accessibilityLabel="Invite friends to PlusFore" style={({ pressed }) => [s.inviteHit, pressed && ui.pressed]}>
+              <View style={s.invite}>
+                <Ionicons name="person-add-outline" size={16} color={colors.text} />
+                <T variant="smallStrong" style={{ fontSize: 14 }}>Invite</T>
+              </View>
             </Pressable>
           </Row>
 
@@ -137,7 +141,16 @@ export default function Friends() {
 
           {query.trim() ? (
             results.length === 0 ? (
-              <EmptyState icon="search-outline" title={`No golfers match “${query.trim()}”`} body="Try a first name, a surname or a home club." action="Clear search" onAction={() => setQuery('')} />
+              // Search only covers the golfers already loaded into the app (friends, people you've
+              // played with or met in games, golfers nearby), not every PlusFore account, so the copy says
+              // so. A server side search of all profiles would need a new lookup in the data layer.
+              <EmptyState
+                icon="search-outline"
+                title={`No golfers match “${query.trim()}”`}
+                body="Search covers your friends, golfers you’ve played with and golfers near you. Not here yet? Invite them to PlusFore."
+                action="Invite friends"
+                onAction={invite}
+              />
             ) : (
               <>
                 <Heading title="Golfers" />
@@ -179,7 +192,21 @@ export default function Friends() {
 
               <Heading title="Your friends" count={list.mine.length} />
               {list.mine.length === 0 ? (
-                <T variant="body" color={colors.textMuted}>Add the golfers you’ve played with and they’ll appear here, ready to message or invite to your next round.</T>
+                <View style={[ui.card, s.empty]}>
+                  <View style={s.emptyIcon}>
+                    <Ionicons name="people-outline" size={26} color={colors.sageDeep} />
+                  </View>
+                  <T variant="subheading" style={{ textAlign: 'center' }}>No friends yet</T>
+                  <T variant="small" color={colors.textMuted} style={{ textAlign: 'center', maxWidth: 300 }}>
+                    {list.near.length > 0 || list.playedWith.length > 0
+                      ? 'Invite the people you play with, or add golfers you’ve met below. Friends are ready to message or ask to your next round.'
+                      : 'Invite the people you play with, or join a game near you and add the golfers you meet. Friends are ready to message or ask to your next round.'}
+                  </T>
+                  <View style={s.emptyActions}>
+                    <Button title="Invite friends" icon="person-add-outline" size="md" onPress={invite} />
+                    {list.near.length === 0 ? <Button title="Find a game near you" icon="golf-outline" kind="ghost" size="md" onPress={() => router.push('/')} /> : null}
+                  </View>
+                </View>
               ) : (
                 <View style={ui.panel}>
                   {list.mine.map(({ g }, i) => (
@@ -226,7 +253,7 @@ export default function Friends() {
 
               {list.near.length > 0 ? (
                 <>
-                  <Heading title={`Golfers near ${me.location.name}`} />
+                  <Heading title={`Golfers near ${me.location.name}`} detail={list.mine.length === 0 ? 'Add a few to get started' : undefined} />
                   <View style={ui.panel}>
                     {list.near.map(({ g, miles }, i) => (
                       <PersonRow key={g.id} golfer={g} line={`${hcp(g)}${g.homeClub ? ` · ${shortClub(g.homeClub)}` : ''}`} sub={`${hcp(g)} · ${Math.max(1, Math.round(miles))} mi away`} divider={i > 0} right={<FriendButton golfer={g} compact />} />
@@ -270,11 +297,15 @@ function PersonRow({ golfer, line, sub, right, divider }: { golfer: Golfer; line
 }
 
 const s = StyleSheet.create({
+  inviteHit: { minHeight: 44, justifyContent: 'center', marginBottom: -6 },
   invite: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: colors.bg },
   search: { marginTop: space.lg, height: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
   // 16px keeps iPhone Safari from zooming the page when the field is focused
   searchInput: { flex: 1, minWidth: 0, width: '100%', height: '100%', fontFamily: fonts.medium, fontSize: 16, color: colors.text, outlineStyle: 'none' } as object,
   request: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: hairline, padding: space.lg, marginBottom: space.md, ...shadowSoft },
   note: { marginTop: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.mist },
+  empty: { alignItems: 'center', gap: 6, paddingVertical: space.xl },
+  emptyIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft, marginBottom: space.sm },
+  emptyActions: { alignSelf: 'stretch', gap: space.sm, marginTop: space.md },
   chat: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 },
 });

@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useToast } from './toast';
 import { Button, styles as ui } from './ui';
-import { colors } from '@/constants/theme';
+import { colors, fonts, radius } from '@/constants/theme';
 import {
   acceptFriendRequest,
   cancelFriendRequest,
@@ -38,6 +38,7 @@ export function FriendButton({ golfer, size = 'sm', style, compact, noIcon, icon
         </Pressable>
       );
     }
+    if (compact) return <Pill title="Friends" icon={noIcon ? undefined : 'checkmark-circle'} kind="ghost" style={style} onPress={remove} />;
     return (
       <Button
         title="Friends"
@@ -50,51 +51,65 @@ export function FriendButton({ golfer, size = 'sm', style, compact, noIcon, icon
     );
   }
   if (status === 'requested') {
+    const cancel = () => {
+      cancelFriendRequest(golfer.id);
+      toast(`Request to ${name} cancelled`, { icon: 'close-circle-outline' });
+    };
+    if (compact) return <Pill title="Sent" icon={noIcon ? undefined : 'time-outline'} kind="ghost" style={style} onPress={cancel} />;
     return (
       <Button
-        title={compact ? 'Sent' : 'Requested'}
+        title="Requested"
         icon={noIcon ? undefined : 'time-outline'}
         kind="ghost"
         size={size}
         style={style}
-        onPress={() => {
-          cancelFriendRequest(golfer.id);
-          toast(`Request to ${name} cancelled`, { icon: 'close-circle-outline' });
-        }}
+        onPress={cancel}
       />
     );
   }
   if (status === 'incoming') {
-    return (
-      <Button
-        title="Accept"
-        icon={noIcon ? undefined : 'person-add'}
-        size={size}
-        style={style}
-        onPress={() => {
-          acceptFriendRequest(golfer.id);
-          haptic.success();
-          toast(`You and ${name} are now friends`, { icon: 'people' });
-        }}
-      />
-    );
+    const accept = () => {
+      acceptFriendRequest(golfer.id);
+      haptic.success();
+      toast(`You and ${name} are now friends`, { icon: 'people' });
+    };
+    if (compact) return <Pill title="Accept" icon={noIcon ? undefined : 'person-add'} kind="primary" style={style} onPress={accept} />;
+    return <Button title="Accept" icon={noIcon ? undefined : 'person-add'} size={size} style={style} onPress={accept} />;
   }
+  const add = () => {
+    sendFriendRequest(golfer.id);
+    haptic.success();
+    toast(`Friend request sent to ${name}`, { icon: 'paper-plane-outline' });
+  };
+  if (compact) return <Pill title="Add" icon={noIcon ? undefined : 'person-add-outline'} kind="secondary" style={style} onPress={add} />;
+  return <Button title="Add friend" icon={noIcon ? undefined : 'person-add-outline'} kind="dark" size={size} style={style} onPress={add} />;
+}
+
+/**
+ * The compact button in a list row: drawn as a small 32pt pill like Button size sm, inside a 44pt
+ * tall tap area. Padding rather than hitSlop, because the web ignores hitSlop.
+ */
+function Pill({ title, icon, kind, style, onPress }: { title: string; icon?: React.ComponentProps<typeof Ionicons>['name']; kind: 'primary' | 'secondary' | 'ghost'; style?: StyleProp<ViewStyle>; onPress: () => void }) {
+  const fg = kind === 'primary' ? colors.onInk : colors.text;
   return (
-    <Button
-      title={compact ? 'Add' : 'Add friend'}
-      icon={noIcon ? undefined : 'person-add-outline'}
-      kind={compact ? 'secondary' : 'dark'}
-      size={size}
-      style={style}
+    <Pressable
       onPress={() => {
-        sendFriendRequest(golfer.id);
-        haptic.success();
-        toast(`Friend request sent to ${name}`, { icon: 'paper-plane-outline' });
+        haptic.tap();
+        onPress();
       }}
-    />
+      accessibilityRole="button"
+      style={({ pressed }) => [s.pillHit, pressed && ui.pressed, style]}>
+      <View style={[s.pill, kind === 'primary' && { backgroundColor: colors.sageDeep }, kind === 'secondary' && { backgroundColor: colors.bg }, kind === 'ghost' && { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}>
+        {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
+        <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[s.pillText, { color: fg }]}>{title}</Text>
+      </View>
+    </Pressable>
   );
 }
 
 const s = StyleSheet.create({
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  pillHit: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
+  pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent' },
+  pillText: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20, letterSpacing: -0.2 },
 });

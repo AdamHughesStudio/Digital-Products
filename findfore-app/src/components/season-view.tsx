@@ -66,7 +66,8 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
   const [googleOpen, setGoogleOpen] = useState(false);
   const saved = useReminders();
   const entered = useEntered();
-  const [view, setView] = useState<View_>('month');
+  // null until the user picks: then the list while the season is empty, the month once there's something in it
+  const [chosenView, setView] = useState<View_ | null>(null);
   const today = startOfDay(new Date());
   const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState(today);
@@ -145,6 +146,7 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
   );
 
   const upcoming = items.filter((it) => !it.past && dayDiff(it.date, today) >= 0);
+  const view: View_ = chosenView ?? (upcoming.length === 0 ? 'list' : 'month');
   const addApple = () => {
     if (upcoming.length === 0) return toast('Nothing to add yet', { icon: 'calendar-outline' });
     if (downloadIcs(upcoming)) {
@@ -157,7 +159,8 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
     Linking.openURL('https://calendar.google.com/calendar/u/0/r/settings/export').catch(() => {});
   };
   const selectedItems = byDay.get(dayKey(selected)) ?? [];
-  const syncRow = (
+  // nothing coming up means nothing to export, so the buttons only show once there is
+  const syncRow = upcoming.length === 0 ? null : (
     <>
       <T variant="smallStrong" color={colors.textMuted} style={{ marginTop: space.xl, marginBottom: space.sm }}>Add to your calendar</T>
       <Row gap={space.sm}>
@@ -176,10 +179,10 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
   return (
     <View style={ui.screen}>
       {asTab ? null : <TopBar title="My season" />}
-      <Screen style={asTab ? { paddingTop: insets.top + 12, paddingBottom: 130 } : undefined}>
+      <Screen style={asTab ? { paddingTop: insets.top + 8, paddingBottom: 130 } : undefined}>
         {asTab ? (
           <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
-            <T variant="title" accessibilityRole="header">My season</T>
+            <T variant="display" accessibilityRole="header">My season</T>
             <Pressable onPress={() => router.navigate(`/?cat=competitions&filters=${Date.now()}` as never)} accessibilityRole="button" style={({ pressed }) => [s.find, pressed && ui.pressed]}>
               <Ionicons name="search" size={15} color={colors.sageDeep} />
               <T variant="smallStrong" color={colors.sageDeep}>Find competitions</T>
