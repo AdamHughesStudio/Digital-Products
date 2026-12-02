@@ -171,3 +171,17 @@ title's year disagrees with its 2027 date) and two Royston scrambles whose pages
 can enter. Ifield's page says the club closes in April 2027 for housing: hide it then. Magdalene
 Fields (Berwick-upon-Tweed) is filed under London and the South East by mistake and belongs to the
 North East run.
+
+
+## Scottish hole counts, 2 December 2026
+
+The 239 active Scottish clubs with a website and no hole count were checked against their own sites
+(robots.txt obeyed, booking platforms never fetched). 70 got a count, each from a present tense
+statement on the club's page, listed with its URL and exact phrase in
+`scotland-holes-2026-12-02.csv`: 23 by the Welsh method (the count named twice, no other number) and
+47 from one clear statement such as "Our scenic 18-hole course". Counts: 9 holes 31, 18 holes 34,
+27 holes 2 (Muckhart, Greenock), 36 holes 1 (Trump International, two courses), 13 holes 1 (Port
+Bannatyne, which plays 12 then repeats 5). Left out: four whose count came only from history lines
+(Thornhill, Colville Park, Port Glasgow, Kilsyth Lennox), clubs with several courses and no stated
+total (Fairmont St Andrews, Dullatur, Turnberry, St Andrews Links, Royal Dornoch and others), and
+counts seen only in green fees or competition text.
