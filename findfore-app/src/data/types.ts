@@ -151,6 +151,8 @@ export interface AppNotification {
   title: string;
   body: string;
   href?: string;
+  /** The golfer it's about, for their photo beside it */
+  golferId?: string;
   createdAt: string;
   read: boolean;
 }

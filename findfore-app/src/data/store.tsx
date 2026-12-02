@@ -222,8 +222,8 @@ const StoreContext = createContext<Store | null>(null);
 
 type Draft = AppState;
 
-function notify(d: Draft, kind: NotificationKind, title: string, body: string, href?: string) {
-  const n: AppNotification = { id: uid('n'), kind, title, body, href, createdAt: nowIso(), read: false };
+function notify(d: Draft, kind: NotificationKind, title: string, body: string, href?: string, golferId?: string) {
+  const n: AppNotification = { id: uid('n'), kind, title, body, href, golferId, createdAt: nowIso(), read: false };
   d.notifications.unshift(n);
 }
 
@@ -402,8 +402,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
         const inviteReq: JoinRequest = { id: uid('req'), gameId: 'game-buchanan', golferId: ME, kind: 'invite', status: 'pending', message: 'Saw you’re Glasgow based. Fancy a twilight nine holes plus?', createdAt: new Date(Date.now() - 35 * 60000).toISOString() };
         d.requests[inviteReq.id] = inviteReq;
-        notify(d, 'invited', 'Euan invited you to a game', `Buchanan Castle, ${relativeDay(new Date(d.games['game-buchanan'].teeTime))} at ${formatTime(new Date(d.games['game-buchanan'].teeTime))}`, '/messages?tab=requests');
-        notify(d, 'request_accepted', 'James accepted your request', `You’re in for The Carrick, ${relativeDay(new Date(carrick.teeTime))}. You’re now friends, so you can message each other.`, `/game/game-carrick`);
+        notify(d, 'invited', 'Euan invited you to a game', `Buchanan Castle, ${relativeDay(new Date(d.games['game-buchanan'].teeTime))} at ${formatTime(new Date(d.games['game-buchanan'].teeTime))}`, '/messages?tab=requests', 'g-euan');
+        notify(d, 'request_accepted', 'James accepted your request', `You’re in for The Carrick, ${relativeDay(new Date(carrick.teeTime))}. You’re now friends, so you can message each other.`, `/game/game-carrick`, 'g-james');
       });
     },
     [mutate],
@@ -440,7 +440,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const r: JoinRequest = { id: uid('req'), gameId: id, golferId: bot, kind: 'request', status: 'pending', message: 'Hi, I’d love to join if there’s still a space. Happy to fit in with whatever you’re playing.', createdAt: nowIso() };
           d.requests[r.id] = r;
           const who = d.golfers[bot];
-          notify(d, 'request_received', `${who.firstName} wants to join your game`, `${gameCourseName(g) ?? 'Your game'}, ${relativeDay(new Date(g.teeTime))} at ${formatTime(new Date(g.teeTime))}`, `/game/${id}`);
+          notify(d, 'request_received', `${who.firstName} wants to join your game`, `${gameCourseName(g) ?? 'Your game'}, ${relativeDay(new Date(g.teeTime))} at ${formatTime(new Date(g.teeTime))}`, `/game/${id}`, bot);
         });
       });
       return id;
@@ -564,7 +564,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const ok = acceptRequest(d, r);
           const host = d.golfers[g.hostId];
           if (ok) {
-            notify(d, 'request_accepted', `${host.firstName} accepted your request`, `You’re in for ${gameCourseName(g) ?? 'the game'}, ${relativeDay(new Date(g.teeTime))} at ${formatTime(new Date(g.teeTime))}. You’re now friends, so you can message each other.`, `/game/${g.id}`);
+            notify(d, 'request_accepted', `${host.firstName} accepted your request`, `You’re in for ${gameCourseName(g) ?? 'the game'}, ${relativeDay(new Date(g.teeTime))} at ${formatTime(new Date(g.teeTime))}. You’re now friends, so you can message each other.`, `/game/${g.id}`, g.hostId);
             addMessage(d, gameChatId(g.id), g.hostId, `Great to have you along! See you on the first tee at ${formatTime(new Date(g.teeTime))}.`);
           }
         });
@@ -658,7 +658,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const g = d.games[gameId];
           if (!acceptRequest(d, r)) return;
           const who = d.golfers[golferId];
-          notify(d, 'request_accepted', `${who.firstName} accepted your invite`, `${gameCourseName(g) ?? 'Your game'}, ${relativeDay(new Date(g.teeTime))}.`, `/game/${gameId}`);
+          notify(d, 'request_accepted', `${who.firstName} accepted your invite`, `${gameCourseName(g) ?? 'Your game'}, ${relativeDay(new Date(g.teeTime))}.`, `/game/${gameId}`, golferId);
           addMessage(d, gameChatId(gameId), golferId, 'Thanks for the invite, I’m in!');
         });
       });
@@ -876,32 +876,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             if (!changed) return;
             const where = `${gameCourseName(g) ?? 'Golf'}, ${relativeDay(new Date(g.teeTime))} at ${formatTime(new Date(g.teeTime))}`;
             if (r.status === 'pending' && r.kind === 'request' && g.hostId === ME) {
-              notify(d, 'request_received', `${name(r.golferId)} wants to join your game`, where, `/game/${g.id}`);
+              notify(d, 'request_received', `${name(r.golferId)} wants to join your game`, where, `/game/${g.id}`, r.golferId);
             } else if (r.status === 'pending' && r.kind === 'invite' && r.golferId === ME) {
-              notify(d, 'invited', `${name(g.hostId)} invited you to a game`, where, '/messages?tab=requests');
+              notify(d, 'invited', `${name(g.hostId)} invited you to a game`, where, '/messages?tab=requests', g.hostId);
             } else if (p?.status === 'pending' && r.status === 'accepted' && r.kind === 'request' && r.golferId === ME) {
-              notify(d, 'request_accepted', `${name(g.hostId)} accepted your request`, `You’re in for ${where}. You’re now friends, so you can message each other.`, `/game/${g.id}`);
+              notify(d, 'request_accepted', `${name(g.hostId)} accepted your request`, `You’re in for ${where}. You’re now friends, so you can message each other.`, `/game/${g.id}`, g.hostId);
             } else if (p?.status === 'pending' && r.status === 'accepted' && r.kind === 'invite' && g.hostId === ME) {
-              notify(d, 'request_accepted', `${name(r.golferId)} accepted your invite`, where, `/game/${g.id}`);
+              notify(d, 'request_accepted', `${name(r.golferId)} accepted your invite`, where, `/game/${g.id}`, r.golferId);
             } else if (p?.status === 'pending' && r.status === 'declined' && r.kind === 'request' && r.golferId === ME && !g.cancelled) {
-              notify(d, 'request_declined', 'Not this time', `${name(g.hostId)}’s game at ${where} is sorted. Plenty more out there.`, `/game/${g.id}`);
+              notify(d, 'request_declined', 'Not this time', `${name(g.hostId)}’s game at ${where} is sorted. Plenty more out there.`, `/game/${g.id}`, g.hostId);
             } else if (p?.status === 'accepted' && r.status === 'withdrawn' && g.hostId === ME) {
-              notify(d, 'space_available', `${name(r.golferId)} can’t make it`, `A space has opened up in your game at ${where}.`, `/game/${g.id}`);
+              notify(d, 'space_available', `${name(r.golferId)} can’t make it`, `A space has opened up in your game at ${where}.`, `/game/${g.id}`, r.golferId);
             }
           });
           snap.games.forEach((g) => {
             const inIt = snap.requests.some((r) => r.gameId === g.id && r.golferId === ME && r.status === 'accepted');
             if (g.cancelled && !prevCancelled.has(g.id) && inIt) {
-              notify(d, 'request_declined', `${name(g.hostId)} cancelled the game`, `${gameCourseName(g) ?? 'Your game'}, ${relativeDay(new Date(g.teeTime))}.`, `/game/${g.id}`);
+              notify(d, 'request_declined', `${name(g.hostId)} cancelled the game`, `${gameCourseName(g) ?? 'Your game'}, ${relativeDay(new Date(g.teeTime))}.`, `/game/${g.id}`, g.hostId);
             }
           });
           if (prevFriends) {
             snap.friends.incoming
               .filter((f) => !prevFriends.incoming.some((x) => x.golferId === f.golferId))
-              .forEach((f) => notify(d, 'friend_request', `${name(f.golferId)} wants to be friends`, f.note ?? 'Accept to invite each other to games and message.', '/friends'));
+              .forEach((f) => notify(d, 'friend_request', `${name(f.golferId)} wants to be friends`, f.note ?? 'Accept to invite each other to games and message.', '/friends', f.golferId));
             snap.friends.friends
               .filter((id) => prevFriends.outgoing.includes(id))
-              .forEach((id) => notify(d, 'friend_accepted', `You and ${name(id)} are now friends`, 'You can invite each other to games and message.', `/golfer/${id}`));
+              .forEach((id) => notify(d, 'friend_accepted', `You and ${name(id)} are now friends`, 'You can invite each other to games and message.', `/golfer/${id}`, id));
           }
         }
         // messages: the account's copy wins, apart from ones this phone is still sending
