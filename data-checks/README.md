@@ -211,3 +211,17 @@ list relabelled), Keswick's ("2027 dates coming soon"), Rothbury's 8 with no yea
 2027 lists, invitation days, The Open regional qualifying, and Mytton Fold's four Captain's Charity
 Evenings (informal club evenings). About 66 sites (Didsbury, Settle, Skipton, Walmersley, Hebden
 Bridge, Queensbury and others) couldn't be reached and should be tried again.
+
+## English hole counts, part 1, 2 December 2026
+
+518 active clubs in the North West, North East, Yorkshire, London, the South East and the East of
+England (no hole count, with a website) were checked the same way as Scotland and Ireland; 471 sites
+read. 179 got a count from a present tense statement on the club's own page
+(`england-holes-part1-2026-12-02.csv`): 18 holes 122, 9 holes 38, 27 holes 8, 36 holes 4 (The
+Rayleigh Club, Littlestone, Ramside Hall, Bramshaw), and the unusual Backworth and Dunnerholme 10,
+Chiddingfold and Fleetlands 12, Werneth Low 11, Brandon 14 and Three Lakes 6. Left out: Mitcham,
+Crosland Heath and Scarborough South Cliff (weak wording), several-course clubs with no stated total
+(Wentworth, Burhill, Slaley Hall, Frilford Heath, Gog Magog and others), history-only counts (Thirsk,
+Runcorn, Lees Hall, Rochdale), Alston Moor ("18 holes over its 10 greens") and Oulton Hall (27 on
+its page, 36 on a sister site). Ageas Bowl is 9 until its extension to 18 opens. The East Midlands,
+West Midlands and South West follow once their opens pass finishes.
