@@ -196,3 +196,18 @@ parkland course"; its 18-hole layout opens next summer, so update it then). Left
 West, Rathdowney, Monkstown, Courtown, Rockmount, Connemara), clubs with several courses and no
 stated total (Ballybunion, Lahinch, Royal County Down, Portstewart, Rosapenna, Ballyliffin and
 others), and pages where the number came from blog titles, captions or competitions.
+
+## North of England second pass, 2 December 2026
+
+The North West, Yorkshire and the North East were run the same way as London and the East, for
+clubs with no future opens: failed homepages retried, fixtures pages read, menus and sitemaps
+searched, and clubs that only link to a booking platform checked for their own list (booking
+platforms never fetched). 423 of 524 club sites tried, 309 read. 272 opens at 42 clubs were added
+(3 December 2026 to 26 November 2027), every date checked against its weekday: Windermere 20,
+Magdalene Fields 20 (moved here from the London run), Pleasington 15, Fairhaven 14, Cleveland 13,
+Manchester 13, Preston 12 (from its 2027 PDF), Eden 11, and 34 more clubs. Held back (listed with
+reasons in `second-pass-north-2026-12-02.csv`): weekday mismatches, Hickleton's 7 (look like a 2026
+list relabelled), Keswick's ("2027 dates coming soon"), Rothbury's 8 with no year, 2026 dates inside
+2027 lists, invitation days, The Open regional qualifying, and Mytton Fold's four Captain's Charity
+Evenings (informal club evenings). About 66 sites (Didsbury, Settle, Skipton, Walmersley, Hebden
+Bridge, Queensbury and others) couldn't be reached and should be tried again.
