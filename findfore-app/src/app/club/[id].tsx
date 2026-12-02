@@ -238,7 +238,7 @@ export default function ClubPage() {
                 {reviews.map((r, i) => (
                   <View key={i} style={[{ paddingVertical: 14 }, i > 0 && ui.panelDivider]}>
                     <Row style={{ justifyContent: 'space-between' }}>
-                      <T variant="bodyStrong">{r.name}</T>
+                      <T variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>{r.name}</T>
                       <Row gap={2}>
                         {[1, 2, 3, 4, 5].map((n) => (
                           <Ionicons key={n} name={n <= r.rating ? 'star' : 'star-outline'} size={12} color={colors.text} />
