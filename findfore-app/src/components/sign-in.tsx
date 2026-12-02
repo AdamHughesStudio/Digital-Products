@@ -39,7 +39,7 @@ export function SignIn({ mode, onBack, onSignedIn }: { mode: 'signup' | 'login';
     if (!isEmail(email) || !agreed || busy) return;
     setBusy(true);
     setError(null);
-    const r = await sendSignInCode(email);
+    const r = await sendSignInCode(email, mode === 'signup');
     setBusy(false);
     if (!r.ok) return setError(r.error);
     haptic.success();

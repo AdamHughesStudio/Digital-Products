@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroArt } from '@/components/hero-art';
+import { AgeCheck, saidUnder18Recently } from '@/components/age-check';
 import { SignIn } from '@/components/sign-in';
 import { useToast } from '@/components/toast';
 import { usePickProfilePhoto } from '@/components/photo-cropper';
@@ -42,6 +43,7 @@ export default function Welcome() {
   // signing in comes before the profile steps; signedIn means the profile is saved to an account
   const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  const [ageCheck, setAgeCheck] = useState<'ask' | 'under18' | null>(null);
   // which button they came in by and the email they used, so a wrong email can be changed
   const [entry, setEntry] = useState<'signup' | 'login'>('signup');
   const [email, setEmail] = useState('');
@@ -166,6 +168,11 @@ export default function Welcome() {
     setEntry(mode);
     // already signed in from an earlier visit that stopped part way through
     if (await currentUserId()) return afterSignIn();
+    // signing up settles age first, before an email is asked for (the account is made when the code is sent)
+    if (mode === 'signup') {
+      setAgeCheck((await saidUnder18Recently()) ? 'under18' : 'ask');
+      return;
+    }
     setAuthMode(mode);
   };
 
@@ -177,6 +184,19 @@ export default function Welcome() {
     setStep(0);
     setAuthMode(entry);
   };
+
+  if (ageCheck) {
+    return (
+      <AgeCheck
+        startUnder18={ageCheck === 'under18'}
+        onBack={() => setAgeCheck(null)}
+        onAdult={() => {
+          setAgeCheck(null);
+          setAuthMode('signup');
+        }}
+      />
+    );
+  }
 
   if (authMode) return <SignIn mode={authMode} onBack={() => setAuthMode(null)} onSignedIn={afterSignIn} />;
 

@@ -89,16 +89,19 @@ export function isEmail(v: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 }
 
-/** Email a one time code. New emails get an account, existing ones sign straight in. */
+/** Email a one time code. Signing up can make a new account; logging in only works for an existing one, so nobody skips the age question. */
 /** The App Store and Play Store review account, which signs in with a fixed code instead (see api/review-sign-in.js) */
 export const REVIEW_EMAIL = 'appreview@getplusfore.app';
 const isReview = (email: string) => email.trim().toLowerCase() === REVIEW_EMAIL;
 
-export async function sendSignInCode(email: string): Promise<CloudResult> {
+export async function sendSignInCode(email: string, create = false): Promise<CloudResult> {
   // nothing to send: the reviewers have their code in the review notes
   if (isReview(email)) return { ok: true, value: undefined };
-  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: create } });
   if (!error) return { ok: true, value: undefined };
+  if (!create && (error.code === 'otp_disabled' || /signups? not allowed/i.test(error.message))) {
+    return { ok: false, error: 'We couldn’t find an account for that email. Tap Sign up instead.' };
+  }
   if (error.status === 429) return { ok: false, error: 'Too many codes asked for. Wait a minute, then try again.' };
   return { ok: false, error: friendly(error.message, 'We couldn’t send a code. Try again.') };
 }
