@@ -165,6 +165,20 @@ FOOT_T = '''
 FOOT = FOOT_T.replace('LISTHREF', LIST)
 
 
+# Between rebuilds, opens that have finished hide themselves in the visitor's browser, and so do
+# months left with nothing in them. Without the script everything still shows, as built.
+HIDE_PAST = '''  <script>
+    (function () {
+      var d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      document.querySelectorAll('li.open[data-last]').forEach(function (li) { if (li.getAttribute('data-last') < today) li.hidden = true; });
+      document.querySelectorAll('ol.opens').forEach(function (ol) {
+        if (!ol.querySelector('li.open:not([hidden])')) { ol.hidden = true; var h = ol.previousElementSibling; if (h && h.tagName === 'H2') h.hidden = true; }
+      });
+    })();
+  </script>
+'''
+
+
 def area_page(slug, name, opens, clubs, today):
     years = sorted({o['starts_on'][:4] for o in opens})
     span = years[0] if len(years) == 1 else f'{years[0]} and {years[-1]}'
@@ -196,7 +210,8 @@ def area_page(slug, name, opens, clubs, today):
         town = c.get('town') or ''
         meta = ' · '.join(x for x in [*tags(o), fee_text(o)] if x)
         end = f" to {day(o['ends_on'])[1]}" if o.get('ends_on') and o['ends_on'] != o['starts_on'] else ''
-        out.append(f'''        <li class="open">
+        last = o.get('ends_on') or o['starts_on']
+        out.append(f'''        <li class="open" data-last="{e(last)}">
           <p class="open__date">{label}{end}</p>
           <div>
             <h3><a href="/open/{e(o['id'])}">{e(o['title'])}</a></h3>
@@ -225,6 +240,7 @@ def area_page(slug, name, opens, clubs, today):
   </main>
 ''').replace('LISTHREF', LIST))
     out.append(f'  <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": ld[:300]}, ensure_ascii=False)}</script>\n')
+    out.append(HIDE_PAST)
     out.append(FOOT)
     return ''.join(out)
 
