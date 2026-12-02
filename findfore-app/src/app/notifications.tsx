@@ -55,7 +55,7 @@ export default function Notifications() {
 
   return (
     <View style={ui.screen}>
-      <TopBar title="Notifications" right={unread ? <Pressable onPress={markNotificationsRead} hitSlop={8}><T variant="smallStrong" color={colors.sageDeep}>Read all</T></Pressable> : undefined} />
+      <TopBar title="Notifications" right={unread ? <Pressable onPress={markNotificationsRead} hitSlop={8} accessibilityRole="button" accessibilityLabel="Mark all notifications as read"><T variant="smallStrong" color={colors.sageDeep}>Read all</T></Pressable> : undefined} />
       <Screen>
         {requests.length > 0 ? <RequestsBar golfers={requests} /> : null}
         {groups.length === 0 ? (
@@ -63,7 +63,7 @@ export default function Notifications() {
         ) : (
           groups.map((group) => (
             <View key={group.title}>
-              <T variant="label" color={colors.textFaint} accessibilityRole="header" style={s.section}>{group.title.toUpperCase()}</T>
+              <T variant="label" color={colors.textFaint} accessibilityRole="header" accessibilityLabel={group.title} style={s.section}>{group.title.toUpperCase()}</T>
               <View style={{ gap: space.sm }}>
                 {group.items.map((n) => <NotificationRow key={n.id} n={n} />)}
               </View>
@@ -118,7 +118,7 @@ function NotificationRow({ n }: { n: AppNotification }) {
         <T variant="bodyStrong">{n.title}</T>
         <T variant="small" color={colors.textMuted} style={{ marginTop: 2 }}>{n.body}</T>
       </View>
-      <T variant="caption" color={colors.textFaint} tabular style={{ paddingTop: 2 }}>{timeAgo(n.createdAt)}</T>
+      <T variant="caption" color={n.read ? colors.textFaint : colors.textMuted} tabular style={{ paddingTop: 2 }}>{timeAgo(n.createdAt)}</T>
     </Pressable>
   );
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { saveLabel } from './home-modules';
 import { InterestedStrip } from './interested-friends';
 import { useToast } from './toast';
 import { SavedSheet } from './competition-sheets';
@@ -67,7 +68,7 @@ export function EventCard({ event, width, onPress: onPressProp, first }: { event
         <InterestedStrip eventId={event.id} style={{ marginTop: space.sm }} />
       </Pressable>
 
-      <Pressable onPress={remind} hitSlop={{ top: 11, bottom: 11, left: 8, right: 4 }} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? 'Saved. Tap to remove' : 'Save to My season'} style={({ pressed }) => [s.save, pressed && { opacity: 0.5 }]}>
+      <Pressable onPress={remind} hitSlop={{ top: 11, bottom: 11, left: 8, right: 4 }} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={saveLabel(event.title, on, 'My season')} style={({ pressed }) => [s.save, pressed && { opacity: 0.5 }]}>
         <Ionicons name={on ? 'bookmark' : 'bookmark-outline'} size={22} color={on ? colors.sageDeep : colors.text} />
       </Pressable>
       <Pressable onPress={() => Linking.openURL(link.url)} hitSlop={{ top: 6, bottom: 6, right: 6 }} accessibilityRole="link" accessibilityLabel={link.a11y} style={({ pressed }) => [s.enter, pressed && { opacity: 0.85 }]}>

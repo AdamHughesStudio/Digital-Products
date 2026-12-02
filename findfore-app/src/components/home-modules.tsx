@@ -12,6 +12,11 @@ import type { Course } from '@/data/types';
 
 type CardProps = Parameters<typeof FeedCard>[0];
 
+/** What the save button says it does: where the listing goes, or that it comes out again */
+export function saveLabel(title: string, saved: boolean, saveTo?: string) {
+  return saved ? `Saved. Remove ${title} from ${saveTo ?? 'saved'}` : `Save ${title}${saveTo ? ` to ${saveTo}` : ''}`;
+}
+
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -91,14 +96,14 @@ const frost =
 
 const dayWord = (d?: Date) => (d ? `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}` : undefined);
 
-function SaveMark({ saved, title, onSave, onDark }: { saved: boolean; title: string; onSave: () => void; onDark?: boolean }) {
+function SaveMark({ saved, title, onSave, onDark, saveTo }: { saved: boolean; title: string; onSave: () => void; onDark?: boolean; saveTo?: string }) {
   return (
     <Pressable
       onPress={onSave}
       hitSlop={10}
       accessibilityRole="button"
       accessibilityState={{ selected: saved }}
-      accessibilityLabel={saved ? `Saved. Remove ${title} from saved` : `Save ${title}`}
+      accessibilityLabel={saveLabel(title, saved, saveTo)}
       style={({ pressed }) => [mod.save, onDark && mod.saveOnDark, pressed && { opacity: 0.6 }]}>
       <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={onDark ? (saved ? colors.accent : colors.onInk) : saved ? colors.sageDeep : colors.text} />
     </Pressable>
@@ -110,7 +115,7 @@ function SaveMark({ saved, title, onSave, onDark }: { saved: boolean; title: str
  * the words sit cleanly on it, with a quiet frosted Promoted tag. A club we hold no photo of gets
  * the drawn panel instead.
  */
-export function PromotedCard({ course, title, date, place, price, saved, onPress, onSave, label }: CardProps) {
+export function PromotedCard({ course, title, date, place, price, saved, saveTo, onPress, onSave, label }: CardProps) {
   const photo = ownPhoto(course);
   return (
     <View style={mod.promo}>
@@ -159,7 +164,7 @@ export function PromotedCard({ course, title, date, place, price, saved, onPress
           hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ selected: saved }}
-          accessibilityLabel={saved ? `Saved. Remove ${title} from saved` : `Save ${title}`}
+          accessibilityLabel={saveLabel(title, saved, saveTo)}
           style={({ pressed }) => [mod.promoSaveBtn, frost, pressed && { opacity: 0.7 }]}>
           <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? colors.accent : colors.onInk} />
         </Pressable>
@@ -169,7 +174,7 @@ export function PromotedCard({ course, title, date, place, price, saved, onPress
 }
 
 /** A small text led card for a sideways row: date block, title, where, price */
-export function MiniCard({ course, title, date, place, price, isNew, saved, onPress, onSave, label }: CardProps) {
+export function MiniCard({ course, title, date, place, price, isNew, saved, saveTo, onPress, onSave, label }: CardProps) {
   return (
     <View style={mod.mini}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1, padding: 14 }, pressed && ui.pressed]}>
@@ -186,13 +191,13 @@ export function MiniCard({ course, title, date, place, price, isNew, saved, onPr
         <T variant="small" color={colors.textMuted} numberOfLines={1} style={{ marginTop: 2 }}>{place ?? course?.name}</T>
         {price ? <T variant="bodyStrong" tabular style={{ marginTop: 'auto', paddingTop: 10 }}>{price}</T> : null}
       </Pressable>
-      <View style={{ position: 'absolute', top: 8, right: 8 }}><SaveMark saved={saved} title={title} onSave={onSave} /></View>
+      <View style={{ position: 'absolute', top: 8, right: 8 }}><SaveMark saved={saved} title={title} onSave={onSave} saveTo={saveTo} /></View>
     </View>
   );
 }
 
 /** One line of a short list in a panel: date tile, title and where, save at the right */
-export function ListRow({ title, date, place, kicker, isNew, footer, saved, onPress, onSave, label, first }: CardProps & { first?: boolean }) {
+export function ListRow({ title, date, place, kicker, isNew, footer, saved, saveTo, onPress, onSave, label, first }: CardProps & { first?: boolean }) {
   return (
     <View style={[mod.row, !first && mod.rowDivider]}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [mod.rowMain, pressed && ui.pressed]}>
@@ -212,7 +217,7 @@ export function ListRow({ title, date, place, kicker, isNew, footer, saved, onPr
           {footer ? <View style={{ marginTop: 6 }}>{footer}</View> : null}
         </View>
       </Pressable>
-      <SaveMark saved={saved} title={title} onSave={onSave} />
+      <SaveMark saved={saved} title={title} onSave={onSave} saveTo={saveTo} />
     </View>
   );
 }
@@ -223,7 +228,7 @@ export function ListPanel({ children }: { children: React.ReactNode }) {
 }
 
 /** A championship as a wide drawn banner: who runs it, where, and whether entry is open */
-export function ChampionCard({ course, title, kicker, place, footer, saved, onPress, onSave, label }: CardProps) {
+export function ChampionCard({ course, title, kicker, place, footer, saved, saveTo, onPress, onSave, label }: CardProps) {
   return (
     <View style={mod.champ}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.92 }]}>
@@ -238,7 +243,7 @@ export function ChampionCard({ course, title, kicker, place, footer, saved, onPr
           {footer ? <View style={{ marginTop: 'auto', paddingTop: 10 }}>{footer}</View> : null}
         </View>
       </Pressable>
-      <View style={{ position: 'absolute', top: 8, right: 8 }}><SaveMark saved={saved} title={title} onSave={onSave} onDark /></View>
+      <View style={{ position: 'absolute', top: 8, right: 8 }}><SaveMark saved={saved} title={title} onSave={onSave} saveTo={saveTo} onDark /></View>
     </View>
   );
 }

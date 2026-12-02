@@ -28,7 +28,7 @@ export function ProfileHeader({ golfer, self, onEdit, onShare }: { golfer: Golfe
             <Avatar golfer={golfer} size={72} />
           </Pressable>
         ) : (
-          <Avatar golfer={golfer} size={72} />
+          <Avatar golfer={golfer} size={72} labelled />
         )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <T variant="title" accessibilityRole="header">{displayName(golfer, self)}</T>
@@ -90,7 +90,11 @@ export function GameRow({ game, note }: { game: Game; note?: string }) {
   const c = courseById(game.courseId);
   const d = new Date(game.teeTime);
   return (
-    <Pressable onPress={() => router.push(`/game/${game.id}`)} style={({ pressed }) => [s.gameRow, pressed && ui.pressed]}>
+    <Pressable
+      onPress={() => router.push(`/game/${game.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${c ? gameCourseName(game) : 'Game'}, ${shortDate(d)} at ${formatTime(d)}${note ? `. ${note}` : ''}`}
+      style={({ pressed }) => [s.gameRow, pressed && ui.pressed]}>
       <View style={s.dateBox}>
         <T variant="caption" color={colors.textMuted}>{shortDate(d).split(' ')[0]}</T>
         <T variant="subheading" tabular>{d.getDate()}</T>

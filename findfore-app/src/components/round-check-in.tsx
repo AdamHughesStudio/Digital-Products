@@ -34,11 +34,11 @@ export function RoundCheckIn({ game, compact }: { game: Game; compact?: boolean 
       <Row style={{ justifyContent: 'space-between' }} align="flex-start">
         <View style={{ flex: 1 }}>
           <T variant="label" color={colors.white}>After your round</T>
-          <T variant="heading" color={colors.onInk} style={{ marginTop: 4 }}>How was {course?.name.split(' (')[0]}?</T>
+          <T variant="heading" color={colors.onInk} accessibilityRole="header" style={{ marginTop: 4 }}>How was {course?.name.split(' (')[0]}?</T>
           <T variant="small" color={colors.onInkMuted}>{relativeDay(new Date(game.teeTime)) === 'Today' ? 'Today' : timeAgo(game.teeTime)}  ·  Only you can see this</T>
         </View>
         {!compact ? (
-          <Pressable onPress={() => finishRound(game.id)} hitSlop={10} accessibilityLabel="Skip">
+          <Pressable onPress={() => finishRound(game.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Skip feedback on this round">
             <T variant="smallStrong" color={colors.onInkFaint}>Skip</T>
           </Pressable>
         ) : null}
@@ -51,29 +51,30 @@ export function RoundCheckIn({ game, compact }: { game: Game; compact?: boolean 
           const saved = fs === 'friend' || fs === 'requested';
           return (
             <View key={p.id} style={s.person}>
-              <Pressable onPress={() => router.push(`/golfer/${p.id}`)}>
-                <Row gap={space.md}>
+              {/* the name opens their profile; the buttons beside it sit outside that link, so a screen reader reaches each one */}
+              <Row gap={space.md}>
+                <Pressable onPress={() => router.push(`/golfer/${p.id}`)} accessibilityRole="button" accessibilityLabel={`${p.firstName}, view profile`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                   <Avatar golfer={p} size={40} />
                   <T variant="bodyStrong" color={colors.onInk} style={{ flex: 1 }}>{p.firstName}</T>
-                  <Toggle icon={f?.thumbs === 'up' ? 'thumbs-up' : 'thumbs-up-outline'} label="Would play again" on={f?.thumbs === 'up'} onPress={() => rateGolfer(game.id, p.id, { thumbs: 'up' })} />
-                  <Toggle icon={f?.thumbs === 'down' ? 'thumbs-down' : 'thumbs-down-outline'} label="Would not play again" on={f?.thumbs === 'down'} onPress={() => rateGolfer(game.id, p.id, { thumbs: 'down' })} />
-                  <Toggle
-                    icon={fs === 'friend' ? 'people' : saved ? 'time-outline' : 'person-add-outline'}
-                    label={fs === 'friend' ? `${p.firstName} is a friend` : fs === 'requested' ? `Friend request sent to ${p.firstName}. Tap to cancel` : `Add ${p.firstName} as a friend`}
-                    on={saved}
-                    onPress={() => {
-                      if (fs === 'friend') return router.push('/friends');
-                      if (fs === 'requested') cancelFriendRequest(p.id);
-                      else sendFriendRequest(p.id);
-                      haptic.select();
-                    }}
-                  />
-                </Row>
-              </Pressable>
+                </Pressable>
+                <Toggle icon={f?.thumbs === 'up' ? 'thumbs-up' : 'thumbs-up-outline'} label={`Would play with ${p.firstName} again`} on={f?.thumbs === 'up'} onPress={() => rateGolfer(game.id, p.id, { thumbs: 'up' })} />
+                <Toggle icon={f?.thumbs === 'down' ? 'thumbs-down' : 'thumbs-down-outline'} label={`Would not play with ${p.firstName} again`} on={f?.thumbs === 'down'} onPress={() => rateGolfer(game.id, p.id, { thumbs: 'down' })} />
+                <Toggle
+                  icon={fs === 'friend' ? 'people' : saved ? 'time-outline' : 'person-add-outline'}
+                  label={fs === 'friend' ? `${p.firstName} is a friend` : fs === 'requested' ? `Friend request sent to ${p.firstName}. Cancel request` : `Add ${p.firstName} as a friend`}
+                  on={saved}
+                  onPress={() => {
+                    if (fs === 'friend') return router.push('/friends');
+                    if (fs === 'requested') cancelFriendRequest(p.id);
+                    else sendFriendRequest(p.id);
+                    haptic.select();
+                  }}
+                />
+              </Row>
               <Row gap={space.sm} style={{ marginTop: space.md, flexWrap: 'wrap' }}>
                 <T variant="small" color={colors.onInkMuted} style={{ marginRight: 2 }}>Did they show up?</T>
-                <Choice label="Yes" on={f?.showedUp === true} onPress={() => rateGolfer(game.id, p.id, { showedUp: true })} />
-                <Choice label="No" on={f?.showedUp === false} onPress={() => rateGolfer(game.id, p.id, { showedUp: false })} />
+                <Choice label="Yes" a11y={`${p.firstName} showed up`} on={f?.showedUp === true} onPress={() => rateGolfer(game.id, p.id, { showedUp: true })} />
+                <Choice label="No" a11y={`${p.firstName} did not show up`} on={f?.showedUp === false} onPress={() => rateGolfer(game.id, p.id, { showedUp: false })} />
               </Row>
             </View>
           );
@@ -84,7 +85,7 @@ export function RoundCheckIn({ game, compact }: { game: Game; compact?: boolean 
   );
 }
 
-function Choice({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+function Choice({ label, a11y, on, onPress }: { label: string; a11y: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={() => {
@@ -92,6 +93,7 @@ function Choice({ label, on, onPress }: { label: string; on: boolean; onPress: (
         onPress();
       }}
       accessibilityRole="button"
+      accessibilityLabel={a11y}
       accessibilityState={{ selected: on }}
       style={({ pressed }) => [s.choice, on && s.choiceOn, pressed && ui.pressed]}>
       <T variant="smallStrong" color={on ? colors.ink : colors.onInk}>{label}</T>

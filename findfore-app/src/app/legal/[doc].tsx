@@ -54,10 +54,11 @@ function Block({ block }: { block: string }) {
           <View key={i} style={[s.tableRow, i > 0 && s.tableRule]}>
             <Inline text={`**${r[0]}**`} />
             {r.slice(1).map((c, j) => (
-              <Row key={j} gap={space.xs} style={{ marginTop: 2, alignItems: 'flex-start' }}>
+              // read as one line, the column's name then its entry
+              <View key={j} accessible style={{ flexDirection: 'row', gap: space.xs, marginTop: 2, alignItems: 'flex-start' }}>
                 <T variant="small" color={colors.textMuted}>{head[j + 1]}:</T>
                 <View style={{ flex: 1 }}><Inline text={c} variant="small" /></View>
-              </Row>
+              </View>
             ))}
           </View>
         ))}
@@ -75,7 +76,7 @@ function Block({ block }: { block: string }) {
       <View style={{ gap: space.sm }}>
         {items.map((it, i) => (
           <Row key={i} gap={space.sm} style={{ alignItems: 'flex-start' }}>
-            <T variant="body" color={colors.textMuted}>•</T>
+            <T variant="body" color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no">•</T>
             <View style={{ flex: 1 }}><Inline text={it} /></View>
           </Row>
         ))}

@@ -41,7 +41,7 @@ export function AlertSheet({ visible, onClose, suggestedName, filters }: { visib
         <Field label="Name this alert" value={name} onChangeText={setName} placeholder={suggestedName} />
       </View>
       <T variant="smallStrong" color={colors.textMuted} style={{ marginTop: space.lg, marginBottom: space.sm }}>How often</T>
-      <View style={{ gap: space.sm }}>
+      <View style={{ gap: space.sm }} accessibilityRole="radiogroup" accessibilityLabel="How often">
         {CADENCES.map((c) => (
           <Pressable key={c.key} onPress={() => { haptic.select(); setCadence(c.key); }} accessibilityRole="radio" accessibilityState={{ checked: cadence === c.key }} style={[s.option, cadence === c.key && s.optionOn]}>
             <View style={[s.radio, cadence === c.key && s.radioOn]}>{cadence === c.key ? <Ionicons name="checkmark" size={14} color={colors.ink} /> : null}</View>

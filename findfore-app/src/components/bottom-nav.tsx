@@ -54,7 +54,7 @@ export function BottomNav({ active, onTab }: { active?: string; onTab: (name: st
 
   return (
     <View pointerEvents="box-none" style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 6, 10) }]}>
-      <View style={[styles.inner, glass]}>
+      <View style={[styles.inner, glass]} accessibilityRole="tablist">
         {/* a faint top edge, like light catching the rim of the panel */}
         <View pointerEvents="none" style={styles.sheen} />
         {NAV_TABS.map((tab) => {

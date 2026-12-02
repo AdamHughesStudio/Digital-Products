@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Chip, ChipRow, T, styles as ui } from './ui';
 import { colors, fonts, hair, hairline, radius, shadow, space } from '@/constants/theme';
@@ -76,14 +76,13 @@ export function TeeTimePicker({ value, onChange }: { value: number; onChange: (m
     setEditing(false);
     if (!draft.trim()) return;
     const mins = parseTeeTime(draft);
-    if (mins === null) {
-      setError('Type the time as 08:47 or 0847');
-      return;
-    }
-    if (mins < MIN || mins > MAX) {
-      setError(`Tee times can be from ${fmtMins(MIN)} to ${fmtMins(MAX)}`);
-      return;
-    }
+    // the problem is read out as well as shown, as the field it came from has closed
+    const fail = (message: string) => {
+      setError(message);
+      AccessibilityInfo.announceForAccessibility(message);
+    };
+    if (mins === null) return fail('Type the time as 08:47 or 0847');
+    if (mins < MIN || mins > MAX) return fail(`Tee times can be from ${fmtMins(MIN)} to ${fmtMins(MAX)}`);
     setError(null);
     haptic.select();
     onChange(mins);
@@ -92,7 +91,7 @@ export function TeeTimePicker({ value, onChange }: { value: number; onChange: (m
   return (
     <View style={{ gap: space.md }}>
       <View style={[s.card, error && { borderColor: colors.danger }]}>
-        <StepButton icon="remove" label="10 minutes earlier" disabled={value <= MIN} onPress={() => step(-STEP)} />
+        <StepButton icon="remove" label={`10 minutes earlier, now ${fmtMins(value)}`} disabled={value <= MIN} onPress={() => step(-STEP)} />
         <View style={{ alignItems: 'center', flex: 1 }}>
           {editing ? (
             <TextInput
@@ -119,11 +118,11 @@ export function TeeTimePicker({ value, onChange }: { value: number; onChange: (m
               <Ionicons name="pencil" size={16} color={colors.textMuted} style={{ marginLeft: 6 }} />
             </Pressable>
           )}
-          <T variant="caption" color={error ? colors.danger : colors.textMuted} style={{ textAlign: 'center' }}>
+          <T variant="caption" color={error ? colors.danger : colors.textMuted} accessibilityRole={error ? 'alert' : undefined} accessibilityLiveRegion={error ? 'polite' : 'none'} style={{ textAlign: 'center' }}>
             {error ?? (editing ? 'Type any time, e.g. 0847, then tap Done' : 'Tap the time to type in any minute')}
           </T>
         </View>
-        <StepButton icon="add" label="10 minutes later" disabled={value >= MAX} onPress={() => step(STEP)} />
+        <StepButton icon="add" label={`10 minutes later, now ${fmtMins(value)}`} disabled={value >= MAX} onPress={() => step(STEP)} />
       </View>
       <ChipRow>
         {PRESETS.map((p) => (

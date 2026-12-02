@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Dimensions, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GifPicker } from '@/components/gif-picker';
@@ -18,6 +18,7 @@ import { isPast, ME, useStore } from '@/data/store';
 import type { Message } from '@/data/types';
 import { haptic } from '@/lib/haptics';
 import { useVisibleArea } from '@/lib/keyboard';
+import { prefersReducedMotion } from '@/lib/motion';
 import { cloudConvKey, gifsEnabled, useTypingChannel } from '@/lib/social';
 import { dayDiff, displayName, formatTime, longDate, relativeDay, shortDate } from '@/lib/format';
 
@@ -66,6 +67,17 @@ export default function Chat() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, count, typing[id]]);
+
+  // a message that arrives while the chat is open is read out, as it would be in a messaging app
+  const lastSeenCount = useRef(count);
+  const latest = msgs[count - 1];
+  useEffect(() => {
+    if (count === lastSeenCount.current + 1 && latest && latest.senderId !== ME) {
+      AccessibilityInfo.announceForAccessibility(`${state.golfers[latest.senderId]?.firstName ?? 'New message'}: ${latest.gif ? 'GIF' : latest.body}`);
+    }
+    lastSeenCount.current = count;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
 
   // when the keyboard opens or closes, keep the latest message in view
   useEffect(() => {
@@ -203,11 +215,15 @@ export default function Chat() {
         subtitle={isGroup && game ? `${relativeDay(new Date(game.teeTime))} at ${formatTime(new Date(game.teeTime))}${game.cancelled ? ', cancelled' : ''}` : undefined}
         onTitlePress={isGroup && game ? () => router.push(`/game/${game.id}`) : single ? () => router.push(`/golfer/${single.id}`) : undefined}
         titleLabel={isGroup && game ? `${title}. Open the game` : single ? `${title}. Open their profile` : undefined}
-        right={single ? <IconButton icon="ellipsis-horizontal" label="More" onPress={() => setMenu(true)} /> : undefined}
+        right={single ? <IconButton icon="ellipsis-horizontal" label={single ? `More options: report or block ${single.firstName}` : 'More options'} onPress={() => setMenu(true)} /> : undefined}
       />
       {/* a direct chat about a game keeps a bar for it; a game chat has the round in its header */}
       {game && !isGroup ? (
-        <Pressable onPress={() => router.push(`/game/${game.id}`)} style={({ pressed }) => [s.gameBar, pressed && ui.pressed]}>
+        <Pressable
+          onPress={() => router.push(`/game/${game.id}`)}
+          accessibilityRole="button"
+          accessibilityLabel={`View game: ${gameCourseName(game)}, ${relativeDay(new Date(game.teeTime))} at ${formatTime(new Date(game.teeTime))}${game.cancelled ? ', cancelled' : ''}`}
+          style={({ pressed }) => [s.gameBar, pressed && ui.pressed]}>
           <View style={[ui.contentWidth, s.gameBarInner]}>
             <AvatarStack golfers={others.slice(0, 3)} size={26} />
             <View style={{ flex: 1 }}>
@@ -250,6 +266,7 @@ export default function Chat() {
                     }}
                     onHold={() => openPicker(m)}
                     onSwipe={blocked ? undefined : () => startReply(m)}
+                    label={`${mine ? 'You' : state.golfers[m.senderId]?.firstName ?? 'Golfer'}, ${formatTime(d)}${quote ? `, replying to ${quote.name}` : ''}: ${m.gif ? 'GIF' : m.body}${m.reactions ? `. Reactions: ${Object.values(m.reactions).join(' ')}` : ''}`}
                     style={s.bubbleWrap}>
                     <Bubble m={m} mine={mine} name={showName ? state.golfers[m.senderId]?.firstName : undefined} quote={quote} onQuote={quote ? () => jumpTo(quote.id) : undefined} {...mentionInfo(m)} />
                     {m.reactions ? <ReactionPill reactions={m.reactions} onPress={() => openPicker(m)} /> : null}
@@ -327,6 +344,7 @@ export default function Chat() {
                 if (v.trim()) notifyTyping();
               }}
               placeholder="Message"
+              accessibilityLabel={`Message ${title}`}
               placeholderTextColor={colors.textFaint}
               selectionColor={colors.ink}
               style={[s.input, compact && s.inputCompact]}
@@ -346,7 +364,7 @@ export default function Chat() {
               }}
               returnKeyType="send"
             />
-            <Pressable onPress={() => send()} disabled={!text.trim()} style={[s.send, compact && s.sendCompact, !text.trim() && { opacity: 0.4 }]} accessibilityLabel="Send">
+            <Pressable onPress={() => send()} disabled={!text.trim()} style={[s.send, compact && s.sendCompact, !text.trim() && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel="Send message" accessibilityState={{ disabled: !text.trim() }}>
               <Ionicons name="arrow-up" size={22} color={colors.ink} />
             </Pressable>
           </View>
@@ -436,7 +454,7 @@ const SWIPE_REPLY = 56;
  * directly, as the web press handling inside a scrolling list misses a held finger; moving more than
  * a few pixels is a scroll or a swipe, not a hold. A right click does the same as a hold on a computer.
  */
-function Holdable({ onHold, onSwipe, style, children, ref }: { onHold: () => void; onSwipe?: () => void; style: object; children: ReactNode; ref: (v: View | null) => void }) {
+function Holdable({ onHold, onSwipe, style, children, ref, label }: { onHold: () => void; onSwipe?: () => void; style: object; children: ReactNode; ref: (v: View | null) => void; /** the message read as one sentence: who, when and what */ label?: string }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const start = useRef({ x: 0, y: 0 });
   // when a hold last opened the reactions, so the finger lifting or a long press menu straight after is ignored
@@ -473,6 +491,7 @@ function Holdable({ onHold, onSwipe, style, children, ref }: { onHold: () => voi
     }),
   ).current;
   const a11y = {
+    accessibilityLabel: label,
     accessibilityHint: onSwipe ? 'Hold to react, swipe right to reply' : 'Hold to react',
     accessibilityActions: [{ name: 'longpress', label: 'React' }, ...(onSwipe ? [{ name: 'activate', label: 'Reply' }] : [])],
     onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => (e.nativeEvent.actionName === 'activate' ? onSwipe?.() : onHold()),
@@ -601,7 +620,7 @@ function Bubble({ m, mine, name, quote, onQuote, mentionNames, mentionsMe }: { m
         <Text style={s.timeSpace}>{'   '}{formatTime(d)}</Text>
       </T>
       {link ? <CompetitionCard kind={link.kind} id={link.id} mine={mine} /> : null}
-      <T variant="caption" color={mine ? colors.onInkMuted : colors.textFaint} style={s.time}>{formatTime(d)}</T>
+      <T variant="caption" color={mine ? colors.onInkMuted : colors.textFaint} style={s.time} accessibilityElementsHidden importantForAccessibility="no">{formatTime(d)}</T>
     </View>
   );
 }
@@ -697,6 +716,11 @@ function ReactionPicker({ picked, names, quote, onPick, onReply, onCopied, onClo
   const scale = useRef(new Animated.Value(0.6)).current;
   useEffect(() => {
     if (!picked) return;
+    // with Reduce Motion on the row simply appears
+    if (prefersReducedMotion()) {
+      scale.setValue(1);
+      return;
+    }
     scale.setValue(0.6);
     Animated.spring(scale, { toValue: 1, friction: 6, tension: 160, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [picked, scale]);
@@ -725,8 +749,8 @@ function ReactionPicker({ picked, names, quote, onPick, onReply, onCopied, onClo
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable onPress={press(onClose)} accessibilityLabel="Close" style={[s.dim, noSelect]} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: x, top: y, width: w }}>
+      <Pressable onPress={press(onClose)} accessibilityRole="button" accessibilityLabel="Close reactions" style={[s.dim, noSelect]} />
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: x, top: y, width: w }}>
         <Bubble m={m} mine={mine} name={picked.name} quote={quote} />
         {m.reactions ? <ReactionPill reactions={m.reactions} /> : null}
       </View>
@@ -745,7 +769,7 @@ function ReactionPicker({ picked, names, quote, onPick, onReply, onCopied, onClo
       </Animated.View>
       <View style={[s.who, noSelect, { top: listTop }, mine ? { right: Math.max(12, screen.width - x - w) } : { left: Math.max(12, x) }]}>
         {others.map(([id, e]) => (
-          <Pressable key={id} disabled={id !== ME} onPress={press(() => onPick(null))} accessibilityRole={id === ME ? 'button' : undefined} style={s.whoRow}>
+          <Pressable key={id} disabled={id !== ME} onPress={press(() => onPick(null))} accessibilityRole={id === ME ? 'button' : undefined} accessibilityLabel={id === ME ? `Your reaction, ${e}. Remove it` : `${names(id)} reacted ${e}`} style={s.whoRow}>
             <View style={{ flex: 1 }}>
               <T variant="bodyStrong" numberOfLines={1}>{names(id)}</T>
               {id === ME ? <T variant="caption" color={colors.textMuted}>Tap to remove</T> : null}
@@ -772,6 +796,11 @@ function ReactionPicker({ picked, names, quote, onPick, onReply, onCopied, onClo
 function TypingBubble({ name, gap }: { name?: string; gap: number }) {
   const dots = useRef([0, 1, 2].map(() => new Animated.Value(0.3))).current;
   useEffect(() => {
+    // with Reduce Motion on the dots stay still
+    if (prefersReducedMotion()) {
+      dots.forEach((v) => v.setValue(0.7));
+      return;
+    }
     const loops = dots.map((v, i) =>
       Animated.loop(
         Animated.sequence([

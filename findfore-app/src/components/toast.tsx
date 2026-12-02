@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from './ui';
 import { colors, fonts, maxContentWidth, radius, space } from '@/constants/theme';
+import { prefersReducedMotion } from '@/lib/motion';
 
 interface ToastOptions {
   icon?: IconName;
@@ -33,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const hide = useCallback(() => {
     // a new toast interrupts this fade, and must not be cleared by it
-    Animated.timing(anim, { toValue: 0, duration: 180, useNativeDriver }).start(({ finished }) => {
+    Animated.timing(anim, { toValue: 0, duration: prefersReducedMotion() ? 0 : 180, useNativeDriver }).start(({ finished }) => {
       if (finished) setToast(null);
     });
   }, [anim]);
@@ -43,8 +44,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       if (timer.current) clearTimeout(timer.current);
       seq.current += 1;
       setToast({ id: seq.current, message, ...options });
-      anim.setValue(0);
-      Animated.spring(anim, { toValue: 1, useNativeDriver, speed: 20, bounciness: 0 }).start();
+      // with Reduce Motion on it simply appears, without rising into place
+      if (prefersReducedMotion()) anim.setValue(1);
+      else {
+        anim.setValue(0);
+        Animated.spring(anim, { toValue: 1, useNativeDriver, speed: 20, bounciness: 0 }).start();
+      }
+      // a screen reader reads it out (the web does this from the alert role), and the action is offered with it
+      if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(options?.action ? `${message}. ${options.action.label} available` : message);
       timer.current = setTimeout(hide, options?.action ? 5000 : 3000);
     },
     [anim, hide],
@@ -60,7 +67,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {toast ? (
         <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, s.layer, { paddingBottom: insets.bottom + 96 }]}>
           <Animated.View
-            accessibilityLiveRegion="polite"
             accessibilityRole="alert"
             style={[
               s.toast,
@@ -75,7 +81,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   toast.action?.onPress();
                   hide();
                 }}
-                accessibilityRole="button">
+                accessibilityRole="button"
+                accessibilityLabel={`${toast.action.label}: ${toast.message}`}>
                 <Text maxFontSizeMultiplier={1.3} style={s.action}>{toast.action.label}</Text>
               </Pressable>
             ) : null}

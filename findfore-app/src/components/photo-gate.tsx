@@ -42,7 +42,7 @@ export function PhotoGate() {
   return (
     <View style={[StyleSheet.absoluteFill, s.screen, { paddingTop: insets.top + space.xxl, paddingBottom: Math.max(insets.bottom, 16) + space.md }]}>
       <View style={[ui.contentWidth, ui.padded, { flex: 1 }]}>
-        <T variant="display">Add your photo</T>
+        <T variant="display" accessibilityRole="header">Add your photo</T>
         <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>
           Every golfer on PlusFore now has a photo, so you know who you’re meeting on the first tee. A clear photo of your face works best.
         </T>

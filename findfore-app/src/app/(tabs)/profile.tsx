@@ -75,7 +75,7 @@ export default function Profile() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
         <View style={[ui.contentWidth, ui.padded]}>
           <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
-            <T variant="display">Profile</T>
+            <T variant="display" accessibilityRole="header">Profile</T>
           </Row>
           <ProfileHeader golfer={me} self onEdit={() => router.push('/profile/edit')} onShare={invite} />
 
@@ -220,7 +220,7 @@ function Tile({ icon, label, detail, onPress, divider }: { icon: IconName; label
 
 function SettingRow({ icon, label, value, onPress, divider }: { icon: IconName; label: string; value?: string; onPress: () => void; divider?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [ui.panelRow, divider && ui.panelDivider, pressed && ui.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={value ? `${label}. ${value}` : label} style={({ pressed }) => [ui.panelRow, divider && ui.panelDivider, pressed && ui.pressed]}>
       <Ionicons name={icon} size={20} color={colors.text} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <T variant="bodyStrong" numberOfLines={1}>{label}</T>

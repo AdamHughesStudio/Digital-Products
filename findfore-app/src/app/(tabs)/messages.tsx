@@ -98,7 +98,7 @@ export default function Messages() {
                       // tapping an open row just closes it
                       onPress={() => (openChat ? setOpenChat(null) : router.push(`/chat/${c.id}`))}
                       accessibilityRole="button"
-                      accessibilityLabel={`${title}${unread ? `, ${unread} unread` : ''}. ${sender}: ${last!.body}`}
+                      accessibilityLabel={`${title}${unread ? `, ${unread} unread` : ''}. ${sender}: ${last!.body}. ${chatTime(last!.createdAt)}`}
                       accessibilityActions={[{ name: 'delete', label: 'Delete chat' }]}
                       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'delete' && removeChat(c.id)}
                       style={({ pressed }) => [s.chatRow, pressed && ui.pressed]}>
@@ -151,7 +151,7 @@ export default function Messages() {
 }
 
 function Label({ text }: { text: string }) {
-  return <T variant="label" color={colors.textMuted} style={{ marginTop: space.xl, marginBottom: space.sm }}>{text}</T>;
+  return <T variant="label" color={colors.textMuted} accessibilityRole="header" style={{ marginTop: space.xl, marginBottom: space.sm }}>{text}</T>;
 }
 
 function RequestCard({ r }: { r: JoinRequest }) {
@@ -176,7 +176,7 @@ function RequestCard({ r }: { r: JoinRequest }) {
           </View>
         </Row>
       </Pressable>
-      <Pressable onPress={() => router.push(`/game/${g.id}`)} accessibilityRole="button" style={({ pressed }) => [s.gameBox, pressed && ui.pressed]}>
+      <Pressable onPress={() => router.push(`/game/${g.id}`)} accessibilityRole="button" accessibilityLabel={`View game: ${c ? gameCourseName(g) : 'Golf'}, ${relativeDay(d)} at ${formatTime(d)}`} style={({ pressed }) => [s.gameBox, pressed && ui.pressed]}>
         <Ionicons name="flag-outline" size={18} color={colors.text} />
         <T variant="smallStrong" numberOfLines={1} style={{ flexShrink: 1 }}>{c ? gameCourseName(g) : null}</T>
         <T variant="small" color={colors.textMuted} tabular numberOfLines={1} style={{ flex: 1 }}>{relativeDay(d)} {formatTime(d)}</T>
@@ -184,8 +184,8 @@ function RequestCard({ r }: { r: JoinRequest }) {
       </Pressable>
       {r.message ? <T variant="body">“{r.message}”</T> : null}
       <Row gap={space.sm}>
-        <Button title="Decline" kind="ghost" size="md" onPress={() => act.decline(r)} style={{ flex: 1 }} />
-        <Button title="Accept" size="md" onPress={() => act.accept(r)} style={{ flex: 1 }} />
+        <Button title="Decline" label={invite ? `Decline ${other.firstName}’s invite` : `Decline ${other.firstName}`} kind="ghost" size="md" onPress={() => act.decline(r)} style={{ flex: 1 }} />
+        <Button title="Accept" label={invite ? `Accept ${other.firstName}’s invite` : `Accept ${other.firstName}`} size="md" onPress={() => act.accept(r)} style={{ flex: 1 }} />
       </Row>
     </View>
   );
@@ -199,16 +199,23 @@ function SentRow({ r, divider }: { r: JoinRequest; divider?: boolean }) {
   const host = state.golfers[g.hostId];
   const d = new Date(g.teeTime);
   return (
-    <Pressable onPress={() => router.push(`/game/${g.id}`)} accessibilityRole="button" style={({ pressed }) => [ui.panelRow, divider && ui.panelDivider, pressed && ui.pressed]}>
-      <Avatar golfer={host} size={40} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T variant="bodyStrong" numberOfLines={1}>{c ? gameCourseName(g) : null}</T>
-        <T variant="small" color={colors.textMuted} tabular numberOfLines={1}>{relativeDay(d)} {formatTime(d)} · {host.firstName} hasn’t replied yet</T>
-      </View>
-      <Pressable onPress={() => act.withdraw(r)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Withdraw request" style={({ pressed }) => [s.withdraw, pressed && ui.pressed]}>
+    // the row and Withdraw sit side by side, so a screen reader reaches both rather than one inside the other
+    <View style={[{ flexDirection: 'row', alignItems: 'center' }, divider && ui.panelDivider]}>
+      <Pressable
+        onPress={() => router.push(`/game/${g.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`Request sent for ${c ? gameCourseName(g) : 'a game'}, ${relativeDay(d)} at ${formatTime(d)}. ${host.firstName} hasn’t replied yet`}
+        style={({ pressed }) => [ui.panelRow, { flex: 1 }, pressed && ui.pressed]}>
+        <Avatar golfer={host} size={40} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T variant="bodyStrong" numberOfLines={1}>{c ? gameCourseName(g) : null}</T>
+          <T variant="small" color={colors.textMuted} tabular numberOfLines={1}>{relativeDay(d)} {formatTime(d)} · {host.firstName} hasn’t replied yet</T>
+        </View>
+      </Pressable>
+      <Pressable onPress={() => act.withdraw(r)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Withdraw request to ${host.firstName}`} style={({ pressed }) => [s.withdraw, pressed && ui.pressed]}>
         <T variant="smallStrong" color={colors.sageDeep}>Withdraw</T>
       </Pressable>
-    </Pressable>
+    </View>
   );
 }
 

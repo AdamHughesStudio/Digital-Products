@@ -211,8 +211,8 @@ export default function Friends() {
                         </Pressable>
                         {r.note ? <T variant="body" style={s.note}>“{r.note}”</T> : null}
                         <View style={{ flexDirection: stackReply ? 'column' : 'row', gap: space.sm, marginTop: space.md }}>
-                          <Button title="Accept" size="md" style={stackReply ? undefined : { flex: 1 }} onPress={() => { acceptFriendRequest(g.id); haptic.success(); toast(`You and ${g.firstName} are now friends`, { icon: 'people' }); }} />
-                          <Button title="Decline" kind="ghost" size="md" style={stackReply ? undefined : { flex: 1 }} onPress={() => { declineFriendRequest(g.id); toast('Request declined', { icon: 'close-circle-outline' }); }} />
+                          <Button title="Accept" label={`Accept ${g.firstName}’s friend request`} size="md" style={stackReply ? undefined : { flex: 1 }} onPress={() => { acceptFriendRequest(g.id); haptic.success(); toast(`You and ${g.firstName} are now friends`, { icon: 'people' }); }} />
+                          <Button title="Decline" label={`Decline ${g.firstName}’s friend request`} kind="ghost" size="md" style={stackReply ? undefined : { flex: 1 }} onPress={() => { declineFriendRequest(g.id); toast('Request declined', { icon: 'close-circle-outline' }); }} />
                         </View>
                       </View>
                     );
@@ -226,7 +226,7 @@ export default function Friends() {
                   <View style={s.emptyIcon}>
                     <Ionicons name="people-outline" size={26} color={colors.sageDeep} />
                   </View>
-                  <T variant="subheading" style={{ textAlign: 'center' }}>No friends yet</T>
+                  <T variant="subheading" accessibilityRole="header" style={{ textAlign: 'center' }}>No friends yet</T>
                   <T variant="small" color={colors.textMuted} style={{ textAlign: 'center', maxWidth: 300 }}>
                     {list.near.length > 0 || list.playedWith.length > 0
                       ? 'Invite the people you play with, or add golfers you’ve met below. Friends are ready to message or ask to your next round.'
@@ -303,8 +303,8 @@ function Heading({ title, count, detail }: { title: string; count?: number; deta
   return (
     <View style={{ marginTop: 28, marginBottom: space.md }}>
       <Row gap={8}>
-        <T variant="heading" accessibilityRole="header">{title}</T>
-        {count ? <T variant="heading" color={colors.textFaint} tabular>{count}</T> : null}
+        <T variant="heading" accessibilityRole="header" accessibilityLabel={count ? `${title}, ${count}` : undefined}>{title}</T>
+        {count ? <T variant="heading" color={colors.textFaint} tabular accessibilityElementsHidden importantForAccessibility="no">{count}</T> : null}
       </Row>
       {detail ? <T variant="small" color={colors.textMuted} style={{ marginTop: 2 }}>{detail}</T> : null}
     </View>

@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { isValidElement, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Dimensions,
@@ -31,6 +32,7 @@ import { initials } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { useVisibleArea } from '@/lib/keyboard';
 import { haptic } from '@/lib/haptics';
+import { prefersReducedMotion } from '@/lib/motion';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -128,10 +130,10 @@ export function Row({ children, gap = space.sm, style, align = 'center' }: { chi
   return <View style={[{ flexDirection: 'row', alignItems: align, gap }, style]}>{children}</View>;
 }
 
-export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+export function Card({ children, style, onPress, label }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; /** read out for a tappable card in place of its many lines */ label?: string }) {
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed, style]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.card, pressed && styles.pressed, style]}>
         {children}
       </Pressable>
     );
@@ -144,7 +146,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
     <Row gap={space.md} align="baseline" style={styles.sectionHeader}>
       <T variant="heading" accessibilityRole="header" style={{ flexShrink: 1 }}>{title}</T>
       {action ? (
-        <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button" style={({ pressed }) => [styles.headerAction, pressed && styles.pressed]}>
+        <Pressable onPress={onAction} hitSlop={14} accessibilityRole="button" accessibilityLabel={`${action}: ${title}`} style={({ pressed }) => [styles.headerAction, pressed && styles.pressed]}>
           <TapArea by={10} />
           <T variant="smallStrong" color={colors.sageDeep}>{action}</T>
           <Ionicons name="chevron-forward" size={12} color={colors.sageDeep} />
@@ -199,7 +201,7 @@ export function TapArea({ by }: { by: number }) {
 
 type ButtonKind = 'primary' | 'dark' | 'secondary' | 'ghost' | 'danger';
 
-export function Button({ title, onPress, kind = 'primary', icon, disabled, loading, style, size = 'lg' }: { title: string; onPress?: () => void; kind?: ButtonKind; icon?: IconName; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle>; size?: 'lg' | 'md' | 'sm' }) {
+export function Button({ title, label, onPress, kind = 'primary', icon, disabled, loading, style, size = 'lg' }: { title: string; /** read out in place of the title where it needs more context, such as who is being accepted */ label?: string; onPress?: () => void; kind?: ButtonKind; icon?: IconName; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle>; size?: 'lg' | 'md' | 'sm' }) {
   const press = usePressSpring(0.9);
   const filled = kind === 'primary' || kind === 'dark';
   // a filled button that can't be used turns grey; the lighter kinds fade instead
@@ -208,6 +210,8 @@ export function Button({ title, onPress, kind = 'primary', icon, disabled, loadi
   return (
     <AnimatedPressable
       accessibilityRole="button"
+      accessibilityLabel={label ?? title}
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
       disabled={disabled || loading}
       // the smaller sizes are still a 44 pt target
       hitSlop={size === 'sm' ? 6 : size === 'md' ? 2 : undefined}
@@ -312,6 +316,11 @@ const focusRing = Platform.OS === 'web' ? ({ boxShadow: `0 0 0 3px ${colors.acce
 
 export function Field({ label, hint, error, style, onFocus, onBlur, ...props }: TextInputProps & { label?: string; hint?: string; error?: boolean }) {
   const [focused, setFocused] = useState(false);
+  // an error under the field is read out as it appears; the web does this from the live region
+  const errorText = error ? hint : undefined;
+  useEffect(() => {
+    if (errorText && Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(errorText);
+  }, [errorText]);
   return (
     <View style={{ gap: 6 }}>
       {label ? <T variant="smallStrong" color={colors.textMuted}>{label}</T> : null}
@@ -319,7 +328,9 @@ export function Field({ label, hint, error, style, onFocus, onBlur, ...props }: 
         placeholderTextColor={colors.textFaint}
         selectionColor={colors.sageDeep}
         maxFontSizeMultiplier={1.4}
-        accessibilityLabel={props.accessibilityLabel ?? label}
+        accessibilityLabel={props.accessibilityLabel ?? label ?? props.placeholder}
+        // the hint or error under the field is read with it
+        accessibilityHint={hint}
         {...props}
         onFocus={(e) => {
           setFocused(true);
@@ -331,7 +342,7 @@ export function Field({ label, hint, error, style, onFocus, onBlur, ...props }: 
         }}
         style={[styles.input, props.multiline ? styles.inputMultiline : styles.inputSingle, focused && styles.inputFocused, focused && focusRing, error && { borderColor: colors.danger }, style]}
       />
-      {hint ? <T variant="caption" color={error ? colors.danger : colors.textFaint}>{hint}</T> : null}
+      {hint ? <T variant="caption" color={error ? colors.danger : colors.textFaint} accessibilityLiveRegion={error ? 'polite' : 'none'}>{hint}</T> : null}
     </View>
   );
 }
@@ -339,7 +350,7 @@ export function Field({ label, hint, error, style, onFocus, onBlur, ...props }: 
 export function FormLabel({ children, optional }: { children: string; optional?: boolean }) {
   return (
     <Row gap={space.sm} align="baseline" style={{ marginTop: space.xl, marginBottom: space.sm }}>
-      <T variant="subheading">{children}</T>
+      <T variant="subheading" accessibilityRole="header">{children}</T>
       {optional ? <T variant="small" color={colors.textFaint}>Optional</T> : null}
     </Row>
   );
@@ -352,9 +363,9 @@ export function Stepper({ value, min, max, onChange, suffix }: { value: number; 
   };
   return (
     <Row gap={space.md}>
-      <IconButton icon="remove" size={22} label="Decrease" onPress={() => step(-1)} disabled={value <= min} style={styles.stepBtn} />
-      <T variant="heading" tabular style={{ minWidth: 32, textAlign: 'center' }}>{value}</T>
-      <IconButton icon="add" size={22} label="Increase" onPress={() => step(1)} disabled={value >= max} style={styles.stepBtn} />
+      <IconButton icon="remove" size={22} label={`Decrease, now ${value}${suffix ? ` ${suffix}` : ''}`} onPress={() => step(-1)} disabled={value <= min} style={styles.stepBtn} />
+      <T variant="heading" tabular accessibilityLiveRegion="polite" style={{ minWidth: 32, textAlign: 'center' }}>{value}</T>
+      <IconButton icon="add" size={22} label={`Increase, now ${value}${suffix ? ` ${suffix}` : ''}`} onPress={() => step(1)} disabled={value >= max} style={styles.stepBtn} />
       {suffix ? <T variant="body" color={colors.textMuted}>{suffix}</T> : null}
     </Row>
   );
@@ -374,14 +385,22 @@ const avatarImages: Record<string, number> = {
 
 const avatarTints = ['#2C4A3A', '#3B5547', '#24352B', '#4A5A50', '#5B6E62'];
 
-export function Avatar({ golfer, size = 44, ring, online }: { golfer?: Golfer; size?: number; ring?: boolean; online?: boolean }) {
+/**
+ * A golfer's photo or initials. Hidden from screen readers, as the name beside it says who it is;
+ * pass `labelled` where the photo stands on its own, such as at the top of a profile
+ */
+export function Avatar({ golfer, size = 44, ring, online, labelled }: { golfer?: Golfer; size?: number; ring?: boolean; online?: boolean; labelled?: boolean }) {
   // a photo that fails to load falls back to the initials, never the browser's broken image icon
   const [failed, setFailed] = useState<string | number | undefined>();
   const key = golfer?.photoUri ?? (golfer?.avatar ? avatarImages[golfer.avatar] : undefined);
   const src = key === undefined || key === failed ? undefined : typeof key === 'string' ? { uri: key } : key;
   const tint = golfer ? avatarTints[(golfer.firstName.charCodeAt(0) + golfer.lastName.length) % avatarTints.length] : colors.surfaceHigh;
   return (
-    <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+    <View
+      style={{ width: size, height: size }}
+      {...(labelled && golfer
+        ? { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: `${src ? 'Photo' : 'Initials'} of ${golfer.firstName} ${golfer.lastName}`.trim() }
+        : { accessible: false, importantForAccessibility: 'no-hide-descendants' as const, accessibilityElementsHidden: true })}>
       {/* a faint edge keeps a pale photo from melting into the card behind it */}
       <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }, ring ? { borderWidth: 3, borderColor: colors.accent } : { borderWidth: hair, borderColor: hairline }]}>
         {src ? (
@@ -460,8 +479,8 @@ export function LoadingScreen() {
 export function EmptyState({ icon, title, body, action, onAction, actionIcon, secondary, onSecondary, secondaryIcon }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void; actionIcon?: IconName; secondary?: string; onSecondary?: () => void; secondaryIcon?: IconName }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name={icon} size={28} color={colors.textFaint} style={styles.emptyIcon} />
-      <T variant="subheading" style={{ textAlign: 'center' }}>{title}</T>
+      <Ionicons name={icon} size={28} color={colors.textFaint} style={styles.emptyIcon} accessibilityElementsHidden importantForAccessibility="no" />
+      <T variant="subheading" accessibilityRole="header" style={{ textAlign: 'center' }}>{title}</T>
       <T variant="small" color={colors.textMuted} style={{ textAlign: 'center', maxWidth: 280 }}>{body}</T>
       {action || secondary ? (
         <View style={styles.emptyActions}>
@@ -501,10 +520,14 @@ export function Sheet({ visible, onClose, title, full, children }: { visible: bo
   useEffect(() => {
     if (visible) {
       setMounted(true);
-      y.setValue(heightRef.current + 40);
-      Animated.spring(y, { toValue: 0, useNativeDriver: native, damping: 24, stiffness: 240, mass: 0.9, overshootClamping: true }).start();
+      // with Reduce Motion on the sheet is simply there, rather than sliding up
+      if (prefersReducedMotion()) y.setValue(0);
+      else {
+        y.setValue(heightRef.current + 40);
+        Animated.spring(y, { toValue: 0, useNativeDriver: native, damping: 24, stiffness: 240, mass: 0.9, overshootClamping: true }).start();
+      }
     } else if (mounted) {
-      Animated.timing(y, { toValue: heightRef.current + 40, duration: 220, useNativeDriver: native }).start(({ finished }) => {
+      Animated.timing(y, { toValue: heightRef.current + 40, duration: prefersReducedMotion() ? 0 : 220, useNativeDriver: native }).start(({ finished }) => {
         if (finished) setMounted(false);
       });
     }
@@ -535,18 +558,21 @@ export function Sheet({ visible, onClose, title, full, children }: { visible: bo
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[fitTo, { justifyContent: 'flex-end' }]}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: dim }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={title ? `Close ${title}` : 'Close'} />
         </Animated.View>
         <Animated.View
           onLayout={(e) => {
             heightRef.current = e.nativeEvent.layout.height;
           }}
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
           style={[styles.sheet, { paddingBottom: area?.keyboard ? 12 : Math.max(insets.bottom, 20), transform: [{ translateY: y }] }, full && { height: (area?.keyboard ? area.height - 8 : windowH - insets.top - 12) }]}>
           <View style={[styles.contentWidth, full && { flex: 1 }]}>
             {/* the handle and title are the drag zone */}
-            <View {...pan.panHandlers} style={[styles.sheetHeader, grabCursor]} accessibilityRole="adjustable" accessibilityLabel="Drag down to close">
-              <View style={styles.grabber} />
-              {title ? <T variant="heading" style={{ marginTop: 14 }}>{title}</T> : null}
+            <View {...pan.panHandlers} style={[styles.sheetHeader, grabCursor]}>
+              {/* the handle is for dragging; a screen reader closes the sheet with the scrub gesture, or the dimmed area behind */}
+              <View style={styles.grabber} accessibilityElementsHidden importantForAccessibility="no" />
+              {title ? <T variant="heading" accessibilityRole="header" style={{ marginTop: 14 }}>{title}</T> : null}
             </View>
             {children}
           </View>

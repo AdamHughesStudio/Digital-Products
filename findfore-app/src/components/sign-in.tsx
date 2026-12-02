@@ -81,7 +81,7 @@ export function SignIn({ mode, onBack, onSignedIn }: { mode: 'signup' | 'login';
         <View style={[ui.contentWidth, ui.padded]}>
           {stage === 'email' ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>{mode === 'login' ? 'Welcome back' : 'What’s your email?'}</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>{mode === 'login' ? 'Welcome back' : 'What’s your email?'}</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>
                 {mode === 'login'
                   ? 'Enter the email you signed up with and we’ll send you a code to log in.'
@@ -111,6 +111,9 @@ export function SignIn({ mode, onBack, onSignedIn }: { mode: 'signup' | 'login';
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: agreed }}
                   accessibilityLabel="I’m 18 or over and agree to the PlusFore terms of use and privacy policy"
+                  // the two links inside the row are offered as actions, as a screen reader reads the row as one
+                  accessibilityActions={[{ name: 'terms', label: 'Read the terms of use' }, { name: 'privacy', label: 'Read the privacy policy' }]}
+                  onAccessibilityAction={(e) => router.push((e.nativeEvent.actionName === 'terms' ? '/legal/terms' : '/legal/privacy') as never)}
                   style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginTop: space.lg - 10, minHeight: 44 }}>
                   {/* the box sits in a 44pt square, pulled back by the negative margins so the row looks the same */}
                   <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10, marginRight: -10 }}>
@@ -128,7 +131,7 @@ export function SignIn({ mode, onBack, onSignedIn }: { mode: 'signup' | 'login';
             </>
           ) : (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>Check your email</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>Check your email</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>
                 We’ve sent a code to <T variant="bodyStrong">{email.trim().toLowerCase()}</T>. It can take a minute to arrive, so check your junk folder too.
               </T>

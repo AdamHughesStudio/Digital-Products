@@ -33,15 +33,16 @@ export function FriendButton({ golfer, size = 'sm', style, compact, noIcon, icon
     };
     if (iconOnly) {
       return (
-        <Pressable onPress={remove} accessibilityRole="button" accessibilityLabel={`Friends with ${name}. Tap to remove`} style={({ pressed }) => [s.round, pressed && ui.pressed, style]}>
+        <Pressable onPress={remove} accessibilityRole="button" accessibilityLabel={`Friends with ${name}. Remove friend`} style={({ pressed }) => [s.round, pressed && ui.pressed, style]}>
           <Ionicons name="checkmark-circle" size={26} color={colors.sageDeep} />
         </Pressable>
       );
     }
-    if (compact) return <Pill title="Friends" icon={noIcon ? undefined : 'checkmark-circle'} kind="ghost" style={style} onPress={remove} />;
+    if (compact) return <Pill title="Friends" label={`Friends with ${name}. Remove friend`} icon={noIcon ? undefined : 'checkmark-circle'} kind="ghost" style={style} onPress={remove} />;
     return (
       <Button
         title="Friends"
+        label={`Friends with ${name}. Remove friend`}
         icon={noIcon ? undefined : 'checkmark-circle'}
         kind="ghost"
         size={size}
@@ -55,10 +56,11 @@ export function FriendButton({ golfer, size = 'sm', style, compact, noIcon, icon
       cancelFriendRequest(golfer.id);
       toast(`Request to ${name} cancelled`, { icon: 'close-circle-outline' });
     };
-    if (compact) return <Pill title="Sent" icon={noIcon ? undefined : 'time-outline'} kind="ghost" style={style} onPress={cancel} />;
+    if (compact) return <Pill title="Sent" label={`Friend request sent to ${name}. Cancel request`} icon={noIcon ? undefined : 'time-outline'} kind="ghost" style={style} onPress={cancel} />;
     return (
       <Button
         title="Requested"
+        label={`Friend request sent to ${name}. Cancel request`}
         icon={noIcon ? undefined : 'time-outline'}
         kind="ghost"
         size={size}
@@ -73,23 +75,23 @@ export function FriendButton({ golfer, size = 'sm', style, compact, noIcon, icon
       haptic.success();
       toast(`You and ${name} are now friends`, { icon: 'people' });
     };
-    if (compact) return <Pill title="Accept" icon={noIcon ? undefined : 'person-add'} kind="primary" style={style} onPress={accept} />;
-    return <Button title="Accept" icon={noIcon ? undefined : 'person-add'} size={size} style={style} onPress={accept} />;
+    if (compact) return <Pill title="Accept" label={`Accept ${name}’s friend request`} icon={noIcon ? undefined : 'person-add'} kind="primary" style={style} onPress={accept} />;
+    return <Button title="Accept" label={`Accept ${name}’s friend request`} icon={noIcon ? undefined : 'person-add'} size={size} style={style} onPress={accept} />;
   }
   const add = () => {
     sendFriendRequest(golfer.id);
     haptic.success();
     toast(`Friend request sent to ${name}`, { icon: 'paper-plane-outline' });
   };
-  if (compact) return <Pill title="Add" icon={noIcon ? undefined : 'person-add-outline'} kind="secondary" style={style} onPress={add} />;
-  return <Button title="Add friend" icon={noIcon ? undefined : 'person-add-outline'} kind="dark" size={size} style={style} onPress={add} />;
+  if (compact) return <Pill title="Add" label={`Add ${name} as a friend`} icon={noIcon ? undefined : 'person-add-outline'} kind="secondary" style={style} onPress={add} />;
+  return <Button title="Add friend" label={`Add ${name} as a friend`} icon={noIcon ? undefined : 'person-add-outline'} kind="dark" size={size} style={style} onPress={add} />;
 }
 
 /**
  * The compact button in a list row: drawn as a small 32pt pill like Button size sm, inside a 44pt
  * tall tap area. Padding rather than hitSlop, because the web ignores hitSlop.
  */
-function Pill({ title, icon, kind, style, onPress }: { title: string; icon?: React.ComponentProps<typeof Ionicons>['name']; kind: 'primary' | 'secondary' | 'ghost'; style?: StyleProp<ViewStyle>; onPress: () => void }) {
+function Pill({ title, label, icon, kind, style, onPress }: { title: string; label: string; icon?: React.ComponentProps<typeof Ionicons>['name']; kind: 'primary' | 'secondary' | 'ghost'; style?: StyleProp<ViewStyle>; onPress: () => void }) {
   const fg = kind === 'primary' ? colors.onInk : colors.text;
   return (
     <Pressable
@@ -98,6 +100,7 @@ function Pill({ title, icon, kind, style, onPress }: { title: string; icon?: Rea
         onPress();
       }}
       accessibilityRole="button"
+      accessibilityLabel={label}
       style={({ pressed }) => [s.pillHit, pressed && ui.pressed, style]}>
       <View style={[s.pill, kind === 'primary' && { backgroundColor: colors.sageDeep }, kind === 'secondary' && { backgroundColor: colors.bg }, kind === 'ghost' && { backgroundColor: colors.surface, borderColor: colors.borderStrong }]}>
         {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}

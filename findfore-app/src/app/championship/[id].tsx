@@ -92,14 +92,14 @@ export default function ChampionshipProfile() {
             <PhotoCredit course={venue} />
           </View>
 
-          <View style={s.status}>
+          <View style={s.status} accessible accessibilityLabel={`${status.text}. ${e.days} day${e.days === 1 ? '' : 's'}`}>
             <View style={[s.dot, { backgroundColor: status.kind === 'closing' || status.kind === 'soon' ? '#D9A441' : isOpen ? colors.sage : colors.borderStrong }]} />
             <T variant="subheading" style={{ flex: 1 }}>{status.text}</T>
             <T variant="small" color={colors.textMuted} tabular>{e.days} day{e.days === 1 ? '' : 's'}</T>
           </View>
 
           <Row gap={space.sm} style={{ marginTop: space.lg }}>
-            <Pressable onPress={remind} accessibilityRole="button" accessibilityState={{ selected: saved }} style={({ pressed }) => [s.btn, s.save, saved && s.saveOn, pressed && ui.pressed]}>
+            <Pressable onPress={remind} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saved ? 'Saved to My season. Remove it' : 'Save to My season'} style={({ pressed }) => [s.btn, s.save, saved && s.saveOn, pressed && ui.pressed]}>
               <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={17} color={colors.ink} />
               <T variant="bodyStrong" numberOfLines={1} maxFontSizeMultiplier={1.6} style={s.btnText}>{saved ? 'Saved' : 'Save'}</T>
             </Pressable>
@@ -108,7 +108,7 @@ export default function ChampionshipProfile() {
               <Ionicons name="open-outline" size={16} color={colors.onInk} />
             </Pressable>
           </Row>
-          <Button title="Invite friends" kind="secondary" size="md" icon="person-add-outline" onPress={() => setInviteOpen(true)} style={{ marginTop: space.sm }} />
+          <Button title="Invite friends" label="Invite friends to this championship" kind="secondary" size="md" icon="person-add-outline" onPress={() => setInviteOpen(true)} style={{ marginTop: space.sm }} />
 
           <InterestedSection eventId={e.id} />
 

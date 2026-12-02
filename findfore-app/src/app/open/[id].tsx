@@ -129,13 +129,13 @@ export default function OpenProfile() {
 
           {entryLine(e) ? (
             <Row gap={8} style={{ marginTop: space.md }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: { open: colors.sage, soon: '#D9A441', shut: colors.borderStrong }[entryLine(e)!.tone] }} />
+              <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: { open: colors.sage, soon: '#D9A441', shut: colors.borderStrong }[entryLine(e)!.tone] }} />
               <T variant="bodyStrong">{entryLine(e)!.text}</T>
             </Row>
           ) : null}
 
           <Row gap={space.sm} style={{ marginTop: space.lg }}>
-            <Pressable onPress={save} accessibilityRole="button" accessibilityState={{ selected: saved }} style={({ pressed }) => [s.btn, s.save, saved && s.saveOn, pressed && ui.pressed]}>
+            <Pressable onPress={save} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saved ? 'Saved to My season. Remove it' : 'Save to My season'} style={({ pressed }) => [s.btn, s.save, saved && s.saveOn, pressed && ui.pressed]}>
               <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={17} color={colors.ink} />
               <T variant="bodyStrong" numberOfLines={1} maxFontSizeMultiplier={1.6} style={s.btnText}>{saved ? 'Saved' : 'Save'}</T>
             </Pressable>
@@ -145,7 +145,7 @@ export default function OpenProfile() {
             </Pressable>
           </Row>
           {me ? (
-            <Button title="Invite friends" kind="secondary" size="md" icon="person-add-outline" onPress={() => setInviteOpen(true)} style={{ marginTop: space.sm }} />
+            <Button title="Invite friends" label="Invite friends to this open" kind="secondary" size="md" icon="person-add-outline" onPress={() => setInviteOpen(true)} style={{ marginTop: space.sm }} />
           ) : (
             <Button title="Join PlusFore to invite friends" kind="secondary" size="md" icon="person-add-outline" onPress={() => router.push('/welcome')} style={{ marginTop: space.sm }} />
           )}
@@ -162,7 +162,7 @@ export default function OpenProfile() {
             </T>
           ) : null}
           {e.sourceUrl ? (
-            <Pressable onPress={() => Linking.openURL(e.sourceUrl!)} accessibilityRole="link" style={({ pressed }) => [{ marginTop: space.md }, pressed && ui.pressed]}>
+            <Pressable onPress={() => Linking.openURL(e.sourceUrl!)} accessibilityRole="link" accessibilityLabel={`Listed by ${e.host ?? c.name} on their website. Open the club’s page for the latest details`} style={({ pressed }) => [{ marginTop: space.md }, pressed && ui.pressed]}>
               <T variant="small" color={colors.textMuted}>
                 Listed by {e.host ?? c.name} on their website. Check the club's page for the latest details before you enter.
               </T>
@@ -172,7 +172,7 @@ export default function OpenProfile() {
           <SectionHeader title="The details" />
           <View>
             {details.map((d, i) => (
-              <View key={d.label} style={[s.detail, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
+              <View key={d.label} style={[s.detail, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]} accessible accessibilityLabel={`${d.label}, ${d.value}`}>
                 <T variant="body" color={colors.textMuted} style={{ flex: 1 }}>{d.label}</T>
                 <T variant="bodyStrong" style={{ flexShrink: 1, textAlign: 'right' }}>{d.value}</T>
               </View>

@@ -93,7 +93,7 @@ export default function NotificationSettings() {
             <View style={s.icon}>
               <Ionicons name={state === 'on' ? 'notifications' : state === 'blocked' ? 'notifications-off' : 'notifications-outline'} size={20} color={colors.ink} />
             </View>
-            <T variant="subheading" style={{ marginTop: space.md }}>{copy.title}</T>
+            <T variant="subheading" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ marginTop: space.md }}>{copy.title}</T>
             <T variant="small" color={colors.textMuted} style={{ marginTop: 4 }}>{copy.body}</T>
             {state === 'blocked' && Platform.OS !== 'web' ? <Button title="Open settings" icon="settings-outline" onPress={() => Linking.openSettings()} style={{ marginTop: space.lg }} /> : null}
             {state === 'off' ? <Button title="Turn on notifications" icon="notifications" loading={busy} onPress={turnOn} style={{ marginTop: space.lg }} /> : null}

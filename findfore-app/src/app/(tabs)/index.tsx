@@ -229,7 +229,8 @@ export default function Home() {
       return () => setStatusBarOverride(null, colors.page);
     }, []),
   );
-  const unread = state.notifications.some((n) => !n.read);
+  const unreadCount = state.notifications.filter((n) => !n.read).length;
+  const unread = unreadCount > 0;
 
   const feed = useMemo(() => {
     if (!me) return null;
@@ -462,6 +463,7 @@ export default function Home() {
           place={`${course?.name ?? ''} · ${Math.max(1, Math.round(i.miles))} mi away`}
           price={e.fee !== undefined ? feeLabel(e) : undefined}
           saved={reminders.includes(e.id)}
+          saveTo="My season"
           onPress={() => router.push(`/open/${e.id}`)}
           onSave={() => saveEvent(e.id)}
           onShare={() => share(`${title} at ${course?.name ?? 'a club near you'}`, `/open/${e.id}`)}
@@ -485,6 +487,7 @@ export default function Home() {
         title={e.title}
         place={`${e.venue} · ${shortDate(i.date)} to ${shortDate(end)}`}
         saved={reminders.includes(e.id)}
+        saveTo="My season"
         onPress={() => router.push(`/championship/${e.id}`)}
         onSave={() => saveEvent(e.id)}
         onShare={() => share(e.title, `/championship/${e.id}`)}
@@ -638,7 +641,7 @@ export default function Home() {
               </Pressable>
             ) : (
               <>
-                <IconButton icon="notifications-outline" label={unread ? 'Notifications, new' : 'Notifications'} badge={unread} onDark color={colors.white} style={s.darkIconButton} onPress={() => router.push('/notifications')} />
+                <IconButton icon="notifications-outline" label={unread ? `Open notifications, ${unreadCount} new` : 'Open notifications'} badge={unread} onDark color={colors.white} style={s.darkIconButton} onPress={() => router.push('/notifications')} />
                 <ProfileButton onDark />
               </>
             )}
@@ -663,7 +666,7 @@ export default function Home() {
         refreshControl={Platform.OS === 'web' ? undefined : <RefreshControl refreshing={refreshing} onRefresh={() => refresh()} tintColor={colors.ink} colors={[colors.ink]} />}>
         <Animated.View key={feedNonce} style={[ui.contentWidth, ui.padded, { paddingTop: space.lg, transform: [{ translateY: pull }] }]}>
           {cat === 'competitions' && filterCount === 0 ? (
-            <Pressable onPress={() => { haptic.select(); setFiltersOpen(true); }} accessibilityRole="button" style={({ pressed }) => [s.directory, pressed && ui.pressed]}>
+            <Pressable onPress={() => { haptic.select(); setFiltersOpen(true); }} accessibilityRole="button" accessibilityLabel="Filter competitions by country, format, who can play and more" style={({ pressed }) => [s.directory, pressed && ui.pressed]}>
               <Ionicons name="options-outline" size={20} color={colors.text} />
               <T variant="smallStrong" style={{ flex: 1 }}>Filter by country, format, who can play and more</T>
               <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
@@ -797,13 +800,13 @@ export default function Home() {
                   {recents.length === 0 ? (
                     <View style={s.recentEmpty}>
                       <View style={s.recentEmptyIcon}><Ionicons name="search" size={22} color={colors.ink} /></View>
-                      <T variant="subheading" style={{ marginTop: space.md }}>Search PlusFore</T>
+                      <T variant="subheading" accessibilityRole="header" style={{ marginTop: space.md }}>Search PlusFore</T>
                       <T variant="body" color={colors.textMuted} style={{ marginTop: space.xs, textAlign: 'center' }}>Find a club, a course, a golfer or a game. Your recent searches will show here.</T>
                     </View>
                   ) : (
                     <>
                       <Row style={[s.group, { justifyContent: 'space-between' }]}>
-                        <T variant="label" color={colors.textMuted} >Recent</T>
+                        <T variant="label" color={colors.textMuted} accessibilityRole="header">Recent</T>
                         <Pressable onPress={() => { haptic.select(); clearRecentSearches(); }} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear recent searches">
                           <T variant="smallStrong" color={colors.text}>Clear</T>
                         </Pressable>
@@ -838,12 +841,12 @@ export default function Home() {
                 </>
               ) : results.listings.length === 0 && results.people.length === 0 && results.clubs.length === 0 ? (
                 <View style={{ paddingVertical: space.xxxl }}>
-                  <T variant="heading">Nothing matches “{query.trim()}”</T>
+                  <T variant="heading" accessibilityRole="header" accessibilityLiveRegion="polite">Nothing matches “{query.trim()}”</T>
                   <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>Try a club, a town, an event or a golfer’s name.</T>
                 </View>
               ) : (
                 <>
-                  {results.clubs.length > 0 ? <T variant="label" color={colors.textMuted} style={s.group}>Clubs and courses</T> : null}
+                  {results.clubs.length > 0 ? <T variant="label" color={colors.textMuted} accessibilityRole="header" style={s.group}>Clubs and courses</T> : null}
                   {results.clubs.map(({ club: c, layout, miles }) => {
                     const title = layout ? `${clubShortName(c.name)} · ${layout.name}` : c.name;
                     const n = layoutsFor(c).length;
@@ -865,7 +868,7 @@ export default function Home() {
                       </Pressable>
                     );
                   })}
-                  {results.listings.length > 0 ? <T variant="label" color={colors.textMuted} style={[s.group, results.clubs.length > 0 && { marginTop: space.xl }]}>Games and competitions</T> : null}
+                  {results.listings.length > 0 ? <T variant="label" color={colors.textMuted} accessibilityRole="header" style={[s.group, results.clubs.length > 0 && { marginTop: space.xl }]}>Games and competitions</T> : null}
                   {results.listings.map((i) => {
                     const r = resultLine(i);
                     return (
@@ -879,9 +882,9 @@ export default function Home() {
                       </Pressable>
                     );
                   })}
-                  {results.people.length > 0 ? <T variant="label" color={colors.textMuted} style={[s.group, results.listings.length > 0 && { marginTop: space.xl }]}>Golfers</T> : null}
+                  {results.people.length > 0 ? <T variant="label" color={colors.textMuted} accessibilityRole="header" style={[s.group, results.listings.length > 0 && { marginTop: space.xl }]}>Golfers</T> : null}
                   {results.people.map((g) => (
-                    <Pressable key={g.id} onPress={() => openResult({ key: `golfer:${g.id}`, kind: 'golfer', title: `${g.firstName} ${g.lastName}`, sub: `@${g.username}`, path: `/golfer/${g.id}`, golferId: g.id })} accessibilityRole="button" accessibilityLabel={`${g.firstName} ${g.lastName}`} style={({ pressed }) => [s.line, pressed && ui.pressed]}>
+                    <Pressable key={g.id} onPress={() => openResult({ key: `golfer:${g.id}`, kind: 'golfer', title: `${g.firstName} ${g.lastName}`, sub: `@${g.username}`, path: `/golfer/${g.id}`, golferId: g.id })} accessibilityRole="button" accessibilityLabel={`${g.firstName} ${g.lastName}, @${g.username}. View profile`} style={({ pressed }) => [s.line, pressed && ui.pressed]}>
                       <Avatar golfer={g} size={44} />
                       <View style={{ flex: 1 }}>
                         <T variant="bodyStrong" numberOfLines={1}>{g.firstName} {g.lastName}</T>

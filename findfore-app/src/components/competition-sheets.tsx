@@ -28,7 +28,7 @@ export function SavedSheet({ visible, onClose, heading, summary, emailNote, item
   return (
     <Sheet visible={visible} onClose={onClose}>
       <Ionicons name="checkmark-circle" size={32} color={colors.sageDeep} />
-      <T variant="title" style={{ marginTop: space.sm }}>{heading}</T>
+      <T variant="title" accessibilityRole="header" style={{ marginTop: space.sm }}>{heading}</T>
       <T variant="body" color={colors.textMuted} style={{ marginTop: space.xs }}>{summary}</T>
 
       <View style={s.points}>

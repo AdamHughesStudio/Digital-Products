@@ -101,7 +101,7 @@ export default function GameDetail() {
               <HeroButton icon="chevron-back" label="Back" onPhoto={onPhoto} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
               <Row gap={0}>
                 {!g.cancelled && !past ? <HeroButton icon="share-outline" label="Share game" onPhoto={onPhoto} onPress={share} /> : null}
-                {!isHost ? <HeroButton icon="ellipsis-horizontal" label="More" onPhoto={onPhoto} onPress={() => setMenu(true)} /> : null}
+                {!isHost ? <HeroButton icon="ellipsis-horizontal" label={`More options: report or block ${host.firstName}`} onPhoto={onPhoto} onPress={() => setMenu(true)} /> : null}
               </Row>
             </>
           )}
@@ -160,7 +160,7 @@ export default function GameDetail() {
 
           {mine?.status === 'pending' && mine.kind === 'request' && !past && !g.cancelled ? (
             <View style={[ui.card, { marginTop: space.md, gap: space.md }]}>
-              <T variant="subheading">What happens next</T>
+              <T variant="subheading" accessibilityRole="header">What happens next</T>
               <NextStep n={1} text={`${host.firstName} reviews your request and your profile.`} />
               <NextStep n={2} text="You’ll get a notification when they accept or decline." />
               <NextStep n={3} text="Once you’re in, a group chat opens so you can sort out the details." />
@@ -348,7 +348,7 @@ function Footer({ isHost, past, full, mine, inChat, onJoin, onChat, onLeave }: {
       <Row gap={space.sm}>
         {!isHost ? (
           // a status, not a button: drawn in the quiet outlined style so Group chat is the one action
-          <View style={[s.status, s.statusQuiet, { flex: 1 }]}>
+          <View style={[s.status, s.statusQuiet, { flex: 1 }]} accessible>
             <Ionicons name="checkmark-circle" size={20} color={colors.sageDeep} />
             <T variant="bodyStrong" numberOfLines={1}>{past ? 'You played' : 'You’re in'}</T>
           </View>
@@ -378,7 +378,7 @@ function Footer({ isHost, past, full, mine, inChat, onJoin, onChat, onLeave }: {
   if (mine?.status === 'pending') {
     return (
       <Row gap={space.sm}>
-        <View style={[s.status, { flex: 1.4 }]}>
+        <View style={[s.status, { flex: 1.4 }]} accessible>
           <Ionicons name="time-outline" size={20} color={colors.white} />
           <T variant="bodyStrong" color={colors.onInk}>Request sent</T>
         </View>
@@ -431,7 +431,10 @@ function HostRequest({ r }: { r: JoinRequest }) {
   const who = state.golfers[r.golferId];
   return (
     <View style={[ui.card, { gap: space.md }]}>
-      <Pressable onPress={() => router.push(`/golfer/${who.id}`)}>
+      <Pressable
+        onPress={() => router.push(`/golfer/${who.id}`)}
+        accessibilityRole="button"
+        accessibilityLabel={`${displayName(who)} asked to join. ${hcpText(who.handicap)}, ${plural(who.gamesPlayed, 'game')}, ${plural(who.friendCount ?? 0, 'friend')}. View profile`}>
         <Row gap={space.md}>
           <Avatar golfer={who} size={40} />
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -443,8 +446,8 @@ function HostRequest({ r }: { r: JoinRequest }) {
       </Pressable>
       {r.message ? <T variant="body">{r.message}</T> : null}
       <Row gap={space.sm}>
-        <Button title="Decline" kind="ghost" size="md" onPress={() => act.decline(r)} style={{ flex: 1 }} />
-        <Button title="Accept" size="md" onPress={() => act.accept(r)} style={{ flex: 1 }} />
+        <Button title="Decline" label={`Decline ${who.firstName}`} kind="ghost" size="md" onPress={() => act.decline(r)} style={{ flex: 1 }} />
+        <Button title="Accept" label={`Accept ${who.firstName}`} size="md" onPress={() => act.accept(r)} style={{ flex: 1 }} />
       </Row>
     </View>
   );
@@ -455,7 +458,7 @@ function JoinSheet({ visible, onClose, hostName, gameId }: { visible: boolean; o
   const [msg, setMsg] = useState('');
   return (
     <Sheet visible={visible} onClose={onClose} title={`Ask ${hostName} for a space`}>
-      <Field value={msg} onChangeText={setMsg} placeholder={`Hi ${hostName}, I’d love to join. Happy to fit in with whatever you’re playing.`} multiline maxLength={240} />
+      <Field value={msg} onChangeText={setMsg} accessibilityLabel={`Message to ${hostName}, optional`} placeholder={`Hi ${hostName}, I’d love to join. Happy to fit in with whatever you’re playing.`} multiline maxLength={240} />
       <T variant="caption" color={colors.textFaint} style={{ marginTop: space.sm }}>Your profile and handicap are shared with the host. Messaging opens once you’re in.</T>
       <Button
         title="Send request"

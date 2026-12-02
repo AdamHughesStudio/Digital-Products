@@ -315,6 +315,7 @@ export default function MapScreen() {
                       place={`${c?.name ?? ''} · ${Math.max(1, Math.round(miles))} mi away`}
                       price={e.fee !== undefined ? feeLabel(e) : undefined}
                       saved={reminders.includes(e.id)}
+                      saveTo="My season"
                       onPress={() => router.push(`/open/${e.id}`)}
                       onSave={() => { const on = toggleReminder(e.id); haptic.select(); toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'bookmark' : 'bookmark-outline' }); }}
                       onShare={() => share(`${title} at ${c?.name ?? 'a club near you'}`, `/open/${e.id}`)}

@@ -190,11 +190,11 @@ export default function PostGame() {
             ) : null}
             {course ? null : (
               <>
-                <Field value={query} onChangeText={setQuery} placeholder="Search for a course" autoCorrect={false} />
+                <Field value={query} onChangeText={setQuery} placeholder="Search for a course" accessibilityLabel="Search for a course by club or town" autoCorrect={false} />
                 <View style={[ui.panel, { marginTop: space.sm }]}>
                   {matches.map(({ club: c, layout: l, miles }, i) => (
                     // picking a course fills in the club and the course in one go
-                    <Pressable key={`${c.id}:${l?.name ?? ''}`} onPress={() => { setCourse(c); if (l) setLayout(l.name); setQuery(''); haptic.select(); }} accessibilityRole="button" style={({ pressed }) => [ui.panelRow, i > 0 && ui.panelDivider, l && { paddingLeft: space.lg }, pressed && ui.pressed]}>
+                    <Pressable key={`${c.id}:${l?.name ?? ''}`} onPress={() => { setCourse(c); if (l) setLayout(l.name); setQuery(''); haptic.select(); }} accessibilityRole="button" accessibilityLabel={`${l ? `${clubShortName(c.name)}, ${l.name}${l.holes ? `, ${l.holes} holes` : ''}` : c.name}. ${c.town}, ${milesLabel(miles)}`} style={({ pressed }) => [ui.panelRow, i > 0 && ui.panelDivider, l && { paddingLeft: space.lg }, pressed && ui.pressed]}>
                       <Ionicons name={l ? 'flag' : 'flag-outline'} size={18} color={colors.text} />
                       <View style={{ flex: 1 }}>
                         <T variant="bodyStrong" numberOfLines={1}>{l ? `${clubShortName(c.name)} · ${l.name}` : c.name}</T>
@@ -232,7 +232,7 @@ export default function PostGame() {
             <FormLabel>Tee time</FormLabel>
             <TeeTimePicker value={teeMins} onChange={setTeeMins} />
             {inPast ? (
-              <T variant="small" color={colors.danger} style={{ marginTop: space.sm }}>That time has already passed today. Pick a later tee time or another day.</T>
+              <T variant="small" color={colors.danger} accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ marginTop: space.sm }}>That time has already passed today. Pick a later tee time or another day.</T>
             ) : null}
           </>
         ) : null}
@@ -254,12 +254,12 @@ export default function PostGame() {
             </View>
 
             <FormLabel optional>{member ? 'Guest rate per golfer' : 'Cost per golfer'}</FormLabel>
-            <Field value={cost} onChangeText={setCost} placeholder="£ e.g. 40" keyboardType="decimal-pad" hint="Leave blank if you’d rather sort it on the day. Payment happens off the app." error={!costOk} />
+            <Field value={cost} onChangeText={setCost} accessibilityLabel={`${member ? 'Guest rate' : 'Cost'} per golfer in pounds, optional${costOk ? '' : '. Enter a number, such as 40'}`} placeholder="£ e.g. 40" keyboardType="decimal-pad" hint="Leave blank if you’d rather sort it on the day. Payment happens off the app." error={!costOk} />
 
             {member ? (
               <>
                 <FormLabel optional>Standard visitor price</FormLabel>
-                <Field value={visitorFee} onChangeText={setVisitorFee} placeholder={course?.visitorFee ? `£${course.visitorFee}` : '£'} keyboardType="decimal-pad" hint="Shown next to your guest rate so golfers can see the saving." />
+                <Field value={visitorFee} onChangeText={setVisitorFee} accessibilityLabel="Standard visitor price in pounds, optional" placeholder={course?.visitorFee ? `£${course.visitorFee}` : '£'} keyboardType="decimal-pad" hint="Shown next to your guest rate so golfers can see the saving." />
                 {costNum !== undefined && feeNum ? (
                   <Row gap={8} style={s.saving}>
                     <Ionicons name="pricetag" size={16} color={colors.ink} />
@@ -270,7 +270,7 @@ export default function PostGame() {
             ) : null}
 
             <FormLabel optional>A note for golfers</FormLabel>
-            <Field value={description} onChangeText={setDescription} placeholder="Relaxed round, happy to play with anyone. Buggy optional." multiline maxLength={300} />
+            <Field value={description} onChangeText={setDescription} accessibilityLabel="A note for golfers, optional" placeholder="Relaxed round, happy to play with anyone. Buggy optional." multiline maxLength={300} />
 
             <T variant="heading" accessibilityRole="header" style={{ marginTop: 28, marginBottom: space.md }}>Ready to post</T>
             <View style={s.review}>
@@ -280,7 +280,7 @@ export default function PostGame() {
               <ReviewRow icon="pricetag" text={priceLabel(costNum)} sub={costNum === undefined ? 'Sorted on the day' : member ? 'Members’ guest rate, paid at the club' : 'Per golfer, paid at the club'} onPress={() => {}} divider />
             </View>
             {postFailed ? (
-              <T variant="small" color={colors.danger} accessibilityLiveRegion="polite" style={{ marginTop: space.md }}>{POST_FAILED}</T>
+              <T variant="small" color={colors.danger} accessibilityRole="alert" style={{ marginTop: space.md }}>{POST_FAILED}</T>
             ) : null}
           </>
         ) : null}
@@ -292,7 +292,7 @@ export default function PostGame() {
 
 function Progress({ step }: { step: number }) {
   return (
-    <View accessibilityLabel={`Step ${step + 1} of ${STEPS.length}`} style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
+    <View accessibilityRole="progressbar" accessibilityLabel="Hosting progress" accessibilityValue={{ min: 1, max: STEPS.length, now: step + 1, text: `Step ${step + 1} of ${STEPS.length}` }} style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>
       {STEPS.map((_, i) => (
         <View key={i} style={[s.bar, i <= step && s.barOn]} />
       ))}
@@ -302,7 +302,7 @@ function Progress({ step }: { step: number }) {
 
 function ReviewRow({ icon, text, sub, onPress, divider }: { icon: 'flag' | 'calendar' | 'people' | 'pricetag'; text: string; sub?: string; onPress: () => void; divider?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.reviewRow, divider && s.reviewDivider, pressed && ui.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${text}${sub ? `, ${sub}` : ''}. Change`} style={({ pressed }) => [s.reviewRow, divider && s.reviewDivider, pressed && ui.pressed]}>
       <Ionicons name={`${icon}-outline`} size={20} color={colors.text} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <T variant="bodyStrong" tabular numberOfLines={1}>{text}</T>

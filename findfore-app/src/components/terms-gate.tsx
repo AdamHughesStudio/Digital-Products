@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useToast } from './toast';
@@ -72,7 +72,7 @@ export function TermsGate() {
     return (
       <View style={[StyleSheet.absoluteFill, s.screen, pad]} accessibilityViewIsModal>
         <ScrollView contentContainerStyle={[ui.contentWidth, ui.padded, { flexGrow: 1 }]}>
-          <View style={s.icon}>
+          <View style={s.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Ionicons name="hand-left-outline" size={26} color={colors.ink} />
           </View>
           <T variant="display" accessibilityRole="header" style={{ marginTop: space.lg }}>PlusFore is for over 18s only</T>
@@ -112,7 +112,7 @@ export function TermsGate() {
       </ScrollView>
       <View style={[ui.contentWidth, ui.padded, { gap: space.sm }]}>
         <Button title="I’m 18 or over and agree" loading={busy} onPress={agree} />
-        <Button title="I’m under 18" kind="ghost" disabled={busy} onPress={() => { haptic.select(); setUnder18(true); }} />
+        <Button title="I’m under 18" kind="ghost" disabled={busy} onPress={() => { haptic.select(); setUnder18(true); AccessibilityInfo.announceForAccessibility('PlusFore is for over 18s only'); }} />
       </View>
     </View>
   );

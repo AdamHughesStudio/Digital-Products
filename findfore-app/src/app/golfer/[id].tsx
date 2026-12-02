@@ -48,15 +48,15 @@ export default function GolferProfile() {
     .sort((a, b) => a.teeTime.localeCompare(b.teeTime));
   return (
     <View style={ui.screen}>
-      <TopBar right={<IconButton icon="ellipsis-horizontal" label="More" onPress={() => setMenu(true)} />} />
+      <TopBar right={<IconButton icon="ellipsis-horizontal" label={`More options: report or block ${g.firstName}`} onPress={() => setMenu(true)} />} />
       <Screen
         footer={
           blocked ? (
             <Button title="You’ve blocked this golfer" disabled />
           ) : isFriend ? (
             <Row gap={space.sm}>
-              <Button title="Message" kind="ghost" icon="chatbubble-outline" onPress={() => router.push(`/chat/${openDirect(g.id)}`)} style={{ flex: 1 }} />
-              <Button title="Invite" icon="calendar-outline" onPress={() => setInviteOpen(true)} style={{ flex: 1 }} />
+              <Button title="Message" label={`Message ${g.firstName}`} kind="ghost" icon="chatbubble-outline" onPress={() => router.push(`/chat/${openDirect(g.id)}`)} style={{ flex: 1 }} />
+              <Button title="Invite" label={`Invite ${g.firstName} to a game`} icon="calendar-outline" onPress={() => setInviteOpen(true)} style={{ flex: 1 }} />
             </Row>
           ) : (
             <FriendButton golfer={g} size="lg" />

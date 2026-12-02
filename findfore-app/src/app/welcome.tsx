@@ -213,7 +213,7 @@ export default function Welcome() {
               <View onLayout={(e) => setContentTop(insets.top + space.xxl + 28 + e.nativeEvent.layout.y)}>
                 {/* short sage accent on the card edge, level with the headline */}
                 <View style={s.edgeAccent} />
-                <T variant="display" color={colors.onInk} style={{ fontSize: 46, lineHeight: 50 }}>
+                <T variant="display" color={colors.onInk} accessibilityRole="header" style={{ fontSize: 46, lineHeight: 50 }}>
                   Find your{'\n'}next game{'\n'}<T variant="display" color={colors.accent} style={{ fontSize: 46, lineHeight: 50 }}>of golf.</T>
                 </T>
               </View>
@@ -248,7 +248,7 @@ export default function Welcome() {
           <T variant="smallStrong" color={colors.textMuted}>Step {step} of {STEPS}</T>
           <View style={{ width: 40 }} />
         </Row>
-        <View style={s.progress}>
+        <View style={s.progress} accessibilityRole="progressbar" accessibilityLabel="Profile set up" accessibilityValue={{ min: 0, max: STEPS, now: step, text: `Step ${step} of ${STEPS}` }}>
           <View style={[s.progressFill, { width: `${(step / STEPS) * 100}%` }]} />
         </View>
       </View>
@@ -256,7 +256,7 @@ export default function Welcome() {
         <View style={[ui.contentWidth, ui.padded]}>
           {step === 1 ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>What’s your name?</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>What’s your name?</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>Golfers see this when you post or request a game.</T>
               {signedIn ? (
                 <Pressable onPress={changeEmail} accessibilityRole="button" hitSlop={8} style={({ pressed }) => [{ alignSelf: 'flex-start', marginTop: space.md }, pressed && ui.pressed]}>
@@ -286,7 +286,7 @@ export default function Welcome() {
 
           {step === 2 ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>Add your photo</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>Add your photo</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>
                 Every golfer on PlusFore has one, so you know who you’re meeting on the first tee. A clear photo of your face works best.
               </T>
@@ -308,7 +308,7 @@ export default function Welcome() {
 
           {step === 3 ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>Your golf</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>Your golf</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>Every standard is welcome. Your handicap just helps hosts plan the game.</T>
               <View style={{ gap: space.lg, marginTop: space.xl }}>
                 {!noHcp ? (
@@ -331,7 +331,7 @@ export default function Welcome() {
 
           {step === 4 ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>Where do you play?</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>Where do you play?</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>If you let PlusFore use your location, we’ll fill this in for you. Golfers only ever see your approximate area, never an exact location.</T>
               <FormLabel>Your area</FormLabel>
               <PlacePicker value={place} onChange={setPlace} />
@@ -342,17 +342,17 @@ export default function Welcome() {
 
           {step === 5 ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>A bit about you</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>A bit about you</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>A line or two helps golfers know what kind of game to expect.</T>
               <View style={{ marginTop: space.xl }}>
-                <Field value={bio} onChangeText={setBio} placeholder="Weekend golfer, love links courses, always up for a pint after." multiline maxLength={240} hint={`${bio.length}/240`} />
+                <Field value={bio} onChangeText={setBio} accessibilityLabel="A bit about you, optional" placeholder="Weekend golfer, love links courses, always up for a pint after." multiline maxLength={240} hint={`${bio.length}/240`} />
               </View>
             </>
           ) : null}
 
           {step === 6 ? (
             <>
-              <T variant="display" style={{ marginTop: space.xl }}>{push === 'on' ? 'Notifications are on' : 'Stay in the loop'}</T>
+              <T variant="display" accessibilityRole="header" style={{ marginTop: space.xl }}>{push === 'on' ? 'Notifications are on' : 'Stay in the loop'}</T>
               <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>
                 {push === 'on'
                   ? 'You’ll hear about requests, replies and invites. Change what you get any time in Settings.'
@@ -370,7 +370,7 @@ export default function Welcome() {
                   { title: 'James accepted your request', body: 'You’re in for The Carrick, Sunday at 13:10.' },
                   { title: 'Sam · Western Gailes', body: 'Meet by the pro shop 20 minutes before?' },
                 ].map((n) => (
-                  <View key={n.title} style={s.note}>
+                  <View key={n.title} style={s.note} accessible accessibilityLabel={`Example notification: ${n.title}. ${n.body}`}>
                     <View style={s.noteIcon}>
                       <Ionicons name="flag" size={16} color={colors.ink} />
                     </View>

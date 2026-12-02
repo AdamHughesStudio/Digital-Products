@@ -189,7 +189,7 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
         {asTab ? (
           <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
             <T variant="display" accessibilityRole="header">My season</T>
-            <Pressable onPress={() => router.navigate(`/?cat=competitions&filters=${Date.now()}` as never)} accessibilityRole="button" style={({ pressed }) => [s.find, pressed && ui.pressed]}>
+            <Pressable onPress={() => router.navigate(`/?cat=competitions&filters=${Date.now()}` as never)} accessibilityRole="button" accessibilityLabel="Find competitions to add to your season" style={({ pressed }) => [s.find, pressed && ui.pressed]}>
               <Ionicons name="search" size={15} color={colors.sageDeep} />
               <T variant="smallStrong" color={colors.sageDeep}>Find competitions</T>
             </Pressable>
@@ -237,7 +237,7 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
             <Legend />
 
             {/* the chosen day sits straight under the grid, so it shows without scrolling */}
-            <T variant="subheading" style={{ marginTop: space.xl, marginBottom: space.md }}>{longDate(selected)}</T>
+            <T variant="subheading" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ marginTop: space.xl, marginBottom: space.md }}>{longDate(selected)}</T>
             {selectedItems.length === 0 ? (
               <View>
                 <T variant="body" color={colors.textMuted}>Nothing on this day.</T>
@@ -370,7 +370,7 @@ function Week({ days, month, today, selected, items, byDay, onSelect }: { days: 
         return (
           <Pressable key={i} onPress={() => onSelect(d)} style={[s.dayCell, i > 0 && s.dayDivider, isSel && s.dayCellSel]} accessibilityRole="button" accessibilityState={{ selected: isSel }} accessibilityLabel={`${longDate(d)}${count ? `, ${count} item${count === 1 ? '' : 's'}` : ''}`}>
             <View style={[s.dateNum, isToday && s.dateToday]}>
-              <Text maxFontSizeMultiplier={1.2} style={[s.dateText, !inMonth && { color: colors.textFaint }, isToday && { color: colors.onInk }]}>{d.getDate()}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[s.dateText, !inMonth && { color: isSel ? colors.textMuted : colors.textFaint }, isToday && { color: colors.onInk }]}>{d.getDate()}</Text>
             </View>
             {hidden[i] > 0 ? <Text maxFontSizeMultiplier={1.1} style={s.more}>+{hidden[i]} more</Text> : null}
           </Pressable>

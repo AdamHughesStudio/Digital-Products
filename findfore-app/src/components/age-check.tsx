@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, IconButton, Row, T, styles as ui } from './ui';
@@ -31,6 +31,8 @@ export function AgeCheck({ onAdult, onBack, startUnder18 = false }: { onAdult: (
     haptic.select();
     AsyncStorage.setItem(UNDER_18_KEY, String(Date.now())).catch(() => {});
     setUnder18(true);
+    // the page changes in place, so a screen reader is told what it now says
+    AccessibilityInfo.announceForAccessibility('PlusFore is for over 18s only');
   };
 
   return (
@@ -43,7 +45,7 @@ export function AgeCheck({ onAdult, onBack, startUnder18 = false }: { onAdult: (
       <ScrollView contentContainerStyle={[ui.contentWidth, ui.padded, { flexGrow: 1 }]}>
         {under18 ? (
           <>
-            <View style={s.icon}>
+            <View style={s.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Ionicons name="hand-left-outline" size={26} color={colors.ink} />
             </View>
             <T variant="display" accessibilityRole="header" style={{ marginTop: space.lg }}>PlusFore is for over 18s only</T>

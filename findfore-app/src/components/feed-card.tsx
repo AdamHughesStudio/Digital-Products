@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BrandPhoto, ClubArt } from './home-modules';
+import { BrandPhoto, ClubArt, saveLabel } from './home-modules';
 import { T } from './ui';
 import { colors, fonts, hair, hairline, radius, shadowSoft, space, tabularNums } from '@/constants/theme';
 import { ownPhoto } from '@/data/course-photos';
@@ -41,6 +41,7 @@ export function FeedCard({
   meta,
   footer,
   saved,
+  saveTo,
   onPress,
   onSave,
   label,
@@ -61,6 +62,8 @@ export function FeedCard({
   meta?: string;
   footer?: React.ReactNode;
   saved: boolean;
+  /** where saving puts it, such as My season, for the save button's label */
+  saveTo?: string;
   onPress: () => void;
   onSave: () => void;
   /** sharing lives on the listing's own page; kept so callers need not change */
@@ -103,7 +106,7 @@ export function FeedCard({
       </View>
     ) : null;
 
-  const saveLabel = saved ? `Saved. Remove ${title} from saved` : `Save ${title}`;
+  const saveText = saveLabel(title, saved, saveTo);
 
   if (photo) {
     return (
@@ -124,7 +127,7 @@ export function FeedCard({
         </Pressable>
 
         <View style={s.actions}>
-          <Pressable onPress={onSave} hitSlop={5} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveLabel} style={({ pressed }) => [s.disc, pressed && { opacity: 0.7 }]}>
+          <Pressable onPress={onSave} hitSlop={5} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveText} style={({ pressed }) => [s.disc, pressed && { opacity: 0.7 }]}>
             <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? colors.sageDeep : colors.ink} />
           </Pressable>
         </View>
@@ -146,7 +149,7 @@ export function FeedCard({
       </Pressable>
 
       <View style={s.rowActions}>
-        <Pressable onPress={onSave} hitSlop={{ top: 11, bottom: 11, left: 9, right: 8 }} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveLabel} style={({ pressed }) => [s.bare, pressed && { opacity: 0.5 }]}>
+        <Pressable onPress={onSave} hitSlop={{ top: 11, bottom: 11, left: 9, right: 8 }} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveText} style={({ pressed }) => [s.bare, pressed && { opacity: 0.5 }]}>
           <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={22} color={saved ? colors.sageDeep : colors.text} />
         </Pressable>
       </View>
@@ -219,7 +222,7 @@ export function Shelf({ title, detail, action = 'See all', onAction, vertical, c
 }
 
 /** A listing on a shelf: the course photo, or a drawn panel with the time or price where we hold none, then what, where and the price */
-export function ShelfCard({ course, title, kicker, date, place, price, isNew, footer, saved, onPress, onSave, label }: Parameters<typeof FeedCard>[0]) {
+export function ShelfCard({ course, title, kicker, date, place, price, isNew, footer, saved, saveTo, onPress, onSave, label }: Parameters<typeof FeedCard>[0]) {
   const photo = ownPhoto(course);
   return (
     <View style={sh.card}>
@@ -248,7 +251,7 @@ export function ShelfCard({ course, title, kicker, date, place, price, isNew, fo
         </View>
       </Pressable>
       <View style={s.actions}>
-        <Pressable onPress={onSave} hitSlop={5} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saved ? `Saved. Remove ${title} from saved` : `Save ${title}`} style={({ pressed }) => [s.disc, pressed && { opacity: 0.7 }]}>
+        <Pressable onPress={onSave} hitSlop={5} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveLabel(title, saved, saveTo)} style={({ pressed }) => [s.disc, pressed && { opacity: 0.7 }]}>
           <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? colors.sageDeep : colors.ink} />
         </Pressable>
       </View>
