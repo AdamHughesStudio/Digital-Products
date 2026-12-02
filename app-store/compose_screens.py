@@ -11,8 +11,8 @@ src, out, fonts = sys.argv[1:4]
 S = 3  # pixels per point
 SHOTS = {
     'home': 'home.png',
-    'game': 'game--clean.png',
-    'open': 'open0--clean.png',
+    'game': 'game.png',
+    'open': 'open0.png',
     'season': 'season.png',
     'chat': 'chat-group.png',
     'golfer': 'golfer.png',

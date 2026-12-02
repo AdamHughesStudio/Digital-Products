@@ -24,5 +24,22 @@ const SIZES = [
     await page.locator(`#s${i + 1}`).screenshot({ path: file });
     console.log('saved', path.relative(__dirname, file));
   }
+  // the smaller sizes: the same slides drawn scaled to the width, with the few spare pixels cut from the bottom
+  for (const size of SIZES.slice(1)) {
+    const k = size.w / SIZES[0].w;
+    const small = await browser.newPage({ viewport: { width: 1400, height: 3000 }, deviceScaleFactor: k });
+    await small.goto('file://' + path.join(__dirname, 'slides.html'));
+    await small.evaluate(() => document.fonts.ready);
+    await small.waitForTimeout(500);
+    const dir = path.join(__dirname, 'export', size.label);
+    fs.mkdirSync(dir, { recursive: true });
+    for (let i = 0; i < NAMES.length; i++) {
+      const file = path.join(dir, `${String(i + 1).padStart(2, '0')}-${NAMES[i]}.png`);
+      const box = await small.locator(`#s${i + 1}`).boundingBox();
+      await small.screenshot({ path: file, fullPage: true, clip: { x: box.x, y: box.y, width: SIZES[0].w, height: (size.h + 0.5) / k } });
+      console.log('saved', path.relative(__dirname, file));
+    }
+    await small.close();
+  }
   await browser.close();
 })();
