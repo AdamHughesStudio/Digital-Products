@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Linking from 'expo-linking';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { ToggleRow } from '@/components/form';
 import { useToast } from '@/components/toast';
@@ -22,10 +23,23 @@ const PUSH: { key: keyof NotificationPrefs; label: string; detail: string }[] = 
 const COPY: Record<PushState, { title: string; body: string }> = {
   on: { title: 'Notifications are on', body: 'This phone will get PlusFore notifications on the lock screen.' },
   off: { title: 'Turn on notifications', body: 'Hear the moment someone asks to join your game, replies to you or messages you.' },
-  blocked: { title: 'Notifications are blocked', body: 'Turn them on in your iPhone’s Settings, then Notifications, then PlusFore.' },
+  blocked: { title: 'Notifications are blocked', body: blockedHelp() },
   'needs-home-screen': { title: 'Add PlusFore to your Home Screen', body: 'On iPhone, notifications work when PlusFore is opened from its Home Screen icon. In Safari tap Share, then Add to Home Screen.' },
-  unsupported: { title: 'Not available here', body: 'This browser can’t receive notifications. Open PlusFore from your Home Screen on an up to date iPhone.' },
+  unsupported: {
+    title: 'Not available here',
+    body: Platform.OS === 'web' ? 'This browser can’t receive notifications. Open PlusFore from your Home Screen on an up to date iPhone.' : 'This version of the app can’t receive notifications.',
+  },
 };
+
+/** Where to turn notifications back on, in the words of the phone or browser in hand */
+function blockedHelp() {
+  if (Platform.OS === 'ios') return 'Turn them back on in Settings, then PlusFore, then Notifications.';
+  if (Platform.OS === 'android') return 'Turn them back on in Settings, then Apps, then PlusFore, then Notifications.';
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+  // a Home Screen web app on iPhone is listed under Notifications in the iPhone's Settings
+  if (/iPhone|iPad/.test(ua)) return 'Turn them back on in your iPhone’s Settings, then Notifications, then PlusFore.';
+  return 'This browser has blocked them for PlusFore. Allow notifications in the browser’s site settings for this site, usually behind the icon next to the address.';
+}
 
 export default function NotificationSettings() {
   const prefs = useNotificationPrefs();
@@ -34,7 +48,11 @@ export default function NotificationSettings() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    pushState().then(setState).catch(() => setState('unsupported'));
+    const check = () => pushState().then(setState).catch(() => setState('unsupported'));
+    check();
+    // check again on coming back, in case notifications were allowed in Settings meanwhile
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && check());
+    return () => sub.remove();
   }, []);
 
   const turnOn = async () => {
@@ -63,6 +81,8 @@ export default function NotificationSettings() {
   };
 
   const copy = state ? COPY[state] : null;
+  // the choices below only matter once this phone can get notifications at all
+  const muted = state === 'blocked' || state === 'unsupported' || state === 'needs-home-screen';
 
   return (
     <View style={ui.screen}>
@@ -75,6 +95,7 @@ export default function NotificationSettings() {
             </View>
             <T variant="subheading" style={{ marginTop: space.md }}>{copy.title}</T>
             <T variant="small" color={colors.textMuted} style={{ marginTop: 4 }}>{copy.body}</T>
+            {state === 'blocked' && Platform.OS !== 'web' ? <Button title="Open settings" icon="settings-outline" onPress={() => Linking.openSettings()} style={{ marginTop: space.lg }} /> : null}
             {state === 'off' ? <Button title="Turn on notifications" icon="notifications" loading={busy} onPress={turnOn} style={{ marginTop: space.lg }} /> : null}
             {state === 'on' ? (
               <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
@@ -86,15 +107,23 @@ export default function NotificationSettings() {
         ) : null}
 
         <SectionHeader title="What to tell me about" />
-        <View style={ui.panel}>
+        <View
+          style={[ui.panel, muted && s.muted]}
+          pointerEvents={muted ? 'none' : 'auto'}
+          accessibilityState={{ disabled: muted }}
+          importantForAccessibility={muted ? 'no-hide-descendants' : 'auto'}
+          accessibilityElementsHidden={muted}>
           {PUSH.map((p, i) => (
             <View key={p.key} style={i > 0 ? ui.panelDivider : undefined}>
               <ToggleRow label={p.label} detail={p.detail} value={prefs[p.key]} onChange={(v) => setNotificationPref(p.key, v)} />
             </View>
           ))}
         </View>
-
-
+        {muted ? (
+          <T variant="small" color={colors.textMuted} style={{ marginTop: space.sm }}>
+            These apply once notifications are on.
+          </T>
+        ) : null}
       </Screen>
     </View>
   );
@@ -103,5 +132,6 @@ export default function NotificationSettings() {
 const s = StyleSheet.create({
   card: { backgroundColor: colors.mist, borderRadius: radius.lg, padding: space.xl, marginTop: space.lg },
   cardOn: { backgroundColor: colors.accentSoft },
+  muted: { opacity: 0.45 },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 });

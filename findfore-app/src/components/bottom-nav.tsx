@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
-import { useSyncExternalStore } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -30,24 +29,15 @@ const KEEPS_NAV = [/^\/club\//, /^\/course\//, /^\/open\//, /^\/championship\//,
 /** Whether the shared bottom bar shows over this page (the tab screens have their own) */
 export const sharedNavFor = (path: string) => !TAB_PATHS.includes(path) && KEEPS_NAV.some((r) => r.test(path));
 
-// ---------- the last tab used, so the bar on a detail page shows where you came from ----------
+// ---------- the last tab used ----------
 
+// Kept for the tab screens to report where you are. The bar on a page opened on top of the tabs
+// highlights no tab, since that page isn't any of them; a tap there still goes to the tab chosen.
 let lastTab = 'index';
-const listeners = new Set<() => void>();
 export function setLastTab(name: string) {
-  if (name === lastTab || !NAV_TABS.some((t) => t.name === name)) return;
-  lastTab = name;
-  listeners.forEach((l) => l());
+  if (NAV_TABS.some((t) => t.name === name)) lastTab = name;
 }
-const useLastTab = () =>
-  useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => void listeners.delete(cb);
-    },
-    () => lastTab,
-    () => lastTab,
-  );
+export const currentTab = () => lastTab;
 
 // The bar's own height: a 52 pt row of tabs, 6 above and below it, and its 1 pt rim
 const BAR_HEIGHT = 52 + 2 * 6 + 2;
@@ -131,18 +121,17 @@ export function BottomNav({ active, onTab }: { active?: string; onTab: (name: st
 }
 
 /**
- * The same bar on pages opened from the tabs (a game, a club, a golfer), so the main sections are
- * always one tap away. Tapping a tab goes back to it from wherever you are.
+ * The same bar on pages opened from the tabs (a club, an open, settings), so the main sections are
+ * always one tap away. No tab is lit, as none of them is the page you're on. Tapping a tab goes
+ * back to it from wherever you are.
  */
 export function SharedBottomNav() {
   const path = usePathname();
-  const last = useLastTab();
   const { me } = useStore();
   if (!me || !sharedNavFor(path)) return null;
   return (
     <View pointerEvents="box-none" style={styles.shared}>
       <BottomNav
-        active={last}
         onTab={(name) => {
           const tab = NAV_TABS.find((t) => t.name === name);
           if (!tab) return;

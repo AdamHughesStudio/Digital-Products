@@ -52,7 +52,6 @@ export default function GolferProfile() {
             <Button title="You’ve blocked this golfer" disabled />
           ) : isFriend ? (
             <Row gap={space.sm}>
-              <FriendButton golfer={g} iconOnly />
               <Button title="Message" kind="ghost" icon="chatbubble-outline" onPress={() => router.push(`/chat/${openDirect(g.id)}`)} style={{ flex: 1 }} />
               <Button title="Invite" icon="calendar-outline" onPress={() => setInviteOpen(true)} style={{ flex: 1 }} />
             </Row>
@@ -61,6 +60,8 @@ export default function GolferProfile() {
           )
         }>
         <ProfileHeader golfer={g} />
+        {/* a labelled Friends button, so it's clear what the tick means and that a tap removes them */}
+        {isFriend && !blocked ? <FriendButton golfer={g} size="sm" style={{ alignSelf: 'flex-start', marginTop: space.md }} /> : null}
         {!isFriend && !blocked ? (
           <T variant="caption" color={colors.textFaint} style={{ marginTop: space.md }}>
             Add {g.firstName} as a friend to message them or invite them to a game.

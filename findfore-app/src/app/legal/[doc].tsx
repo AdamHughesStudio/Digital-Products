@@ -12,6 +12,14 @@ import { LEGAL, type LegalDoc } from '@/constants/legal';
  * headings, paragraphs, bullet lists and tables.
  */
 
+/** Typographer's quotes and apostrophes in place of the straight ones the drafts are typed with */
+const curly = (t: string) =>
+  t
+    .replace(/(^|[\s(\[])"/g, '$1\u201C')
+    .replace(/"/g, '\u201D')
+    .replace(/(^|[\s(\[])'/g, '$1\u2018')
+    .replace(/'/g, '\u2019');
+
 /** Bold runs, and the gaps still to fill in, shown plainly rather than as notes to ourselves */
 function Inline({ text, variant = 'body', color }: { text: string; variant?: 'body' | 'small'; color?: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|\[CONFIRM[^\]]*\])/g).filter(Boolean);
@@ -19,11 +27,11 @@ function Inline({ text, variant = 'body', color }: { text: string; variant?: 'bo
     <T variant={variant} color={color}>
       {parts.map((p, i) =>
         p.startsWith('**') ? (
-          <T key={i} variant={variant === 'small' ? 'smallStrong' : 'bodyStrong'} color={color}>{p.slice(2, -2)}</T>
+          <T key={i} variant={variant === 'small' ? 'smallStrong' : 'bodyStrong'} color={color}>{curly(p.slice(2, -2))}</T>
         ) : p.startsWith('[CONFIRM') ? (
           <T key={i} variant={variant} color={colors.textFaint}>(to be confirmed)</T>
         ) : (
-          <Fragment key={i}>{p}</Fragment>
+          <Fragment key={i}>{curly(p)}</Fragment>
         ),
       )}
     </T>
@@ -43,8 +51,8 @@ function Block({ block }: { block: string }) {
       </>
     );
   }
-  if (block.startsWith('## ')) return <T variant="heading" style={{ marginTop: space.xl }} accessibilityRole="header">{block.slice(3)}</T>;
-  if (block.startsWith('### ')) return <T variant="subheading" style={{ marginTop: space.md }} accessibilityRole="header">{block.slice(4)}</T>;
+  if (block.startsWith('## ')) return <T variant="heading" style={{ marginTop: space.xl }} accessibilityRole="header">{curly(block.slice(3))}</T>;
+  if (block.startsWith('### ')) return <T variant="subheading" style={{ marginTop: space.md }} accessibilityRole="header">{curly(block.slice(4))}</T>;
 
   if (lines.every((l) => l.startsWith('|'))) {
     const [head, , ...rows] = lines.map(cells);
@@ -55,7 +63,7 @@ function Block({ block }: { block: string }) {
             <Inline text={`**${r[0]}**`} />
             {r.slice(1).map((c, j) => (
               <Row key={j} gap={space.xs} style={{ marginTop: 2, alignItems: 'flex-start' }}>
-                <T variant="small" color={colors.textMuted}>{head[j + 1]}:</T>
+                <T variant="small" color={colors.textMuted}>{curly(head[j + 1])}:</T>
                 <View style={{ flex: 1 }}><Inline text={c} variant="small" /></View>
               </Row>
             ))}
@@ -97,7 +105,6 @@ export default function Legal() {
           <EmptyState icon="document-text-outline" title="Page not found" body="Try Terms of use or Privacy policy from your profile." />
         ) : (
           <View style={{ gap: space.md, paddingBottom: space.xxl }}>
-            <T variant="display">{page.title.replace(/^PlusFore /, '').replace(/^./, (c) => c.toUpperCase())}</T>
             {page.body.split(/\n\n+/).map((b, i) => <Block key={i} block={b} />)}
           </View>
         )}

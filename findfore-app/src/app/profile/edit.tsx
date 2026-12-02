@@ -98,7 +98,7 @@ export default function EditProfile() {
             <Avatar golfer={me} size={96} />
           </Pressable>
           <Row gap={space.sm} style={{ marginTop: space.md }}>
-            <Button title={hasPhoto ? 'Change photo' : 'Add a photo'} kind="dark" size="sm" icon="camera-outline" loading={photoBusy} onPress={choosePhoto} />
+            <Button title={hasPhoto ? 'Change photo' : 'Add a photo'} size="sm" icon="camera-outline" loading={photoBusy} onPress={choosePhoto} />
             {/* accounts must keep a photo, so only the demo profile can remove one */}
             {hasPhoto && !signedIn ? <Button title="Remove" kind="ghost" size="sm" onPress={removePhoto} /> : null}
           </Row>
@@ -115,7 +115,7 @@ export default function EditProfile() {
               onChangeText={setHcp}
               error={hcpError}
               keyboardType="numbers-and-punctuation"
-              hint={hcpError ? 'Enter a number between +10 and 54, for example 14.2' : me.handicapVerified ? 'Verified' : 'Self reported. Verification is coming soon.'}
+              hint={hcpError ? 'Enter a number between +10 and 54, for example 14.2' : me.handicapVerified ? 'Verified' : 'Self reported'}
             />
           ) : null}
           <ToggleRow label="I don’t have a handicap yet" value={noHcp} onChange={setNoHcp} />

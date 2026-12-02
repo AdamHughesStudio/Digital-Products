@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GameCard } from '@/components/cards';
@@ -12,7 +12,7 @@ import { HowItWorksSteps } from '@/components/how-it-works';
 import { GameRow, ProfileHeader } from '@/components/profile';
 import { Avatar, Button, Row, SectionHeader, Sheet, T, styles as ui, type IconName } from '@/components/ui';
 import { colors, hair, hairline, radius, shadowSoft, space } from '@/constants/theme';
-import { SITE_HOST } from '@/constants/site';
+import { SITE_HOST, SITE_URL } from '@/constants/site';
 import { isPast, ME, myGames, useStore } from '@/data/store';
 import { useToast } from '@/components/toast';
 import { clearAccount } from '@/lib/account';
@@ -42,6 +42,13 @@ export default function Profile() {
   const toast = useToast();
   const session = useSession();
   const [leaving, setLeaving] = useState(false);
+  // Privacy settings opens this page with ?delete=1 to go straight to deleting the account
+  const { delete: deleteParam } = useLocalSearchParams<{ delete?: string }>();
+  const sheet = accountSheet ?? (deleteParam === '1' ? 'delete' : null);
+  const closeSheet = () => {
+    setAccountSheet(null);
+    if (deleteParam) router.setParams({ delete: undefined });
+  };
   // admins see a way into the competition leads to check
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
@@ -73,8 +80,8 @@ export default function Profile() {
           <ProfileHeader golfer={me} self onEdit={() => router.push('/profile/edit')} onShare={invite} />
 
           <View style={{ marginTop: space.sm }}>
-            <Tile onPress={() => router.push('/season')} label="Calendar" detail={upcoming.length ? `${upcoming.length} coming up` : 'Nothing booked'} icon="calendar-outline" />
-            <Tile onPress={() => router.push('/friends')} label="Friends" detail={saved.length ? `${saved.length} friend${saved.length === 1 ? '' : 's'}` : 'Find golfers'} icon="people-outline" divider />
+            {/* friends have their own section below, with a way to see them all */}
+            <Tile onPress={() => router.push('/season')} label="Calendar" detail={upcoming.length ? `${upcoming.length} coming up` : 'Nothing booked'} icon="calendar-outline" divider />
           </View>
 
           <SectionHeader title="Upcoming games" action={upcoming.length ? 'Calendar' : undefined} onAction={() => router.push('/season')} />
@@ -144,6 +151,7 @@ export default function Profile() {
           <View style={ui.panel}>
             <SettingRow icon="document-text-outline" label="Terms of use" onPress={() => router.push('/legal/terms' as never)} />
             <SettingRow icon="lock-closed-outline" label="Privacy policy" onPress={() => router.push('/legal/privacy' as never)} divider />
+            <SettingRow icon="chatbox-ellipses-outline" label="Help and support" value={`Questions, problems and feedback, at ${SITE_HOST}/support`} onPress={() => Linking.openURL(`${SITE_URL}/support`).catch(() => {})} divider />
           </View>
 
           <SectionHeader title="Account" />
@@ -170,23 +178,23 @@ export default function Profile() {
         </View>
       </ScrollView>
       <AlertsSheet visible={alertsOpen} onClose={() => setAlertsOpen(false)} />
-      <Sheet visible={accountSheet !== null} onClose={() => setAccountSheet(null)} title={accountSheet === 'delete' ? 'Delete your account?' : 'Sign out?'}>
+      <Sheet visible={sheet !== null} onClose={closeSheet} title={sheet === 'delete' ? 'Delete your account?' : 'Sign out?'}>
         <T variant="body" color={colors.textMuted}>
-          {accountSheet === 'delete'
+          {sheet === 'delete'
             ? 'Your profile, games, friends and messages are removed for good, and golfers can no longer find you. This can’t be undone.'
             : session
               ? 'Your profile stays safe online. Sign back in any time with your email.'
               : 'You’re using the demo profile, so signing out clears it and takes you back to the start.'}
         </T>
         <Row gap={space.sm} style={{ marginTop: space.xl }}>
-          <Button title="Not now" kind="ghost" onPress={() => setAccountSheet(null)} style={{ flex: 1 }} />
-          <Button title={accountSheet === 'delete' ? 'Delete' : 'Sign out'} kind="danger" loading={leaving}
+          <Button title="Not now" kind="ghost" onPress={closeSheet} style={{ flex: 1 }} />
+          <Button title={sheet === 'delete' ? 'Delete' : 'Sign out'} kind="danger" loading={leaving}
             onPress={async () => {
               setLeaving(true);
-              const r = await clearAccount(resetDemo, accountSheet ?? 'signout');
+              const r = await clearAccount(resetDemo, sheet ?? 'signout');
               setLeaving(false);
               if (!r.ok) toast(r.error, { icon: 'alert-circle-outline' });
-              else setAccountSheet(null);
+              else closeSheet();
             }} style={{ flex: 1 }} />
         </Row>
       </Sheet>

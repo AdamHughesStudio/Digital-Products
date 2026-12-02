@@ -136,7 +136,8 @@ export default function GameDetail() {
           <Facts
             style={{ marginTop: space.lg }}
             items={[
-              { value: relativeDay(d), label: `${longDate(d).split(' ').slice(1).join(' ')} · ${formatTime(d)}` },
+              // today or tomorrow is already said above the strip, so the strip leads with the time
+              urgent ? { value: formatTime(d), label: longDate(d) } : { value: relativeDay(d), label: `${longDate(d).split(' ').slice(1).join(' ')} · ${formatTime(d)}` },
               { value: full ? 'Full' : `${left} space${left === 1 ? '' : 's'}`, label: full ? 'None left' : `${players.length} playing so far` },
               { value: priceLabel(g.costPerGolfer), label: g.memberHost ? 'Members’ guest rate' : 'Paid at the club' },
             ]}
@@ -144,7 +145,7 @@ export default function GameDetail() {
           <Row gap={8} style={{ marginTop: space.md }}>
             <Ionicons name={fits ? 'checkmark-circle' : 'alert-circle'} size={17} color={fits ? colors.sageDeep : colors.warning} />
             <T variant="small" color={colors.textMuted} style={{ flex: 1 }}>
-              {handicapPrefLabel(g.handicap)}{fits ? '. Suits your handicap' : me.handicap >= NO_HANDICAP ? '. The host would like a handicap' : `. Yours is ${handicapLabel(me.handicap)}`}
+              {g.handicap.kind === 'any' ? 'Open to any handicap' : `${handicapPrefLabel(g.handicap)}${fits ? '. Suits your handicap' : me.handicap >= NO_HANDICAP ? '. The host would like a handicap' : `. Yours is ${handicapLabel(me.handicap)}`}`}
             </T>
           </Row>
 
@@ -181,6 +182,14 @@ export default function GameDetail() {
             ) : null}
           </View>
 
+          {/* the host's note sits with the players, before the club and the map */}
+          {g.description ? (
+            <>
+              <SectionHeader title={`From ${isHost ? 'you' : host.firstName}`} />
+              <T variant="body" color={colors.text}>{g.description}</T>
+            </>
+          ) : null}
+
           {c ? (
             // a game on one course of several links to that course's page; otherwise to the club
             <Pressable onPress={() => router.push((g.layout ? coursePath(c.id, g.layout) : `/club/${c.id}`) as never)} accessibilityRole="button" accessibilityLabel={`About ${g.layout ?? c.name}`} style={({ pressed }) => [s.clubRow, pressed && ui.pressed]}>
@@ -196,13 +205,6 @@ export default function GameDetail() {
             <View style={{ marginTop: space.md }}>
               <PlaceMap course={c} />
             </View>
-          ) : null}
-
-          {g.description ? (
-            <>
-              <SectionHeader title={`From ${isHost ? 'you' : host.firstName}`} />
-              <T variant="body" color={colors.text}>{g.description}</T>
-            </>
           ) : null}
 
           {isHost && !g.cancelled && !past ? (
@@ -319,7 +321,7 @@ const AMBER = '#D9A441';
 
 function countdown(d: Date) {
   const n = dayDiff(d, new Date());
-  if (n <= 0) return `Tees off today, ${formatTime(d)}`;
+  if (n <= 0) return 'Tees off today';
   if (n === 1) return 'Tees off tomorrow';
   return `Tees off in ${n} days`;
 }
