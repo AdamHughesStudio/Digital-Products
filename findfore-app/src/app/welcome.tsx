@@ -12,6 +12,7 @@ import { useToast } from '@/components/toast';
 import { usePickProfilePhoto } from '@/components/photo-cropper';
 import { currentUserId, fetchMyProfile, golferPatch, saveMyProfile, signOutCloud, uploadProfilePhoto, useUsernameTaken } from '@/lib/cloud';
 import { supabase } from '@/lib/supabase';
+import { afterLaunch } from '@/lib/launch';
 import { NO_HANDICAP } from '@/lib/format';
 import { linkPhoneToAccount, pushState, turnOnPush, type PushState } from '@/lib/push';
 import { parseHandicap, PlacePicker, RadiusPicker, ToggleRow } from '@/components/form';
@@ -67,10 +68,8 @@ export default function Welcome() {
   // the session ended by itself (it expired, or they signed out elsewhere), so the phone was cleared
   useEffect(() => {
     if (!params.signedout) return;
-    // on a fresh start the launch animation covers the first few seconds, so wait for it to finish
-    const sinceStart = typeof performance !== 'undefined' ? performance.now() : Infinity;
-    const t = setTimeout(() => toast('You’ve been signed out. Log in again to carry on.', { icon: 'log-out-outline' }), Math.max(0, 3400 - sinceStart));
-    return () => clearTimeout(t);
+    // on a fresh start the launch animation covers the screen at first, so wait for it to finish
+    return afterLaunch(() => toast('You’ve been signed out. Log in again to carry on.', { icon: 'log-out-outline' }));
   }, [params.signedout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handicap = noHcp ? NO_HANDICAP : parseHandicap(hcp);

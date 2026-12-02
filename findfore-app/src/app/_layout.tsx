@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { clearAccount, isClearingAccount } from '@/lib/account';
+import { launchFinished } from '@/lib/launch';
 import { fetchMyProfile, golferPatch, useSession } from '@/lib/cloud';
 import { supabase } from '@/lib/supabase';
 import { linkPhoneToAccount, onNotificationTap, registerServiceWorker, setIconBadge } from '@/lib/push';
@@ -58,7 +59,10 @@ function AppStack() {
 
   const loaded = ready && fontsLoaded;
   const [splashDone, setSplashDone] = useState(false);
-  const finishSplash = useCallback(() => setSplashDone(true), []);
+  const finishSplash = useCallback(() => {
+    setSplashDone(true);
+    launchFinished();
+  }, []);
 
   // our animated splash takes over from the native one straight away
   useEffect(() => {
