@@ -175,11 +175,11 @@ const s = StyleSheet.create({
 });
 
 /**
- * Android draws maps with Google Maps, which needs a key in app.json (android.config.googleMaps.apiKey).
+ * Android draws maps with Google Maps, which needs a key: set GOOGLE_MAPS_ANDROID_API_KEY for the build (see app.config.js).
  * Without one the app would crash as the map opens, so until it's added Android shows a plain panel,
  * and the list under the map still works.
  */
-const ANDROID_NEEDS_KEY = Platform.OS === 'android' && !(Constants.expoConfig?.android as { config?: { googleMaps?: { apiKey?: string } } } | undefined)?.config?.googleMaps?.apiKey;
+const ANDROID_NEEDS_KEY = Platform.OS === 'android' && !(Constants.expoConfig?.extra as { androidMapsKey?: boolean } | undefined)?.androidMapsKey;
 
 export function GamesMap(props: GamesMapProps) {
   if (ANDROID_NEEDS_KEY) {
