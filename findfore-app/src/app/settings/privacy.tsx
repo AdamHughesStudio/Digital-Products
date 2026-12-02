@@ -14,10 +14,13 @@ import { haptic } from '@/lib/haptics';
 import { findMyLocation, locationAnswer, searchFromBase, useHere, type LocationAnswer } from '@/lib/here';
 
 /**
- * Profile, then Privacy: what other golfers see, the phone's location, and the analytics and
- * advert choices. Analytics and adverts aren't in the app yet, so both start off and the screen
- * says so; when they arrive they read these choices before doing anything.
+ * Profile, then Privacy: what other golfers see and the phone's location. The analytics and advert
+ * choices are hidden until the app has either (ANALYTICS_AND_ADS); when they arrive they read these
+ * choices before doing anything.
  */
+// Turn on in the release that adds analytics or adverts, so these switches only show when they do something
+const ANALYTICS_AND_ADS = false;
+
 export default function PrivacySettings() {
   const { me, updateProfile } = useStore();
   const session = useSession();
@@ -118,6 +121,9 @@ export default function PrivacySettings() {
           </View>
         ) : null}
 
+        {/* hidden until the app has analytics or adverts to switch; the choices are still kept */}
+        {ANALYTICS_AND_ADS ? (
+          <>
         <SectionHeader title="Analytics and adverts" />
         <View style={ui.panel}>
           <ToggleRow
@@ -138,6 +144,8 @@ export default function PrivacySettings() {
         <T variant="small" color={colors.textMuted} style={s.note}>
           PlusFore doesn’t use analytics or show adverts yet. Both stay off unless you turn them on, and we’ll follow your choice here when we add them.
         </T>
+          </>
+        ) : null}
 
         <SectionHeader title="Your information" />
         <View style={ui.panel}>

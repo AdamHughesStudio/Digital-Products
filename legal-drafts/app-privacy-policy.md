@@ -69,8 +69,7 @@ getplusfore.app/privacy.
 ### Analytics and advertising
 We don’t use analytics or advertising tools in the app, and nothing in it tracks you across other
 apps or websites. If we add any, we’ll update this policy and ask for your consent where the law
-requires it. Your choices in Profile, then Privacy are saved with your account so we can follow them
-if that ever changes.
+requires it.
 
 Clubs can pay to promote their competitions in PlusFore. These listings are always labelled
 “Promoted” and use no information about you.

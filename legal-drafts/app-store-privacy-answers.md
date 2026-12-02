@@ -8,11 +8,15 @@ so the same answers carry over.
 
 **Tracking:** No, today. This changes once personalised adverts arrive (see the last section).
 
-**Location from the phone:** not declared as collected. Apple counts data as collected only when it
-leaves the phone, and PlusFore uses the GPS fix on the phone to work out distances, without sending
-or storing it. The iPhone still shows the permission prompt with our wording ("PlusFore uses your
-location while you search, to show games, competitions and clubs near where you are."). If analytics
-or adverts are ever given the location, declare Precise Location.
+**Location from the phone:** not declared as Precise Location. Apple counts data as collected only
+when it reaches us or our partners. PlusFore uses the phone's position on the phone to work out
+distances, and the phone's own location service (Apple's on iPhone, Google's on Android) turns it into
+a town name; neither the position nor that town is sent to us. The one exception is at sign up: if
+the golfer allows location, their base area is filled in with the nearest town, and that base area is
+saved to the account. It is already declared below as Coarse Location. The iPhone shows the permission
+prompt with our wording ("PlusFore uses your location while you’re using the app, to fill in your area
+and show games, competitions and clubs near you."), and only ever asks for "while using the app",
+never "always". If analytics or adverts are ever given the location, declare Precise Location.
 
 For every type below: **Linked to the user: Yes. Used for tracking: No. Purpose: App Functionality**
 (plus "Other Purposes: safety and moderation" where noted).
