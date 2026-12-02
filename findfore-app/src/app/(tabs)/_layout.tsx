@@ -3,7 +3,6 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { BottomNav } from '@/components/bottom-nav';
-import { TermsGate } from '@/components/terms-gate';
 import { colors } from '@/constants/theme';
 import { useStore } from '@/data/store';
 
@@ -39,7 +38,6 @@ export default function TabsLayout() {
       {/* reached from the photo in the corner, so it has no tab of its own */}
       <Tabs.Screen name="profile" />
     </Tabs>
-    <TermsGate />
     </>
   );
 }

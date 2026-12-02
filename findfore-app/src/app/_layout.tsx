@@ -29,6 +29,7 @@ import { LaunchSplash } from '@/components/launch-splash';
 import { MatchNoticeProvider } from '@/components/match-notice';
 import { PhotoCropProvider } from '@/components/photo-cropper';
 import { PhotoGate } from '@/components/photo-gate';
+import { TermsGate } from '@/components/terms-gate';
 import { SharedBottomNav } from '@/components/bottom-nav';
 import { ToastProvider, useToast } from '@/components/toast';
 import { loadCompetitions } from '@/data/club-events';
@@ -83,6 +84,7 @@ function AppStack() {
       {loaded ? <AppRoutes /> : null}
       {loaded ? <SharedBottomNav /> : null}
       {loaded ? <PhotoGate /> : null}
+      {loaded ? <TermsGate /> : null}
       <CloudSync routesReady={loaded} />
       <AskLocationOnce />
       {!splashDone ? <LaunchSplash ready={loaded} onDone={finishSplash} /> : null}
