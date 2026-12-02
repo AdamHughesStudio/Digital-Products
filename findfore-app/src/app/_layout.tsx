@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { clearAccount, isClearingAccount } from '@/lib/account';
-import { launchFinished } from '@/lib/launch';
+import { afterLaunch, launchFinished } from '@/lib/launch';
 import { fetchMyProfile, golferPatch, useSession } from '@/lib/cloud';
 import { supabase } from '@/lib/supabase';
 import { linkPhoneToAccount, onNotificationTap, registerServiceWorker, setIconBadge } from '@/lib/push';
@@ -38,7 +38,7 @@ import { fetchSavedCloud, uploadLocalSavesOnce } from '@/lib/saved-cloud';
 import { loadClubs } from '@/data/courses';
 import { addMatchedFriends, cloudFriendsNow, mergeCloudFriends, useFriends } from '@/data/friends';
 import { applyAccountPrefs, loadedNotificationPrefs, useNotificationPrefs } from '@/data/notification-prefs';
-import { refreshIfAllowed } from '@/lib/here';
+import { findMyLocation, locationAnswer, refreshIfAllowed } from '@/lib/here';
 import { actionNeeded, directChatId, gameChatId, ME, referencedGolfers, StoreProvider, totalUnread, useStore } from '@/data/store';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -84,6 +84,7 @@ function AppStack() {
       {loaded ? <SharedBottomNav /> : null}
       {loaded ? <PhotoGate /> : null}
       <CloudSync routesReady={loaded} />
+      <AskLocationOnce />
       {!splashDone ? <LaunchSplash ready={loaded} onDone={finishSplash} /> : null}
     </View>
   );
@@ -101,6 +102,27 @@ const CHAT_IDS: ChatIds = { ME, gameChatId, directChatId };
  * so the regular check is only a safety net: every 2 minutes while live updates are connected,
  * every 30 seconds while they aren't.
  */
+/**
+ * Members who joined before sign up asked about location get the phone's own prompt once, after
+ * the launch animation, so "near you" can start from where they are. New members are asked during
+ * sign up instead, and nobody is asked twice.
+ */
+const LOCATION_ASKED = 'findfore:location-asked';
+function AskLocationOnce() {
+  const { me } = useStore();
+  const hasMe = !!me;
+  useEffect(() => {
+    if (!hasMe) return;
+    return afterLaunch(async () => {
+      if ((await AsyncStorage.getItem(LOCATION_ASKED).catch(() => null)) === '1') return;
+      if ((await locationAnswer()) !== 'undetermined') return;
+      await AsyncStorage.setItem(LOCATION_ASKED, '1').catch(() => {});
+      await findMyLocation();
+    });
+  }, [hasMe]);
+  return null;
+}
+
 function CloudSync({ routesReady }: { routesReady: boolean }) {
   const { ready, me, state, updateProfile, mergeCloud, receiveCloudMessage, resetDemo } = useStore();
   const prefs = useNotificationPrefs();

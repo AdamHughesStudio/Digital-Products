@@ -32,7 +32,6 @@ import { haptic } from '@/lib/haptics';
 import { requestSync } from '@/lib/social';
 import { buildFeed } from '@/lib/selectors';
 import { useNearMe } from '@/lib/here';
-import { NearHere } from '@/components/near-here';
 import { shareLink } from '@/lib/share';
 import { setStatusBarOverride } from '@/lib/status-bar';
 
@@ -784,7 +783,6 @@ export default function Home() {
             <View style={[ui.contentWidth, ui.padded]}>
               {!hasQuery ? (
                 <>
-                  <NearHere base={profile?.location.name ?? 'your base town'} />
                   {recents.length === 0 ? (
                     <View style={s.recentEmpty}>
                       <View style={s.recentEmptyIcon}><Ionicons name="search" size={22} color={colors.ink} /></View>

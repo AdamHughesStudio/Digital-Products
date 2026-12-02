@@ -63,7 +63,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "PlusFore uses your location while you search, to show games, competitions and clubs near where you are.",
+          "locationWhenInUsePermission": "PlusFore uses your location while you’re using the app, to fill in your area and show games, competitions and clubs near you.",
           "isAndroidBackgroundLocationEnabled": false
         }
       ]

@@ -111,6 +111,11 @@ export async function findMyLocation(): Promise<LocationAnswer> {
   }
 }
 
+/** Where you are now, if the phone has told us (null until it has) */
+export function currentHere() {
+  return here;
+}
+
 /** If you've already said yes, quietly bring where you are up to date (at most every 10 minutes) */
 export async function refreshIfAllowed() {
   if (here && Date.now() - fixedAt < 10 * 60_000) return;

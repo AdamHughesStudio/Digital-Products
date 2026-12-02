@@ -13,12 +13,13 @@ import { usePickProfilePhoto } from '@/components/photo-cropper';
 import { currentUserId, fetchMyProfile, golferPatch, saveMyProfile, signOutCloud, uploadProfilePhoto, useUsernameTaken } from '@/lib/cloud';
 import { supabase } from '@/lib/supabase';
 import { afterLaunch } from '@/lib/launch';
-import { NO_HANDICAP } from '@/lib/format';
+import { distanceMiles, NO_HANDICAP } from '@/lib/format';
 import { linkPhoneToAccount, pushState, turnOnPush, type PushState } from '@/lib/push';
 import { parseHandicap, PlacePicker, RadiusPicker, ToggleRow } from '@/components/form';
 import { Button, Field, FormLabel, IconButton, Row, T, styles as ui } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 import { places } from '@/data/courses';
+import { currentHere, findMyLocation, locationAnswer } from '@/lib/here';
 import { useStore } from '@/data/store';
 import { normaliseUsername, suggestUsername, usernameError, usernameTaken } from '@/lib/username';
 import type { Place } from '@/data/types';
@@ -81,6 +82,24 @@ export default function Welcome() {
   const usernameProblem = usernameError(username) ?? (usernameTaken(state, username) || takenOnline ? 'That one’s taken' : null);
   const canNext =
     step === 1 ? firstName.trim().length > 0 && lastName.trim().length > 0 && !usernameProblem : step === 2 ? !!photo : step === 3 ? handicap !== undefined : true;
+
+  // reaching "Where do you play?" asks to use location, with the phone's own prompt, once. If they
+  // allow it, their area starts as the nearest town we know; they can still pick another.
+  useEffect(() => {
+    if (step !== 4) return;
+    let live = true;
+    (async () => {
+      if ((await locationAnswer()) !== 'undetermined') return;
+      if ((await findMyLocation()) !== 'granted' || !live) return;
+      const at = currentHere();
+      if (!at) return;
+      const nearest = places.reduce((a, b) => (distanceMiles(b, at) < distanceMiles(a, at) ? b : a));
+      setPlace(nearest);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [step]);
 
   // the last step asks about notifications; what it offers depends on what this phone can do
   const [push, setPush] = useState<PushState | null>(null);
@@ -293,7 +312,7 @@ export default function Welcome() {
           {step === 4 ? (
             <>
               <T variant="display" style={{ marginTop: space.xl }}>Where do you play?</T>
-              <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>We only show your approximate area, never an exact location.</T>
+              <T variant="body" color={colors.textMuted} style={{ marginTop: space.sm }}>If you let PlusFore use your location, we’ll fill this in for you. Golfers only ever see your approximate area, never an exact location.</T>
               <FormLabel>Your area</FormLabel>
               <PlacePicker value={place} onChange={setPlace} />
               <FormLabel>How far will you travel?</FormLabel>
