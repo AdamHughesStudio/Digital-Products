@@ -13,6 +13,7 @@ const REASONS: { key: ReportReason; label: string }[] = [
   { key: 'inappropriate', label: 'Inappropriate behaviour' },
   { key: 'spam', label: 'Spam or fake profile' },
   { key: 'misuse', label: 'Misusing member guest' },
+  { key: 'underage', label: 'Seems to be under 18' },
   { key: 'other', label: 'Something else' },
 ];
 

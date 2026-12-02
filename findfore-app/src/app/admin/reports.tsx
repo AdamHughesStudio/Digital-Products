@@ -33,6 +33,7 @@ const REASON: Record<string, string> = {
   inappropriate: 'Inappropriate behaviour',
   spam: 'Spam or fake profile',
   misuse: 'Misusing member guest',
+  underage: 'Seems to be under 18',
   other: 'Something else',
 };
 

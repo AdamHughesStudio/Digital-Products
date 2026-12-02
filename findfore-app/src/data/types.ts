@@ -159,7 +159,7 @@ export interface AppNotification {
   read: boolean;
 }
 
-export type ReportReason = 'no_show' | 'inappropriate' | 'spam' | 'misuse' | 'other';
+export type ReportReason = 'no_show' | 'inappropriate' | 'spam' | 'misuse' | 'underage' | 'other';
 
 export interface Report {
   id: string;
