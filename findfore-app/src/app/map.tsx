@@ -43,6 +43,8 @@ const SHOWS: { id: Show; label: string }[] = [
   { id: 'weekend', label: 'This weekend' },
   { id: 'week', label: 'Next 7 days' },
 ];
+/** Height of the floating Map button */
+const MAP_PILL_H = 46;
 /** How much of the results sheet is visible when it is tucked down */
 const PEEK = 112;
 
@@ -178,6 +180,10 @@ export default function MapScreen() {
     [games, events, clubs, layer],
   );
 
+  // the floating Map button over a fully open list: its height plus its gap from the foot, plus a margin
+  const mapPillBottom = Math.max(insets.bottom, 12) + 16;
+  const mapPillClear = mapPillBottom + MAP_PILL_H + space.xxl;
+
   if (!me) return null;
   const ids = layer === 'clubs' ? clubs.map((x) => x.c.id) : layer === 'events' ? events.map((x) => x.e.id) : games.map((x) => x.g.id);
   const active = selected && ids.includes(selected) ? selected : undefined;
@@ -214,8 +220,8 @@ export default function MapScreen() {
         <View style={s.pill}>
           <IconButton icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={s.back} />
           <View style={{ flex: 1 }}>
-            <T variant="bodyStrong" numberOfLines={1}>{layer === 'clubs' ? 'Golf clubs' : layer === 'events' ? 'Club opens' : 'Games'} in this area</T>
-            <T variant="small" color={colors.textMuted} numberOfLines={1}>{layer === 'clubs' ? 'Move the map to search' : `${SHOWS.find((x) => x.id === show)?.label} · move the map to search`}</T>
+            <T variant="bodyStrong" numberOfLines={1}>{layer === 'clubs' ? 'Clubs nearby' : layer === 'events' ? 'Opens nearby' : 'Games nearby'}</T>
+            <T variant="small" color={colors.textMuted} numberOfLines={1}>Move the map to search</T>
           </View>
           <View style={s.segment} accessibilityRole="tablist">
             {(['games', 'events', 'clubs'] as const).map((k) => (
@@ -272,7 +278,7 @@ export default function MapScreen() {
             <EmptyState icon="map-outline" title="No games in this area" body="Move the map, try another date, or post your own game." action="Post a game" onAction={() => router.push('/post/game')} />
           )
         ) : (
-          <ScrollView ref={list} scrollEnabled={snap !== 'peek'} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: (snap === 'full' ? 0 : snaps[snap]) + 120 }}>
+          <ScrollView ref={list} scrollEnabled={snap !== 'peek'} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: (snap === 'full' ? mapPillClear : snaps[snap] + 120) }}>
             {layer === 'clubs'
               ? orderedClubs.map(({ c, miles }) => (
                   <Pressable
@@ -282,7 +288,7 @@ export default function MapScreen() {
                     accessibilityLabel={`${c.name}, ${c.town}, ${Math.max(1, Math.round(miles))} miles away`}
                     style={({ pressed }) => [s.clubRow, c.id === active && s.clubRowOn, pressed && ui.pressed]}
                   >
-                    <Image source={photoFor(c.id)} style={s.clubThumb} contentFit="cover" />
+                    <Image source={photoFor(c.id)} style={s.clubThumb} contentFit="cover" transition={200} />
                     <View style={{ flex: 1 }}>
                       <T variant="bodyStrong" numberOfLines={1}>{c.name}</T>
                       <T variant="small" color={colors.textMuted} numberOfLines={1}>
@@ -310,10 +316,10 @@ export default function MapScreen() {
                       price={e.fee !== undefined ? feeLabel(e) : undefined}
                       saved={reminders.includes(e.id)}
                       onPress={() => router.push(`/open/${e.id}`)}
-                      onSave={() => { const on = toggleReminder(e.id); haptic.select(); toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'heart' : 'heart-outline' }); }}
+                      onSave={() => { const on = toggleReminder(e.id); haptic.select(); toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'bookmark' : 'bookmark-outline' }); }}
                       onShare={() => share(`${title} at ${c?.name ?? 'a club near you'}`, `/open/${e.id}`)}
                       label={`${title} at ${c?.name}. ${whenLine(d, startLabel(e))}. ${feeLabel(e)}`}
-                      footer={<InterestedStrip eventId={e.id} fallback={<T variant="small" color={colors.textMuted}>{eventSummary(e)}</T>} />}
+                      footer={<InterestedStrip eventId={e.id} fallback={<T variant="small" color={colors.textMuted} numberOfLines={2}>{eventSummary(e)}</T>} />}
                     />
                   );
                 })
@@ -335,7 +341,7 @@ export default function MapScreen() {
                       price={priceLabel(g.costPerGolfer) === 'Cost TBC' ? 'TBC' : priceLabel(g.costPerGolfer)}
                       saved={savedGames.includes(g.id)}
                       onPress={() => router.push(`/game/${g.id}`)}
-                      onSave={() => { const on = toggleSavedGame(g.id); haptic.select(); toast(on ? `Saved ${name}` : 'Removed from saved', { icon: on ? 'heart' : 'heart-outline' }); }}
+                      onSave={() => { const on = toggleSavedGame(g.id); haptic.select(); toast(on ? `Saved ${name}` : 'Removed from saved', { icon: on ? 'bookmark' : 'bookmark-outline' }); }}
                       onShare={() => share(`Game at ${name}`, `/game/${g.id}`)}
                       label={`Game at ${name}, ${whenLine(d, formatTime(d))}. ${left} space${left === 1 ? '' : 's'} left`}
                       footer={
@@ -354,7 +360,7 @@ export default function MapScreen() {
 
       {/* with the list fully open, a quick way back to the map */}
       {snap === 'full' ? (
-        <View pointerEvents="box-none" style={[s.mapWrap, { bottom: Math.max(insets.bottom, 12) + 16 }]}>
+        <View pointerEvents="box-none" style={[s.mapWrap, { bottom: mapPillBottom }]}>
           <Pressable onPress={() => goTo('peek')} accessibilityRole="button" accessibilityLabel="Show the map" style={({ pressed }) => [s.mapPill, pressed && ui.pressed]}>
             <Ionicons name="map-outline" size={18} color={colors.white} />
             <T variant="bodyStrong" color={colors.onInk}>Map</T>
@@ -382,7 +388,7 @@ const s = StyleSheet.create({
   handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong },
   clubRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: radius.lg },
   clubRowOn: { backgroundColor: colors.mist },
-  clubThumb: { width: 56, height: 56, borderRadius: 14, backgroundColor: colors.mist },
+  clubThumb: { width: 56, height: 56, borderRadius: 14, backgroundColor: colors.sage },
   mapWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 4 },
-  mapPill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 22, borderRadius: radius.pill, backgroundColor: colors.ink, shadowColor: '#0F1A14', shadowOpacity: 0.22, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  mapPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: MAP_PILL_H, paddingHorizontal: 22, borderRadius: radius.pill, backgroundColor: colors.ink, shadowColor: '#0F1A14', shadowOpacity: 0.22, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
 });

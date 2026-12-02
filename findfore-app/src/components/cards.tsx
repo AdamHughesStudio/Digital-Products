@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 
+import { BrandPhoto } from './home-modules';
 import { T, styles as ui, type IconName } from './ui';
 import { colors, hair, radius, space } from '@/constants/theme';
 import { ownPhoto, photoCreditFor, photoFor } from '@/data/course-photos';
@@ -62,7 +62,7 @@ export function CourseArt({ course, height = 150, children, bare }: { course?: C
       <View style={{ height, overflow: 'hidden' }}>
         {photo && !bare ? (
           <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" transition={200} />
+            <BrandPhoto course={course} source={photo} contentPosition="center" />
             <PhotoOverlay />
           </View>
         ) : null}
@@ -114,7 +114,7 @@ export function PageHero({ course, height = 240, inset, children }: { course?: C
     return (
       <View style={[heroStyles.frame, { height, marginTop: insets.top + 6 }]}>
         <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" transition={200} accessibilityIgnoresInvertColors />
+          <BrandPhoto course={course} source={photo} contentPosition="center" />
           <LinearGradient pointerEvents="none" colors={['rgba(15,26,20,0.4)', 'rgba(15,26,20,0)']} style={[heroStyles.shade, { height: 96 }]} />
         </View>
         <View style={[heroStyles.bar, heroStyles.over, { top: 10, paddingHorizontal: 6 }]}>{children(true)}</View>
@@ -122,9 +122,9 @@ export function PageHero({ course, height = 240, inset, children }: { course?: C
     );
   }
   return (
-    <View style={{ height: height + insets.top, backgroundColor: colors.mist }}>
+    <View style={{ height: height + insets.top, backgroundColor: colors.ink }}>
       <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" transition={200} accessibilityIgnoresInvertColors />
+        <BrandPhoto course={course} source={photo} contentPosition="center" />
         <LinearGradient pointerEvents="none" colors={['rgba(15,26,20,0.45)', 'rgba(15,26,20,0)']} style={[heroStyles.shade, { height: 96 + insets.top }]} />
       </View>
       <View style={[heroStyles.bar, heroStyles.over, { top: insets.top + 6 }]}>{children(true)}</View>
@@ -175,7 +175,9 @@ export function GameCard({ game }: { game: Game; compact?: boolean }) {
       accessibilityLabel={`Game at ${gameCourseName(game) ?? 'a golf course'}, ${relativeDay(date)} at ${formatTime(date)}. ${full ? 'Full' : `${left} space${left === 1 ? '' : 's'} left`}. ${priceLabel(game.costPerGolfer)}${isMine ? '. Your game' : ''}${miles !== undefined ? `. ${milesLabel(miles)} away` : ''}.`}
       style={({ pressed }) => [cardStyles.row, pressed && ui.pressed]}>
       {photo ? (
-        <Image source={photo} style={cardStyles.thumb} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
+        <View style={[cardStyles.thumb, cardStyles.thumbBack]}>
+          <BrandPhoto course={course} source={photo} />
+        </View>
       ) : (
         <View style={[cardStyles.thumb, cardStyles.tile]}>
           <Ionicons name="flag" size={18} color={colors.textFaint} />
@@ -201,13 +203,14 @@ const cardStyles = StyleSheet.create({
   // a row on the page, ruled off from the one above
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderTopWidth: hair, borderTopColor: colors.borderStrong },
   thumb: { width: 56, height: 56, borderRadius: radius.md },
+  thumbBack: { overflow: 'hidden', backgroundColor: colors.ink },
   tile: { backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center' },
 });
 
 const heroStyles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
   over: { position: 'absolute', left: 0, right: 0 },
-  frame: { marginHorizontal: space.md, borderRadius: radius.panel, overflow: 'hidden', backgroundColor: colors.mist },
+  frame: { marginHorizontal: space.md, borderRadius: radius.panel, overflow: 'hidden', backgroundColor: colors.ink },
   shade: { position: 'absolute', left: 0, right: 0, top: 0 },
   disc: { width: 36, height: 36, borderRadius: 18, marginHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(15,26,20,0.45)' },
   bare: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

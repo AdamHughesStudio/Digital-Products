@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
+import { Image, type ImageProps } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -62,10 +62,23 @@ export function ClubArt({ course, big, small, style, plain }: { course?: Course;
   );
 }
 
+/**
+ * A course photo that never shows as a flat grey box: the brand contours sit underneath while it
+ * loads, and the photo fades in over them. Fills its parent.
+ */
+export function BrandPhoto({ course, source, contentPosition }: { course?: Course; source: ImageProps['source']; contentPosition?: ImageProps['contentPosition'] }) {
+  return (
+    <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ClubArt course={course} plain />
+      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={contentPosition} transition={{ duration: 320, effect: 'cross-dissolve' }} accessibilityIgnoresInvertColors />
+    </View>
+  );
+}
+
 /** A course photo where we hold one, otherwise the drawn panel */
 export function Picture({ course, big, small }: { course?: Course; big?: string; small?: string }) {
   const photo = ownPhoto(course);
-  if (photo) return <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />;
+  if (photo) return <BrandPhoto course={course} source={photo} />;
   return <ClubArt course={course} big={big} small={small} />;
 }
 
@@ -77,7 +90,7 @@ const frost =
 
 const dayWord = (d?: Date) => (d ? `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}` : undefined);
 
-function Heart({ saved, title, onSave, onDark }: { saved: boolean; title: string; onSave: () => void; onDark?: boolean }) {
+function SaveMark({ saved, title, onSave, onDark }: { saved: boolean; title: string; onSave: () => void; onDark?: boolean }) {
   return (
     <Pressable
       onPress={onSave}
@@ -85,8 +98,8 @@ function Heart({ saved, title, onSave, onDark }: { saved: boolean; title: string
       accessibilityRole="button"
       accessibilityState={{ selected: saved }}
       accessibilityLabel={saved ? `Saved. Remove ${title} from saved` : `Save ${title}`}
-      style={({ pressed }) => [mod.heart, onDark && mod.heartOnDark, pressed && { opacity: 0.6 }]}>
-      <Ionicons name={saved ? 'heart' : 'heart-outline'} size={19} color={onDark ? (saved ? colors.accent : colors.onInk) : saved ? colors.sageDeep : colors.text} />
+      style={({ pressed }) => [mod.save, onDark && mod.saveOnDark, pressed && { opacity: 0.6 }]}>
+      <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={onDark ? (saved ? colors.accent : colors.onInk) : saved ? colors.sageDeep : colors.text} />
     </Pressable>
   );
 }
@@ -102,11 +115,11 @@ export function PromotedCard({ course, title, date, place, price, saved, onPress
     <View style={mod.promo}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Promoted. ${label}`} style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.94 }]}>
         {photo ? (
-          <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} accessibilityIgnoresInvertColors />
+          <BrandPhoto course={course} source={photo} />
         ) : (
           <ClubArt course={course} plain />
         )}
-        {/* a soft shade at the top for the tag and heart, and a deep one at the foot for the words */}
+        {/* a soft shade at the top for the tag and save button, and a deep one at the foot for the words */}
         <LinearGradient pointerEvents="none" colors={['rgba(10,18,13,0.45)', 'rgba(10,18,13,0)']} style={mod.promoTopShade} />
         <LinearGradient pointerEvents="none" colors={['rgba(10,18,13,0)', 'rgba(10,18,13,0.55)', 'rgba(10,18,13,0.92)']} locations={[0, 0.32, 1]} style={mod.promoShade} />
         <View style={mod.promoBody}>
@@ -139,15 +152,15 @@ export function PromotedCard({ course, title, date, place, price, saved, onPress
         {/* a fine light edge, so the card reads as one crisp object on the page */}
         <View pointerEvents="none" style={mod.promoEdge} />
       </Pressable>
-      <View style={mod.promoHeart}>
+      <View style={mod.promoSave}>
         <Pressable
           onPress={onSave}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityState={{ selected: saved }}
           accessibilityLabel={saved ? `Saved. Remove ${title} from saved` : `Save ${title}`}
-          style={({ pressed }) => [mod.promoHeartBtn, frost, pressed && { opacity: 0.7 }]}>
-          <Ionicons name={saved ? 'heart' : 'heart-outline'} size={19} color={saved ? colors.accent : colors.onInk} />
+          style={({ pressed }) => [mod.promoSaveBtn, frost, pressed && { opacity: 0.7 }]}>
+          <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? colors.accent : colors.onInk} />
         </Pressable>
       </View>
     </View>
@@ -172,12 +185,12 @@ export function MiniCard({ course, title, date, place, price, isNew, saved, onPr
         <T variant="small" color={colors.textMuted} numberOfLines={1} style={{ marginTop: 2 }}>{place ?? course?.name}</T>
         {price ? <T variant="bodyStrong" tabular style={{ marginTop: 'auto', paddingTop: 10 }}>{price}</T> : null}
       </Pressable>
-      <View style={{ position: 'absolute', top: 8, right: 8 }}><Heart saved={saved} title={title} onSave={onSave} /></View>
+      <View style={{ position: 'absolute', top: 8, right: 8 }}><SaveMark saved={saved} title={title} onSave={onSave} /></View>
     </View>
   );
 }
 
-/** One line of a short list in a panel: date tile, title and where, heart at the right */
+/** One line of a short list in a panel: date tile, title and where, save at the right */
 export function ListRow({ title, date, place, kicker, isNew, footer, saved, onPress, onSave, label, first }: CardProps & { first?: boolean }) {
   return (
     <View style={[mod.row, !first && mod.rowDivider]}>
@@ -198,7 +211,7 @@ export function ListRow({ title, date, place, kicker, isNew, footer, saved, onPr
           {footer ? <View style={{ marginTop: 6 }}>{footer}</View> : null}
         </View>
       </Pressable>
-      <Heart saved={saved} title={title} onSave={onSave} />
+      <SaveMark saved={saved} title={title} onSave={onSave} />
     </View>
   );
 }
@@ -215,7 +228,7 @@ export function ChampionCard({ course, title, kicker, place, footer, saved, onPr
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.92 }]}>
         <View style={mod.champArt}>
           {/* the venue's photo where we hold one, otherwise the drawn panel with its name */}
-          {ownPhoto(course) ? <Image source={ownPhoto(course)} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors /> : <ClubArt course={course} />}
+          {ownPhoto(course) ? <BrandPhoto course={course} source={ownPhoto(course)!} /> : <ClubArt course={course} />}
         </View>
         <View style={{ padding: 14, flex: 1 }}>
           <T variant="small" color={colors.textMuted} numberOfLines={1}>{kicker}</T>
@@ -224,7 +237,7 @@ export function ChampionCard({ course, title, kicker, place, footer, saved, onPr
           {footer ? <View style={{ marginTop: 'auto', paddingTop: 10 }}>{footer}</View> : null}
         </View>
       </Pressable>
-      <View style={{ position: 'absolute', top: 8, right: 8 }}><Heart saved={saved} title={title} onSave={onSave} onDark /></View>
+      <View style={{ position: 'absolute', top: 8, right: 8 }}><SaveMark saved={saved} title={title} onSave={onSave} onDark /></View>
     </View>
   );
 }
@@ -240,8 +253,8 @@ const art = StyleSheet.create({
 });
 
 const mod = StyleSheet.create({
-  heart: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(251,249,246,0.92)' },
-  heartOnDark: { backgroundColor: 'rgba(15,26,20,0.45)' },
+  save: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(251,249,246,0.92)' },
+  saveOnDark: { backgroundColor: 'rgba(15,26,20,0.45)' },
 
   promo: { height: 300, marginTop: 28, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.ink, shadowColor: '#0F1A14', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   promoTopShade: { position: 'absolute', left: 0, right: 0, top: 0, height: 90 },
@@ -259,8 +272,8 @@ const mod = StyleSheet.create({
   promoCta: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: colors.accent },
   promoCtaText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   promoEdge: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius.xl, borderWidth: hair, borderColor: 'rgba(255,255,255,0.14)' },
-  promoHeart: { position: 'absolute', top: 14, right: 14 },
-  promoHeartBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: hair, borderColor: 'rgba(251,249,246,0.22)' },
+  promoSave: { position: 'absolute', top: 14, right: 14 },
+  promoSaveBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: hair, borderColor: 'rgba(251,249,246,0.22)' },
 
   mini: { width: MINI_W, minHeight: 168, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: hair, borderColor: hairline, ...shadowSoft },
   miniDate: { width: 40, height: 44, borderRadius: radius.sm, backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center' },

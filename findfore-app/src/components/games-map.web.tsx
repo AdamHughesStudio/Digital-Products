@@ -206,6 +206,8 @@ export function GamesMap({ me, radiusMiles, pins, selectedId, onSelect, bottomIn
         title: `${members.length} ${noun}`,
       });
       mk.on('click', () => {
+        // several listings at one club never split however far in you zoom, so pick the first
+        if (members.every((x) => Math.abs(x.p.lat - members[0].p.lat) < 1e-4 && Math.abs(x.p.lng - members[0].p.lng) < 1e-4)) return onSelectRef.current(members[0].p.id);
         const b = L.latLngBounds(members.map((x) => [x.p.lat, x.p.lng] as [number, number]));
         m.flyToBounds(b, { paddingTopLeft: [60, topInset + 60], paddingBottomRight: [60, bottomInset + 40], maxZoom: Math.max(m.getZoom() + 2, 13), duration: 0.5 });
       });

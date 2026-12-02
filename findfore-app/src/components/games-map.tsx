@@ -23,6 +23,11 @@ function regionFitting(points: { lat: number; lng: number }[]): Region | undefin
   return { latitude: (s + n) / 2, longitude: (w + e) / 2, latitudeDelta: Math.max(0.05, (n - s) * 1.4), longitudeDelta: Math.max(0.05, (e - w) * 1.4) };
 }
 
+/** Whether every pin sits on the same spot, such as several opens at one club */
+function sameSpot(pins: { lat: number; lng: number }[]) {
+  return pins.every((p) => Math.abs(p.lat - pins[0].lat) < 1e-4 && Math.abs(p.lng - pins[0].lng) < 1e-4);
+}
+
 /** A zoom level as the web map counts it, turned into a region round one point */
 function regionAtZoom(lat: number, lng: number, zoom: number): Region {
   const longitudeDelta = 360 / 2 ** zoom;
@@ -138,6 +143,8 @@ function NativeGamesMap({ me, radiusMiles, pins, selectedId, onSelect, bottomIns
               onPress={() => {
                 if (!interactive) return;
                 if (one) return onSelect(g.members[0].id);
+                // several listings at one club never split however far in you zoom, so pick the first
+                if (sameSpot(g.members)) return onSelect(g.members[0].id);
                 // a bubble zooms in to split itself into its pins
                 const r = regionFitting(g.members.map((p) => ({ lat: p.lat, lng: p.lng })));
                 if (r) map.current?.animateToRegion({ ...r, latitudeDelta: Math.min(r.latitudeDelta, region.latitudeDelta / 3), longitudeDelta: Math.min(r.longitudeDelta, region.longitudeDelta / 3) }, 450);

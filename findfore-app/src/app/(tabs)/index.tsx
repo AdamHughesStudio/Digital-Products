@@ -52,7 +52,7 @@ const CATEGORIES: { id: Category; label: string; icon: IconName; on: IconName }[
   { id: 'all', label: 'Everything', icon: 'sparkles-outline', on: 'sparkles' },
   { id: 'competitions', label: 'Competitions', icon: 'trophy-outline', on: 'trophy' },
   { id: 'games', label: 'Games', icon: 'people-outline', on: 'people' },
-  { id: 'saved', label: 'Saved', icon: 'heart-outline', on: 'heart' },
+  { id: 'saved', label: 'Saved', icon: 'bookmark-outline', on: 'bookmark' },
 ];
 
 const EMPTY_WHEN: Record<When, string> = { upcoming: 'coming up', today: 'on today', tomorrow: 'on tomorrow', weekend: 'on this weekend', nextweek: 'on next week', later: 'further ahead' };
@@ -94,6 +94,9 @@ function dayBucket(d: Date) {
   if (diff < toMonday + 7) return 'Next week';
   return d.getMonth() === new Date().getMonth() ? 'Later this month' : MONTH_NAMES[d.getMonth()];
 }
+
+/** Height of the floating Map button */
+const MAP_PILL_H = 40;
 
 // the first row of a short list draws no rule above it
 const ListRowFirst = (p: Parameters<typeof ListRow>[0]) => <ListRow {...p} first />;
@@ -370,12 +373,12 @@ export default function Home() {
   const saveGame = (g: Game, name: string) => {
     const on = toggleSavedGame(g.id);
     haptic.select();
-    toast(on ? `Saved ${name}` : 'Removed from saved', { icon: on ? 'heart' : 'heart-outline', action: on ? { label: 'View', onPress: () => setCat('saved') } : { label: 'Undo', onPress: () => toggleSavedGame(g.id) } });
+    toast(on ? `Saved ${name}` : 'Removed from saved', { icon: on ? 'bookmark' : 'bookmark-outline', action: on ? { label: 'View', onPress: () => setCat('saved') } : { label: 'Undo', onPress: () => toggleSavedGame(g.id) } });
   };
   const saveEvent = (id: string) => {
     const on = toggleReminder(id);
     haptic.select();
-    toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'heart' : 'heart-outline', action: on ? { label: 'Calendar', onPress: () => router.push('/season') } : { label: 'Undo', onPress: () => toggleReminder(id) } });
+    toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'bookmark' : 'bookmark-outline', action: on ? { label: 'Calendar', onPress: () => router.push('/season') } : { label: 'Undo', onPress: () => toggleReminder(id) } });
   };
 
   /** One compact line in the search results */
@@ -464,7 +467,7 @@ export default function Home() {
           onSave={() => saveEvent(e.id)}
           onShare={() => share(`${title} at ${course?.name ?? 'a club near you'}`, `/open/${e.id}`)}
           label={`${title} at ${course?.name}. ${whenLine(i.date, startLabel(e))}. ${feeLabel(e)}`}
-          footer={<InterestedStrip eventId={e.id} fallback={<T variant="small" color={colors.textMuted}>{eventSummary(e)}</T>} />}
+          footer={<InterestedStrip eventId={e.id} fallback={<T variant="small" color={colors.textMuted} numberOfLines={2}>{eventSummary(e)}</T>} />}
         />
       );
     }
@@ -486,14 +489,14 @@ export default function Home() {
         onPress={() => router.push(`/championship/${e.id}`)}
         onSave={() => saveEvent(e.id)}
         onShare={() => share(e.title, `/championship/${e.id}`)}
-        label={`${e.title} at ${e.venue}. Entry ${st.text.toLowerCase()}`}
+        label={`${e.title} at ${e.venue}. ${st.text}`}
         footer={
           <InterestedStrip
             eventId={e.id}
             fallback={
               <Row gap={space.sm}>
                 <View style={[s.dot, { backgroundColor: st.kind === 'closing' || st.kind === 'soon' ? '#D9A441' : st.kind === 'open' ? '#6B8F7B' : colors.borderStrong }]} />
-                <T variant="smallStrong">Entry {st.text.toLowerCase()}</T>
+                <T variant="smallStrong">{st.text}</T>
               </Row>
             }
           />
@@ -547,6 +550,9 @@ export default function Home() {
   // the map opens on competitions, unless you were looking at games
   const mapPath = cat === 'games' ? '/map?layer=games' : '/map';
   const tabBarClear = Math.max(insets.bottom - 6, 10) + 66 + 6;
+  // the floating Map button sits this far up; the feed leaves room for it so the last card scrolls clear
+  const mapBottom = tabBarClear + 14;
+  const feedBottom = mapBottom + MAP_PILL_H + space.xxl;
 
   return (
     <View style={ui.screen}>
@@ -648,7 +654,7 @@ export default function Home() {
 
       <ScrollView
         ref={feedRef}
-        contentContainerStyle={{ paddingTop: searchH + filtersH, paddingBottom: tabBarClear + 90 }}
+        contentContainerStyle={{ paddingTop: searchH + filtersH, paddingBottom: feedBottom }}
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -673,14 +679,31 @@ export default function Home() {
             <EmptyState icon="trophy-outline" title="No competitions match" body="Try another date, or fewer filters." action="Clear filters" onAction={() => setCompFilters(defaultCompFilters())} />
           ) : items.length === 0 ? (
             <EmptyState
-              icon={cat === 'saved' ? 'heart-outline' : 'golf-outline'}
+              icon={cat === 'saved' ? 'bookmark-outline' : 'golf-outline'}
               title={cat === 'saved' ? 'Nothing saved yet' : `Nothing ${EMPTY_WHEN[when]}`}
-              body={cat === 'saved' ? 'Tap the heart on a game, open or championship to keep it here.' : 'Try another day, or post a game and let golfers come to you.'}
+              body={cat === 'saved' ? 'Tap the save button on a game, open or championship to keep it here.' : 'Try another day, or post a game and let golfers come to you.'}
               action={cat === 'saved' || when !== 'upcoming' ? 'Show everything upcoming' : 'Post a game'}
               onAction={() => (cat === 'saved' || when !== 'upcoming' ? (setCat('all'), setWhen('upcoming')) : router.push('/post'))}
             />
           ) : cat === 'all' ? (
-            shelves.map((sh) =>
+            <>
+            {games.length === 0 ? (
+              <View style={s.noGames}>
+                <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
+                  <View style={s.noGamesIcon}><Ionicons name="people-outline" size={20} color={colors.ink} /></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <T variant="subheading" accessibilityRole="header">No games near you yet</T>
+                    <T variant="small" color={colors.textMuted} style={{ marginTop: 2 }}>Nothing within {me.radiusMiles} miles of {me.location.name} for now. Host one and golfers nearby can ask to join.</T>
+                  </View>
+                </Row>
+                <Button title="Host a game" icon="add" size="md" onPress={() => router.push('/post/game')} style={{ marginTop: space.md }} />
+                <Pressable onPress={wider ? widen : () => router.push('/profile/edit')} hitSlop={6} accessibilityRole="button" style={({ pressed }) => [s.noGamesLink, pressed && { opacity: 0.6 }]}>
+                  <T variant="smallStrong" color={colors.sageDeep}>{wider ? `Search within ${wider} miles` : 'Change your search radius'}</T>
+                  <Ionicons name="chevron-forward" size={12} color={colors.sageDeep} />
+                </Pressable>
+              </View>
+            ) : null}
+            {shelves.map((sh) =>
               sh.style === 'promoted' ? (
                 <View key={sh.key}>{renderItem(sh.list[0], 0, PromotedCard)}</View>
               ) : sh.style === 'list' ? (
@@ -692,7 +715,8 @@ export default function Home() {
                   {sh.list.slice(0, SHELF).map((i, idx) => renderItem(i, idx, sh.style === 'mini' ? MiniCard : sh.style === 'champ' ? ChampionCard : ShelfCard))}
                 </Shelf>
               ),
-            )
+            )}
+            </>
           ) : (
             items.map((i, idx) => (
               <View key={i.key}>
@@ -724,7 +748,7 @@ export default function Home() {
             </Pressable>
           ) : null}
 
-          {wider && cat !== 'saved' ? (
+          {wider && cat !== 'saved' && !(cat === 'all' && games.length === 0) ? (
             <Pressable onPress={widen} style={({ pressed }) => [s.widen, pressed && ui.pressed]} accessibilityRole="button">
               <Ionicons name="navigate-outline" size={20} color={colors.text} />
               <View style={{ flex: 1 }}>
@@ -885,7 +909,7 @@ export default function Home() {
         filters={{ country: compFilters.country, show: compFilters.show, gender: compFilters.gender, format: compFilters.format, holes: compFilters.holes, entry: compFilters.entry, maxMiles: compFilters.maxMiles, collection: compFilters.collection }}
       />
 
-      <View pointerEvents="box-none" style={[s.mapWrap, searching && { display: 'none' }, { bottom: tabBarClear + 14 }]}>
+      <View pointerEvents="box-none" style={[s.mapWrap, searching && { display: 'none' }, { bottom: mapBottom }]}>
         <Pressable onPress={() => router.push(mapPath)} accessibilityRole="button" accessibilityLabel="Show on the map" style={({ pressed }) => [s.mapPill, pressed && ui.pressed]}>
           <Ionicons name="map-outline" size={18} color={colors.white} />
           <T variant="bodyStrong" color={colors.onInk}>Map</T>
@@ -949,5 +973,9 @@ const s = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5 },
   widen: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, borderTopWidth: hair, borderBottomWidth: hair, borderColor: colors.borderStrong },
   mapWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  mapPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.ink, shadowColor: '#0F1A14', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
+  // in place of the Games near you shelf when there are none
+  noGames: { marginTop: 28, padding: space.lg, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: hair, borderColor: hairline, ...shadowSoft },
+  noGamesIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center' },
+  noGamesLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 44, marginTop: space.xs },
+  mapPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: MAP_PILL_H, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.ink, shadowColor: '#0F1A14', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
 });

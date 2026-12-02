@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { ClubArt } from './home-modules';
+import { BrandPhoto, ClubArt } from './home-modules';
 import { T } from './ui';
 import { colors, fonts, hair, hairline, radius, shadowSoft, space, tabularNums } from '@/constants/theme';
 import { ownPhoto } from '@/data/course-photos';
@@ -99,7 +98,8 @@ export function FeedCard({
     footer || price ? (
       <View style={s.footer}>
         <View style={{ flex: 1, minWidth: 0 }}>{footer}</View>
-        {price ? <Text style={s.price} maxFontSizeMultiplier={1.3}>{price}</Text> : null}
+        {/* the price keeps its own width, so a long line beside it truncates rather than running into it */}
+        {price ? <Text style={s.price} numberOfLines={1} maxFontSizeMultiplier={1.3}>{price}</Text> : null}
       </View>
     ) : null;
 
@@ -110,7 +110,7 @@ export function FeedCard({
       <Animated.View style={[s.wrap, { opacity: enter }]}>
         <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => pressed && s.pressed}>
           <View style={s.image}>
-            <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
+            <BrandPhoto course={course} source={photo} />
             {/* a hairline inner edge so a pale photo still has a crisp border */}
             <View pointerEvents="none" style={s.edge} />
             {date ? <View style={s.onPhotoDate}><DateTile date={date} /></View> : null}
@@ -125,7 +125,7 @@ export function FeedCard({
 
         <View style={s.actions}>
           <Pressable onPress={onSave} hitSlop={5} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveLabel} style={({ pressed }) => [s.disc, pressed && { opacity: 0.7 }]}>
-            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? colors.sageDeep : colors.ink} />
+            <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? colors.sageDeep : colors.ink} />
           </Pressable>
         </View>
       </Animated.View>
@@ -147,7 +147,7 @@ export function FeedCard({
 
       <View style={s.rowActions}>
         <Pressable onPress={onSave} hitSlop={{ top: 11, bottom: 11, left: 9, right: 8 }} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saveLabel} style={({ pressed }) => [s.bare, pressed && { opacity: 0.5 }]}>
-          <Ionicons name={saved ? 'heart' : 'heart-outline'} size={22} color={saved ? colors.sageDeep : colors.text} />
+          <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={22} color={saved ? colors.sageDeep : colors.text} />
         </Pressable>
       </View>
     </Animated.View>
@@ -181,7 +181,7 @@ const s = StyleSheet.create({
   dateNum: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 24, color: colors.text, letterSpacing: -0.3, ...tabularNums },
 
   footer: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
-  price: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: colors.text, letterSpacing: -0.2, ...tabularNums },
+  price: { flexShrink: 0, fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: colors.text, letterSpacing: -0.2, ...tabularNums },
 });
 
 export const SHELF_CARD_W = 268;
@@ -226,7 +226,7 @@ export function ShelfCard({ course, title, kicker, date, place, price, isNew, fo
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1 }, pressed && s.pressed]}>
         <View style={sh.image}>
           {photo ? (
-            <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
+            <BrandPhoto course={course} source={photo} />
           ) : (
             <ClubArt course={course} big={kicker?.match(/\d{2}:\d{2}/)?.[0] ?? price} />
           )}
@@ -249,7 +249,7 @@ export function ShelfCard({ course, title, kicker, date, place, price, isNew, fo
       </Pressable>
       <View style={s.actions}>
         <Pressable onPress={onSave} hitSlop={5} accessibilityRole="button" accessibilityState={{ selected: saved }} accessibilityLabel={saved ? `Saved. Remove ${title} from saved` : `Save ${title}`} style={({ pressed }) => [s.disc, pressed && { opacity: 0.7 }]}>
-          <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? colors.sageDeep : colors.ink} />
+          <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={18} color={saved ? colors.sageDeep : colors.ink} />
         </Pressable>
       </View>
     </View>
