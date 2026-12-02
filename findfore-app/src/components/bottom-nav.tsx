@@ -45,7 +45,7 @@ export function useNavSpace() {
   return sharedNavFor(path) ? height : 0;
 }
 
-/** The bar itself: Home, My season, post a game, Friends, Messages */
+/** The bar itself: Home, My season, host a game, Friends, Messages */
 export function BottomNav({ active, onTab }: { active?: string; onTab: (name: string) => void }) {
   const insets = useSafeAreaInsets();
   const store = useStore();
@@ -70,7 +70,7 @@ export function BottomNav({ active, onTab }: { active?: string; onTab: (name: st
                   router.push('/post/game');
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Post a game"
+                accessibilityLabel="Host a game"
                 style={({ pressed }) => [styles.postItem, pressed && styles.postPressed]}>
                 <View style={styles.postButton}>
                   <Ionicons name="add" size={28} color={colors.onInk} />
@@ -101,7 +101,8 @@ export function BottomNav({ active, onTab }: { active?: string; onTab: (name: st
                   </View>
                 ) : null}
               </View>
-              <Text maxFontSizeMultiplier={1.2} style={[styles.label, focused && styles.labelOn]}>{tab.label}</Text>
+              {/* one line at any text size: shrinks to fit rather than wrapping "My season" */}
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, focused && styles.labelOn]}>{tab.label}</Text>
             </Pressable>
           );
         })}
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
   itemPressed: { opacity: 0.55 },
   postItem: { width: 62, alignItems: 'center', justifyContent: 'center', height: 52 },
   postPressed: { transform: [{ scale: 0.94 }] },
-  label: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: colors.onInkMuted },
+  label: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: colors.onInkMuted, maxWidth: '100%' },
   labelOn: { fontFamily: fonts.semibold, color: colors.onInk },
   postButton: { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -4, right: 4, minWidth: 18, height: 18, borderRadius: radius.pill, paddingHorizontal: 4, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.ink },

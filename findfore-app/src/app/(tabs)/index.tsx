@@ -54,7 +54,7 @@ const CATEGORIES: { id: Category; label: string; icon: IconName; on: IconName }[
   { id: 'saved', label: 'Saved', icon: 'bookmark-outline', on: 'bookmark' },
 ];
 
-const EMPTY_WHEN: Record<When, string> = { upcoming: 'coming up', today: 'on today', tomorrow: 'on tomorrow', weekend: 'on this weekend', nextweek: 'on next week', later: 'further ahead' };
+const EMPTY_WHEN: Record<When, string> = { upcoming: 'coming up', today: 'on today', tomorrow: 'on tomorrow', weekend: 'on this weekend', nextweek: 'on next week', later: 'later on' };
 
 /** Fits the chosen window: today, tomorrow or the coming Saturday and Sunday */
 function inWindow(d: Date, when: When) {
@@ -377,7 +377,7 @@ export default function Home() {
   const saveEvent = (id: string) => {
     const on = toggleReminder(id);
     haptic.select();
-    toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'bookmark' : 'bookmark-outline', action: on ? { label: 'Calendar', onPress: () => router.push('/season') } : { label: 'Undo', onPress: () => toggleReminder(id) } });
+    toast(on ? 'Saved to My season' : 'Removed from My season', { icon: on ? 'bookmark' : 'bookmark-outline', action: on ? { label: 'My season', onPress: () => router.push('/season') } : { label: 'Undo', onPress: () => toggleReminder(id) } });
   };
 
   /** One compact line in the search results */
@@ -508,6 +508,8 @@ export default function Home() {
   // Home's shelves: a few listings each, so the page stays short however many there are
   const SHELF = 10;
   const games = items.filter((i) => i.kind === 'game');
+  // games near you at any time, so an empty time filter isn't mistaken for an empty area
+  const upcomingGames = base.filter((i) => i.kind === 'game').length;
   const opens = items.filter((i): i is Extract<Item, { kind: 'open' }> => i.kind === 'open');
   const nationals = items.filter((i) => i.kind === 'national');
   const friendIds = friends.friends;
@@ -680,13 +682,25 @@ export default function Home() {
             <EmptyState
               icon={cat === 'saved' ? 'bookmark-outline' : 'golf-outline'}
               title={cat === 'saved' ? 'Nothing saved yet' : `Nothing ${EMPTY_WHEN[when]}`}
-              body={cat === 'saved' ? 'Tap the save button on a game, open or championship to keep it here.' : 'Try another day, or post a game and let golfers come to you.'}
-              action={cat === 'saved' || when !== 'upcoming' ? 'Show everything upcoming' : 'Post a game'}
+              body={cat === 'saved' ? 'Tap the save button on a game, open or championship to keep it here.' : 'Try another day, or host a game and let golfers come to you.'}
+              action={cat === 'saved' || when !== 'upcoming' ? 'Show everything upcoming' : 'Host a game'}
               onAction={() => (cat === 'saved' || when !== 'upcoming' ? (setCat('all'), setWhen('upcoming')) : router.push('/post'))}
             />
           ) : cat === 'all' ? (
             <>
-            {games.length === 0 ? (
+            {games.length === 0 && upcomingGames > 0 ? (
+              <View style={s.noGames}>
+                <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
+                  <View style={s.noGamesIcon}><Ionicons name="calendar-outline" size={20} color={colors.ink} /></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <T variant="subheading" accessibilityRole="header">{`No games ${EMPTY_WHEN[when]}`}</T>
+                    <T variant="small" color={colors.textMuted} style={{ marginTop: 2 }}>{upcomingGames === 1 ? 'There’s 1 game' : `There are ${upcomingGames} games`} coming up within {me.radiusMiles} miles of {me.location.name}. See them all, or host one for this time.</T>
+                  </View>
+                </Row>
+                <Button title="Show everything upcoming" size="md" onPress={() => setWhen('upcoming')} style={{ marginTop: space.md }} />
+                <Button title="Host a game" kind="ghost" icon="add" size="md" onPress={() => router.push('/post/game')} style={{ marginTop: space.sm }} />
+              </View>
+            ) : games.length === 0 ? (
               <View style={s.noGames}>
                 <Row gap={space.md} style={{ alignItems: 'flex-start' }}>
                   <View style={s.noGamesIcon}><Ionicons name="people-outline" size={20} color={colors.ink} /></View>
@@ -696,10 +710,7 @@ export default function Home() {
                   </View>
                 </Row>
                 <Button title="Host a game" icon="add" size="md" onPress={() => router.push('/post/game')} style={{ marginTop: space.md }} />
-                <Pressable onPress={wider ? widen : () => router.push('/profile/edit')} hitSlop={6} accessibilityRole="button" style={({ pressed }) => [s.noGamesLink, pressed && { opacity: 0.6 }]}>
-                  <T variant="smallStrong" color={colors.sageDeep}>{wider ? `Search within ${wider} miles` : 'Change your search radius'}</T>
-                  <Ionicons name="chevron-forward" size={12} color={colors.sageDeep} />
-                </Pressable>
+                <Button title={wider ? `Search within ${wider} miles` : 'Change your search radius'} kind="ghost" icon="navigate-outline" size="md" onPress={wider ? widen : () => router.push('/profile/edit')} style={{ marginTop: space.sm }} />
               </View>
             ) : null}
             {shelves.map((sh) =>
@@ -747,7 +758,7 @@ export default function Home() {
             </Pressable>
           ) : null}
 
-          {wider && cat !== 'saved' && !(cat === 'all' && games.length === 0) ? (
+          {wider && cat !== 'saved' && !(cat === 'all' && games.length === 0 && upcomingGames === 0) ? (
             <Pressable onPress={widen} style={({ pressed }) => [s.widen, pressed && ui.pressed]} accessibilityRole="button">
               <Ionicons name="navigate-outline" size={20} color={colors.text} />
               <View style={{ flex: 1 }}>
@@ -974,6 +985,5 @@ const s = StyleSheet.create({
   // in place of the Games near you shelf when there are none
   noGames: { marginTop: 28, padding: space.lg, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: hair, borderColor: hairline, ...shadowSoft },
   noGamesIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center' },
-  noGamesLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 44, marginTop: space.xs },
   mapPill: { flexDirection: 'row', alignItems: 'center', gap: 8, height: MAP_PILL_H, paddingHorizontal: 18, borderRadius: radius.pill, backgroundColor: colors.ink, shadowColor: '#0F1A14', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 5 },
 });

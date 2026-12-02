@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendButton } from '@/components/friend-button';
@@ -34,6 +34,8 @@ const shortClub = (name?: string) => name?.replace(/ Golf (Club|Course|Links)$/,
 
 export default function Friends() {
   const insets = useSafeAreaInsets();
+  // with large text, Accept and Decline stack so neither label is cut short
+  const stackReply = useWindowDimensions().fontScale > 1.2;
   const { state, me: profile, openDirect, addCloudGolfers } = useStore();
   const me = useNearMe(profile);
   const friends = useFriends();
@@ -208,10 +210,10 @@ export default function Friends() {
                           </Row>
                         </Pressable>
                         {r.note ? <T variant="body" style={s.note}>“{r.note}”</T> : null}
-                        <Row gap={space.sm} style={{ marginTop: space.md }}>
-                          <Button title="Accept" icon="checkmark" size="md" style={{ flex: 1 }} onPress={() => { acceptFriendRequest(g.id); haptic.success(); toast(`You and ${g.firstName} are now friends`, { icon: 'people' }); }} />
-                          <Button title="Decline" kind="ghost" size="md" style={{ flex: 1 }} onPress={() => { declineFriendRequest(g.id); toast('Request declined', { icon: 'close-circle-outline' }); }} />
-                        </Row>
+                        <View style={{ flexDirection: stackReply ? 'column' : 'row', gap: space.sm, marginTop: space.md }}>
+                          <Button title="Accept" size="md" style={stackReply ? undefined : { flex: 1 }} onPress={() => { acceptFriendRequest(g.id); haptic.success(); toast(`You and ${g.firstName} are now friends`, { icon: 'people' }); }} />
+                          <Button title="Decline" kind="ghost" size="md" style={stackReply ? undefined : { flex: 1 }} onPress={() => { declineFriendRequest(g.id); toast('Request declined', { icon: 'close-circle-outline' }); }} />
+                        </View>
                       </View>
                     );
                   })}

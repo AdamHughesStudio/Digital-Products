@@ -23,7 +23,7 @@ import { shareLink } from '@/lib/share';
 
 /**
  * One course at a club with more than one, e.g. the King's Course at Gleneagles: what it is, the
- * games on it, the club's other courses, and a quick way to post a game here.
+ * games on it, the club's other courses, and a quick way to host a game here.
  */
 export default function CoursePage() {
   const { club: clubId, slug } = useLocalSearchParams<{ club: string; slug: string }>();
@@ -93,7 +93,7 @@ export default function CoursePage() {
           {ranked ? <Top100Card entries={[ranked]} clubId={club.id} /> : null}
 
           <Button
-            title="Post a game on this course"
+            title="Host a game on this course"
             icon="add"
             style={{ marginTop: space.lg }}
             onPress={() => {
@@ -104,7 +104,7 @@ export default function CoursePage() {
 
           <SectionHeader title="Games on this course" />
           {games.length === 0 ? (
-            <T variant="body" color={colors.textMuted}>No games posted yet. Be the first to post a game on the {layout.name} and golfers nearby will see it.</T>
+            <T variant="body" color={colors.textMuted}>No games posted yet. Be the first to host a game on the {layout.name} and golfers nearby will see it.</T>
           ) : (
             games.map((g) => <GameCard key={g.id} game={g} compact />)
           )}

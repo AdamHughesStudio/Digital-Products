@@ -375,14 +375,17 @@ const avatarImages: Record<string, number> = {
 const avatarTints = ['#2C4A3A', '#3B5547', '#24352B', '#4A5A50', '#5B6E62'];
 
 export function Avatar({ golfer, size = 44, ring, online }: { golfer?: Golfer; size?: number; ring?: boolean; online?: boolean }) {
-  const src = golfer?.photoUri ? { uri: golfer.photoUri } : golfer?.avatar ? avatarImages[golfer.avatar] : undefined;
+  // a photo that fails to load falls back to the initials, never the browser's broken image icon
+  const [failed, setFailed] = useState<string | number | undefined>();
+  const key = golfer?.photoUri ?? (golfer?.avatar ? avatarImages[golfer.avatar] : undefined);
+  const src = key === undefined || key === failed ? undefined : typeof key === 'string' ? { uri: key } : key;
   const tint = golfer ? avatarTints[(golfer.firstName.charCodeAt(0) + golfer.lastName.length) % avatarTints.length] : colors.surfaceHigh;
   return (
     <View style={{ width: size, height: size }} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       {/* a faint edge keeps a pale photo from melting into the card behind it */}
       <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }, ring ? { borderWidth: 3, borderColor: colors.accent } : { borderWidth: hair, borderColor: hairline }]}>
         {src ? (
-          <Image source={src} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+          <Image source={src} style={{ width: '100%', height: '100%' }} contentFit="cover" onError={() => setFailed(key)} />
         ) : (
           <Text maxFontSizeMultiplier={1} style={{ fontFamily: fonts.bold, color: colors.white, fontSize: size * 0.36 }}>{golfer ? initials(golfer) : '?'}</Text>
         )}
@@ -453,13 +456,19 @@ export function LoadingScreen() {
 
 // ---------- empty state ----------
 
-export function EmptyState({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+/** An empty screen or list: what's missing, why, and up to two ways on, stacked full width, primary first */
+export function EmptyState({ icon, title, body, action, onAction, actionIcon, secondary, onSecondary, secondaryIcon }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void; actionIcon?: IconName; secondary?: string; onSecondary?: () => void; secondaryIcon?: IconName }) {
   return (
     <View style={styles.empty}>
       <Ionicons name={icon} size={28} color={colors.textFaint} style={styles.emptyIcon} />
       <T variant="subheading" style={{ textAlign: 'center' }}>{title}</T>
       <T variant="small" color={colors.textMuted} style={{ textAlign: 'center', maxWidth: 280 }}>{body}</T>
-      {action ? <Button title={action} onPress={onAction} size="md" style={{ marginTop: space.md, alignSelf: 'center', paddingHorizontal: 20 }} /> : null}
+      {action || secondary ? (
+        <View style={styles.emptyActions}>
+          {action ? <Button title={action} icon={actionIcon} onPress={onAction} size="md" /> : null}
+          {secondary ? <Button title={secondary} icon={secondaryIcon} kind="ghost" onPress={onSecondary} size="md" /> : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -613,6 +622,7 @@ export const styles = StyleSheet.create({
   extra: { backgroundColor: colors.surfaceRaised, borderWidth: 2, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 28, paddingHorizontal: space.lg },
   emptyIcon: { marginBottom: space.xs },
+  emptyActions: { alignSelf: 'stretch', gap: space.sm, marginTop: space.md },
   backdrop: { backgroundColor: 'rgba(15,26,20,0.45)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: radius.panel, borderTopRightRadius: radius.panel, paddingHorizontal: space.xl, paddingTop: space.sm },
   sheetHeader: { paddingBottom: space.md },

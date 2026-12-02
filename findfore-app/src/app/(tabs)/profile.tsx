@@ -81,17 +81,17 @@ export default function Profile() {
 
           <View style={{ marginTop: space.sm }}>
             {/* friends have their own section below, with a way to see them all */}
-            <Tile onPress={() => router.push('/season')} label="Calendar" detail={upcoming.length ? `${upcoming.length} coming up` : 'Nothing booked'} icon="calendar-outline" divider />
+            <Tile onPress={() => router.push('/season')} label="My season" detail={upcoming.length ? `${upcoming.length} coming up` : 'Nothing booked'} icon="calendar-outline" divider />
           </View>
 
-          <SectionHeader title="Upcoming games" action={upcoming.length ? 'Calendar' : undefined} onAction={() => router.push('/season')} />
+          <SectionHeader title="Upcoming games" action={upcoming.length ? 'My season' : undefined} onAction={() => router.push('/season')} />
           {upcoming.length === 0 ? (
-            <T variant="body" color={colors.textMuted}>Nothing booked yet. Find a game on Home or post your own.</T>
+            <T variant="body" color={colors.textMuted}>Nothing booked yet. Find a game on Home or host your own.</T>
           ) : (
             upcoming.map((g) => <GameCard key={g.id} game={g} compact />)
           )}
 
-          <SectionHeader title="Friends" action="See all" onAction={() => router.push('/friends')} />
+          <SectionHeader title="Friends" action={saved.length ? 'See all' : undefined} onAction={() => router.push('/friends')} />
           {saved.length === 0 ? (
             <T variant="body" color={colors.textMuted}>Add golfers you’ve played with as friends and they’ll appear here, ready to invite again.</T>
           ) : (
@@ -122,7 +122,7 @@ export default function Profile() {
           <View style={ui.panel}>
             <SettingRow icon="person-add-outline" label="Invite friends to PlusFore" value={`Share your link, ${SITE_HOST}/u/${me.username}`} onPress={invite} />
             <SettingRow divider icon="navigate-outline" label="Location and radius" value={`${me.location.name}, ${me.radiusMiles} miles`} onPress={() => router.push('/profile/edit')} />
-            <SettingRow icon="eye-outline" label="Privacy" value="What golfers see, location, analytics and adverts" onPress={() => router.push('/settings/privacy' as never)} divider />
+            <SettingRow icon="eye-outline" label="Privacy" value="What golfers see and location" onPress={() => router.push('/settings/privacy' as never)} divider />
             {ALERTS_LIVE ? (
               <SettingRow icon="mail-unread-outline" label="Event alerts" value={alerts.length ? `${alerts.length} alert${alerts.length === 1 ? '' : 's'} emailing you new events` : 'Get emailed when new events match a search'} onPress={() => setAlertsOpen(true)} divider />
             ) : null}

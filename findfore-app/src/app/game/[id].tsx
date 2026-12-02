@@ -347,12 +347,13 @@ function Footer({ isHost, past, full, mine, inChat, onJoin, onChat, onLeave }: {
       <View style={{ gap: space.sm }}>
       <Row gap={space.sm}>
         {!isHost ? (
-          <View style={[s.status, { flex: 1 }]}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.white} />
-            <T variant="bodyStrong" color={colors.onInk}>{past ? 'You played' : 'You’re in'}</T>
+          // a status, not a button: drawn in the quiet outlined style so Group chat is the one action
+          <View style={[s.status, s.statusQuiet, { flex: 1 }]}>
+            <Ionicons name="checkmark-circle" size={20} color={colors.sageDeep} />
+            <T variant="bodyStrong" numberOfLines={1}>{past ? 'You played' : 'You’re in'}</T>
           </View>
         ) : null}
-        {inChat ? <Button title="Group chat" icon="chatbubble-ellipses" onPress={onChat} style={{ flex: 1 }} /> : <View style={[s.status, { flex: 1 }]}><T variant="small" color={colors.onInkMuted}>Chat opens when someone joins</T></View>}
+        {inChat ? <Button title="Group chat" icon="chatbubble-ellipses" onPress={onChat} style={{ flex: 1 }} /> : <View style={[s.status, s.statusQuiet, { flex: 1 }]}><T variant="small" color={colors.textMuted}>Chat opens when someone joins</T></View>}
       </Row>
       {!isHost && !past ? (
         <Pressable onPress={onLeave} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
@@ -521,4 +522,5 @@ const s = StyleSheet.create({
   // stands for an empty seat in the game
   openSpace: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.mist, alignItems: 'center', justifyContent: 'center' },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, backgroundColor: colors.ink, borderRadius: radius.md, paddingHorizontal: 16 },
+  statusQuiet: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
 });

@@ -275,7 +275,7 @@ export default function MapScreen() {
           ) : layer === 'events' ? (
             <EmptyState icon="map-outline" title="No opens in this area" body="Try another date, or move the map to look further afield." />
           ) : (
-            <EmptyState icon="map-outline" title="No games in this area" body="Move the map, try another date, or post your own game." action="Post a game" onAction={() => router.push('/post/game')} />
+            <EmptyState icon="map-outline" title="No games in this area" body="Move the map, try another date, or host your own game." action="Host a game" onAction={() => router.push('/post/game')} />
           )
         ) : (
           <ScrollView ref={list} scrollEnabled={snap !== 'peek'} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: (snap === 'full' ? mapPillClear : snaps[snap] + 120) }}>

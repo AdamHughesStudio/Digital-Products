@@ -5,6 +5,7 @@ import { Animated, Easing, Linking, PanResponder, Platform, Pressable, ScrollVie
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useNavHeight } from './bottom-nav';
 import { useToast } from './toast';
 import { Button, EmptyState, Row, Screen, Sheet, T, TopBar, styles as ui } from './ui';
 import { colors, fonts, hair, hairline, radius, shadow, shadowSoft, space } from '@/constants/theme';
@@ -61,6 +62,8 @@ type View_ = 'month' | 'list';
  */
 export function SeasonView({ asTab }: { asTab?: boolean }) {
   const insets = useSafeAreaInsets();
+  // the tab bar floats over the page: leave at least its height, and some, below the last row
+  const navHeight = useNavHeight();
   const { state } = useStore();
   const toast = useToast();
   const [googleOpen, setGoogleOpen] = useState(false);
@@ -182,7 +185,7 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
   return (
     <View style={ui.screen}>
       {asTab ? null : <TopBar title="My season" />}
-      <Screen style={asTab ? { paddingTop: insets.top + 8, paddingBottom: 130 } : undefined}>
+      <Screen style={asTab ? { paddingTop: insets.top + 8, paddingBottom: Math.max(130, navHeight + space.xxl) } : undefined}>
         {asTab ? (
           <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
             <T variant="display" accessibilityRole="header">My season</T>
@@ -233,8 +236,7 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
 
             <Legend />
 
-            {syncRow}
-
+            {/* the chosen day sits straight under the grid, so it shows without scrolling */}
             <T variant="subheading" style={{ marginTop: space.xl, marginBottom: space.md }}>{longDate(selected)}</T>
             {selectedItems.length === 0 ? (
               <View>
@@ -249,6 +251,9 @@ export function SeasonView({ asTab }: { asTab?: boolean }) {
             ) : (
               selectedItems.map((it) => <Row_ key={it.id} item={it} />)
             )}
+
+            {syncRow}
+
           </>
         ) : upcoming.length === 0 ? (
           <EmptyState icon="calendar-outline" title="Your season starts here" body="Games you join and competitions you save will appear here." action="Find competitions" onAction={() => router.navigate(`/?cat=competitions&filters=${Date.now()}` as never)} />
@@ -311,7 +316,12 @@ function MonthStrip({ months, month, onPick }: { months: Date[]; month: Date; on
         const newYear = i > 0 && m.getMonth() === 0;
         return (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} onLayout={(e) => (xs.current[i] = e.nativeEvent.layout.x)}>
-            {newYear ? <T variant="bodyStrong" color={colors.textMuted}>{m.getFullYear()}</T> : null}
+            {/* the year is a quiet divider between December and January, not another month */}
+            {newYear ? (
+              <View style={s.yearMark} accessible={false} importantForAccessibility="no-hide-descendants">
+                <T variant="caption" color={colors.textFaint} tabular>{m.getFullYear()}</T>
+              </View>
+            ) : null}
             <Pressable onPress={() => onPick(m)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${MONTHS[m.getMonth()]} ${m.getFullYear()}`} style={({ pressed }) => [s.monthPill, on && s.monthPillOn, pressed && ui.pressed]}>
               <T variant={on ? 'bodyStrong' : 'body'} color={on ? colors.text : colors.textMuted}>{MONTHS[m.getMonth()].slice(0, 3)}</T>
             </Pressable>
@@ -424,6 +434,7 @@ const s = StyleSheet.create({
   // months as words, with a rule under the one on show
   monthPill: { height: 40, justifyContent: 'center', paddingHorizontal: 10, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   monthPillOn: { borderBottomColor: colors.sageDeep },
+  yearMark: { height: 24, justifyContent: 'center', paddingLeft: space.sm, borderLeftWidth: hair, borderLeftColor: colors.borderStrong },
   // the grid runs edge to edge, like a calendar app
   grid: { marginHorizontal: -space.xl, overflow: 'hidden', backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   weekdays: { flexDirection: 'row', paddingVertical: 8 },

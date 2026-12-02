@@ -3,7 +3,7 @@ import { Animated, Platform, Pressable, StyleSheet, Switch, View } from 'react-n
 
 import { Chip, ChipRow, Row, T } from './ui';
 import { colors, radius, space } from '@/constants/theme';
-import { places } from '@/data/courses';
+import { placeGroups } from '@/data/courses';
 import type { Place } from '@/data/types';
 import { haptic } from '@/lib/haptics';
 
@@ -11,11 +11,18 @@ export const RADII = [5, 10, 15, 25, 50];
 
 export function PlacePicker({ value, onChange }: { value?: Place; onChange: (p: Place) => void }) {
   return (
-    <ChipRow>
-      {places.map((p) => (
-        <Chip key={p.name} label={p.name} selected={value?.name === p.name} onPress={() => onChange(p)} />
+    <View style={{ gap: space.md }}>
+      {placeGroups.map((g) => (
+        <View key={g.country} style={{ gap: space.sm }}>
+          <T variant="label" color={colors.textMuted} accessibilityRole="header">{g.country}</T>
+          <ChipRow>
+            {g.places.map((p) => (
+              <Chip key={p.name} label={p.name} selected={value?.name === p.name} onPress={() => onChange(p)} />
+            ))}
+          </ChipRow>
+        </View>
       ))}
-    </ChipRow>
+    </View>
   );
 }
 

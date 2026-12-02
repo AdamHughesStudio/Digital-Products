@@ -31,8 +31,8 @@ export function InviteToGameSheet({ golfer, visible, onClose }: { golfer: Golfer
         </>
       ) : mine.length === 0 ? (
         <>
-          <T variant="body" color={colors.textMuted}>You don’t have an open game right now. Post one, then invite {golfer.firstName} from it.</T>
-          <Button title="Post a game" style={{ marginTop: space.xl }} onPress={() => { close(); router.push('/post/game'); }} />
+          <T variant="body" color={colors.textMuted}>You don’t have an open game right now. Host one, then invite {golfer.firstName} from it.</T>
+          <Button title="Host a game" style={{ marginTop: space.xl }} onPress={() => { close(); router.push('/post/game'); }} />
         </>
       ) : (
         mine.map((x) => {

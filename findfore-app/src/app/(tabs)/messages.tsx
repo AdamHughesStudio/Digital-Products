@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SwipeRow } from '@/components/swipe-row';
 import { useToast } from '@/components/toast';
-import { Avatar, Button, Row, T, styles as ui } from '@/components/ui';
+import { Avatar, Button, EmptyState, Row, T, styles as ui } from '@/components/ui';
 import { colors, fonts, hair, radius, space } from '@/constants/theme';
 import { courseById, gameCourseName } from '@/data/courses';
 import { useRequestActions } from '@/lib/actions';
@@ -50,15 +50,17 @@ export default function Messages() {
 
           {empty ? (
             // every friend row has a message button, so say so here as well as requesting a game
-            <View style={ui.empty}>
-              <Ionicons name="chatbubbles-outline" size={28} color={colors.textFaint} style={ui.emptyIcon} />
-              <T variant="subheading" style={{ textAlign: 'center' }}>No messages yet</T>
-              <T variant="small" color={colors.textMuted} style={{ textAlign: 'center', maxWidth: 280 }}>Message a friend or request a game, and your chats will show up here.</T>
-              <Row gap={space.sm} style={{ marginTop: space.md, flexWrap: 'wrap', justifyContent: 'center' }}>
-                <Button title="Message a friend" icon="people-outline" size="md" onPress={() => router.push('/friends')} />
-                <Button title="Find a game" kind="ghost" size="md" onPress={() => router.push('/')} />
-              </Row>
-            </View>
+            <EmptyState
+              icon="chatbubbles-outline"
+              title="No messages yet"
+              body="Message a friend or request a game, and your chats will show up here."
+              action="Message a friend"
+              actionIcon="people-outline"
+              onAction={() => router.push('/friends')}
+              secondary="Find a game near you"
+              secondaryIcon="golf-outline"
+              onSecondary={() => router.push('/')}
+            />
           ) : null}
 
           {pending.length > 0 ? (

@@ -165,7 +165,7 @@ export default function ClubPage() {
                 {members.length ? `${members.map((m) => m.firstName).join(' and ')} ${members.length === 1 ? 'is a member' : 'are members'} here. Say hello and ask about a guest game.` : 'Members who post a guest tee time will show here. Ask to be told when one does.'}
               </T>
               <Button
-                title={isMine ? 'Post a guest game here' : me ? 'Tell me when one is posted' : 'Join to hear when one is posted'}
+                title={isMine ? 'Host a guest game here' : me ? 'Tell me when one is posted' : 'Join to hear when one is posted'}
                 kind="dark"
                 size="md"
                 icon={isMine ? 'add' : 'notifications-outline'}
@@ -179,7 +179,7 @@ export default function ClubPage() {
               />
             </View>
           ) : (
-            games.map((g) => <GameCard key={g.id} game={g} compact />)
+            games.map((g) => <GameCard key={g.id} game={g} compact atClub />)
           )}
 
           <SectionHeader title="Open competitions" />

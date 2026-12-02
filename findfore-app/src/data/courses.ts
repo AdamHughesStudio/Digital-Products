@@ -287,21 +287,85 @@ export async function loadClubs() {
   }
 }
 
-// Places golfers can choose as their base. A full build would use device location and a places search.
-export const places: Place[] = [
-  { name: 'Glasgow', lat: 55.8642, lng: -4.2518 },
-  { name: 'Edinburgh', lat: 55.9533, lng: -3.1883 },
-  { name: 'Ayr', lat: 55.4586, lng: -4.6292 },
-  { name: 'Troon', lat: 55.5436, lng: -4.6607 },
-  { name: 'Stirling', lat: 56.1165, lng: -3.9369 },
-  { name: 'Perth', lat: 56.3950, lng: -3.4308 },
-  { name: 'St Andrews', lat: 56.3398, lng: -2.7967 },
-  { name: 'Dundee', lat: 56.4620, lng: -2.9707 },
-  { name: 'Aberdeen', lat: 57.1497, lng: -2.0943 },
-  { name: 'Inverness', lat: 57.4778, lng: -4.2247 },
-  { name: 'Newcastle', lat: 54.9783, lng: -1.6178 },
-  { name: 'Leeds', lat: 53.8008, lng: -1.5491 },
-  { name: 'Manchester', lat: 53.4808, lng: -2.2426 },
-  { name: 'Liverpool', lat: 53.4084, lng: -2.9916 },
-  { name: 'London', lat: 51.5072, lng: -0.1276 },
+// Places golfers can choose as their base, grouped by country for the picker. A full build would
+// use device location and a places search. Glasgow stays first: it is the default on sign up.
+export const placeGroups: { country: string; places: Place[] }[] = [
+  {
+    country: 'Scotland',
+    places: [
+      { name: 'Glasgow', lat: 55.8642, lng: -4.2518 },
+      { name: 'Edinburgh', lat: 55.9533, lng: -3.1883 },
+      { name: 'Ayr', lat: 55.4586, lng: -4.6292 },
+      { name: 'Troon', lat: 55.5436, lng: -4.6607 },
+      { name: 'Stirling', lat: 56.1165, lng: -3.9369 },
+      { name: 'Perth', lat: 56.3950, lng: -3.4308 },
+      { name: 'St Andrews', lat: 56.3398, lng: -2.7967 },
+      { name: 'Dundee', lat: 56.4620, lng: -2.9707 },
+      { name: 'Aberdeen', lat: 57.1497, lng: -2.0943 },
+      { name: 'Inverness', lat: 57.4778, lng: -4.2247 },
+    ],
+  },
+  {
+    country: 'England',
+    places: [
+      { name: 'Birmingham', lat: 52.4862, lng: -1.8904 },
+      { name: 'Brighton', lat: 50.8225, lng: -0.1372 },
+      { name: 'Bristol', lat: 51.4545, lng: -2.5879 },
+      { name: 'Cambridge', lat: 52.2053, lng: 0.1218 },
+      { name: 'Carlisle', lat: 54.8925, lng: -2.9329 },
+      { name: 'Exeter', lat: 50.7184, lng: -3.5339 },
+      { name: 'Hull', lat: 53.7676, lng: -0.3274 },
+      { name: 'Leeds', lat: 53.8008, lng: -1.5491 },
+      { name: 'Leicester', lat: 52.6369, lng: -1.1398 },
+      { name: 'Liverpool', lat: 53.4084, lng: -2.9916 },
+      { name: 'London', lat: 51.5072, lng: -0.1276 },
+      { name: 'Manchester', lat: 53.4808, lng: -2.2426 },
+      { name: 'Newcastle', lat: 54.9783, lng: -1.6178 },
+      { name: 'Norwich', lat: 52.6309, lng: 1.2974 },
+      { name: 'Nottingham', lat: 52.9548, lng: -1.1581 },
+      { name: 'Oxford', lat: 51.7520, lng: -1.2577 },
+      { name: 'Plymouth', lat: 50.3755, lng: -4.1427 },
+      { name: 'Sheffield', lat: 53.3811, lng: -1.4701 },
+      { name: 'Southampton', lat: 50.9097, lng: -1.4044 },
+      { name: 'York', lat: 53.9600, lng: -1.0873 },
+    ],
+  },
+  {
+    country: 'Wales',
+    places: [
+      { name: 'Cardiff', lat: 51.4816, lng: -3.1791 },
+      { name: 'Swansea', lat: 51.6214, lng: -3.9436 },
+      { name: 'Newport', lat: 51.5842, lng: -2.9977 },
+      { name: 'Wrexham', lat: 53.0466, lng: -2.9925 },
+      { name: 'Aberystwyth', lat: 52.4153, lng: -4.0829 },
+      { name: 'Llandudno', lat: 53.3241, lng: -3.8276 },
+    ],
+  },
+  {
+    country: 'Northern Ireland',
+    places: [
+      { name: 'Belfast', lat: 54.5973, lng: -5.9301 },
+      { name: 'Derry~Londonderry', lat: 54.9966, lng: -7.3086 },
+      { name: 'Portrush', lat: 55.2041, lng: -6.6527 },
+      { name: 'Newry', lat: 54.1751, lng: -6.3402 },
+      { name: 'Enniskillen', lat: 54.3438, lng: -7.6315 },
+    ],
+  },
+  {
+    country: 'Ireland',
+    places: [
+      { name: 'Dublin', lat: 53.3498, lng: -6.2603 },
+      { name: 'Cork', lat: 51.8985, lng: -8.4756 },
+      { name: 'Galway', lat: 53.2707, lng: -9.0568 },
+      { name: 'Limerick', lat: 52.6638, lng: -8.6267 },
+      { name: 'Waterford', lat: 52.2593, lng: -7.1101 },
+      { name: 'Kilkenny', lat: 52.6541, lng: -7.2448 },
+      { name: 'Killarney', lat: 52.0599, lng: -9.5044 },
+      { name: 'Sligo', lat: 54.2766, lng: -8.4761 },
+      { name: 'Athlone', lat: 53.4239, lng: -7.9407 },
+      { name: 'Wexford', lat: 52.3369, lng: -6.4633 },
+    ],
+  },
 ];
+
+export const places: Place[] = placeGroups.flatMap((g) => g.places);

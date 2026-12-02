@@ -53,7 +53,7 @@ export default function ChampionshipProfile() {
   const timeline: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string; done: boolean }[] = [
     ...(e.opensIn !== undefined
       ? [{ icon: 'lock-open-outline' as const, label: 'Entry opens', value: e.opensIn <= 0 ? 'Open now' : shortDate(addDays(e.opensIn)), done: e.opensIn <= 0 }]
-      : [{ icon: 'lock-open-outline' as const, label: 'Entry', value: `Dates from ${assoc.short === 'Ireland' ? 'Golf Ireland' : assoc.name}`, done: false }]),
+      : [{ icon: 'lock-open-outline' as const, label: 'Entry dates', value: `To come from ${assoc.short === 'Ireland' ? 'Golf Ireland' : assoc.name}`, done: false }]),
     ...(e.closesIn !== undefined ? [{ icon: 'time-outline' as const, label: 'Entry closes', value: shortDate(addDays(e.closesIn)), done: false }] : []),
     { icon: 'flag-outline', label: 'Played', value: dates, done: false },
   ];

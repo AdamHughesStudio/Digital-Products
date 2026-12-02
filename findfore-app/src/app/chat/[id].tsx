@@ -179,9 +179,9 @@ export default function Chat() {
     setReplyTo(null);
   };
 
-  // one tap replies for the things golfers say most
+  // one tap replies for the things golfers say most; a direct chat's openers only until it has started
   const quick = !game
-    ? ['Hi! Fancy a game soon?', 'When are you free?', 'Where do you usually play?']
+    ? msgs.length === 0 ? ['Hi! Fancy a game soon?', 'When are you free?', 'Where do you usually play?'] : []
     : game.cancelled
       ? ['No worries, another time', 'Fancy rearranging?']
       : isPast(game)
@@ -304,7 +304,7 @@ export default function Chat() {
               </ScrollView>
             ) : null}
             {/* suggestions make way for the conversation while you're typing */}
-            {!text && !typingNow && !replyTo ? (
+            {!text && !typingNow && !replyTo && quick.length > 0 ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm, paddingBottom: space.sm }}>
                 {quick.map((q) => (
                   <Pressable key={q} onPress={() => send(q)} style={({ pressed }) => [s.quick, pressed && ui.pressed]} accessibilityRole="button" accessibilityLabel={`Send: ${q}`}>

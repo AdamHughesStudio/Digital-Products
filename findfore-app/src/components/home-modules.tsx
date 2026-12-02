@@ -44,7 +44,8 @@ export function ClubArt({ course, big, small, style, plain }: { course?: Course;
   const [a, b] = TONES[seed % TONES.length];
   const cx = 220 + (seed % 120);
   const cy = 40 + ((seed >>> 4) % 60);
-  const name = (course?.name ?? 'Golf club').replace(/ Golf (Club|Course|Links)$/i, '');
+  // no venue known yet (a championship still to be placed): no label rather than a generic one
+  const name = course?.name.replace(/ Golf (Club|Course|Links)$/i, '');
   return (
     <View style={[StyleSheet.absoluteFill, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -56,7 +57,7 @@ export function ClubArt({ course, big, small, style, plain }: { course?: Course;
       {plain ? null : <View style={art.text}>
         {big ? <Text style={art.big} maxFontSizeMultiplier={1.2}>{big}</Text> : null}
         {small ? <Text style={art.small} maxFontSizeMultiplier={1.2}>{small}</Text> : null}
-        <Text style={art.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>{name}</Text>
+        {name ? <Text style={art.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>{name}</Text> : null}
       </View>}
     </View>
   );

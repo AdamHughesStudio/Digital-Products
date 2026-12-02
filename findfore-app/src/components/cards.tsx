@@ -155,8 +155,11 @@ export function Facts({ items, style }: { items: { value: string; label?: string
   );
 }
 
-/** A game as a row in a list: where, when, how many spaces and what it costs */
-export function GameCard({ game }: { game: Game; compact?: boolean }) {
+/**
+ * A game as a row in a list: where, when, how many spaces and what it costs. On a club's own page
+ * (`atClub`) the club goes without saying, so the row leads with the tee time and who's hosting.
+ */
+export function GameCard({ game, atClub }: { game: Game; compact?: boolean; atClub?: boolean }) {
   const { state, me } = useStore();
   const course = courseById(game.courseId);
   const left = spacesLeft(state, game);
@@ -166,7 +169,10 @@ export function GameCard({ game }: { game: Game; compact?: boolean }) {
   const isMine = game.hostId === 'me';
   const photo = ownPhoto(course);
   const eyebrow = gameEyebrow(game, { mine: isMine, full });
-  const where = [eyebrow, course?.town, miles !== undefined ? `${milesLabel(miles)} away` : ''].filter(Boolean).join(' · ');
+  const host = state.golfers[game.hostId];
+  const where = atClub
+    ? [gameEyebrow(game), game.layout].filter(Boolean).join(' · ')
+    : [eyebrow, course?.town, miles !== undefined ? `${milesLabel(miles)} away` : ''].filter(Boolean).join(' · ');
 
   return (
     <Pressable
@@ -184,9 +190,13 @@ export function GameCard({ game }: { game: Game; compact?: boolean }) {
         </View>
       )}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <T variant="subheading" numberOfLines={1}>{gameCourseName(game) ?? 'Golf course'}</T>
+        {atClub ? (
+          <T variant="subheading" tabular numberOfLines={1}>{relativeDay(date)} {formatTime(date)}</T>
+        ) : (
+          <T variant="subheading" numberOfLines={1}>{gameCourseName(game) ?? 'Golf course'}</T>
+        )}
         <T variant="small" tabular numberOfLines={1}>
-          {relativeDay(date)} {formatTime(date)}
+          {atClub ? (isMine ? 'Your game' : host ? `Hosted by ${host.firstName}` : 'Hosted game') : `${relativeDay(date)} ${formatTime(date)}`}
           <T variant="small" color={colors.textMuted}>
             {' · '}{full ? 'Full' : `${left} space${left === 1 ? '' : 's'}`}
             {' · '}{priceLabel(game.costPerGolfer)}

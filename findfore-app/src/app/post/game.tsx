@@ -23,11 +23,11 @@ const HCP: { label: string; value: HandicapPreference }[] = [
   { label: 'Under 28', value: { kind: 'max', max: 28 } },
 ];
 const STEPS = ['Where and when', 'Who and how much'];
-const POST_FAILED = 'Couldn’t post your game. Check your signal and try again.';
+const POST_FAILED = 'Couldn’t host your game. Check your signal and try again.';
 
 /** Posting a game in two short steps, with a review before it goes live */
 export default function PostGame() {
-  // club and course arrive from a course page's Post a game button
+  // club and course arrive from a course page's Host a game button
   const params = useLocalSearchParams<{ member?: string; edit?: string; club?: string; course?: string }>();
   const { me, state, postGame, updateGame } = useStore();
   // editing an existing game starts from its current details
@@ -148,7 +148,7 @@ export default function PostGame() {
 
   return (
     <View style={ui.screen}>
-      <TopBar title={editing ? 'Edit game' : 'Post a game'} onBack={back} />
+      <TopBar title={editing ? 'Edit game' : 'Host a game'} onBack={back} />
       <View style={[ui.contentWidth, ui.padded]}>
         <Progress step={step} />
       </View>
@@ -156,7 +156,7 @@ export default function PostGame() {
         footer={
           <Row gap={space.sm}>
             {step > 0 ? <Button title="Back" kind="ghost" onPress={back} style={{ flex: 1 }} /> : null}
-            <Button title={last ? (editing ? 'Save changes' : 'Post game') : 'Continue'} icon={last ? 'checkmark' : undefined} disabled={!stepOk} loading={last && posting} onPress={last ? submit : next} style={{ flex: 2 }} />
+            <Button title={last ? (editing ? 'Save changes' : 'Host this game') : 'Continue'} icon={last ? 'checkmark' : undefined} disabled={!stepOk} loading={last && posting} onPress={last ? submit : next} style={{ flex: 2 }} />
           </Row>
         }>
         <T variant="caption" color={colors.textMuted} style={{ marginTop: space.lg }}>Step {step + 1} of {STEPS.length}</T>
