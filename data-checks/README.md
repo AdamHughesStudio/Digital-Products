@@ -424,3 +424,13 @@ built on booking platforms, 26 unreachable (a retry gained nothing). 28 opens ad
 Woodside 2. A phone number for the professional was left out of Ulverston's notes. Carden Park was
 dropped: a link on its site redirected to Golf Manager, a booking platform, which is now on the
 blocked list. Title checks now treat en dashes and hyphens as the same.
+
+## Midlands opens, 3 December 2026
+
+Opens pass for 204 West and East Midlands clubs with no future opens: 157 homepages read (3 on a
+retry), 21 sites refused as built on booking platforms, 2 blocked by robots.txt. 12 opens added at
+Leominster (`midlands-opens-2026-12-03.csv`), each tagged "Open" with "2027" beside it on the club's
+opens page. Most other clubs haven't published 2027 dates yet (Beedles Lake and Alfreton say so),
+list only 2026 dates (Great Barr, Southwell, Brierley Forest, Cherwell Edge) or link their opens
+straight to a booking platform. Left to check by hand: Radcliffe-on-Trent's "Opens 2027" page,
+which builds its list with JavaScript. Serlby Park's site now redirects to a holiday company.
