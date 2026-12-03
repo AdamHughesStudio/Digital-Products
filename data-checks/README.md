@@ -2,7 +2,8 @@
 
 How PlusFore's club list (websites, hole counts, closed clubs) and English opens were filled in and
 kept honest. Photos have their own notes in `club-photos/README.md`, and the Scottish and Welsh
-opens in `competitions-poc/README.md`.
+opens in `competitions-poc/README.md`. The scripts for rerunning the opens second pass, retries and
+hole counts are in `tools/` (see `tools/README.md`).
 
 ## Ground rules
 

@@ -24,6 +24,8 @@ Record only what the page says. Never guess, fill in or tidy up.
 
 - `club_id`, `source_url`: from the top of the file.
 - `title` (text), `starts_on` (YYYY-MM-DD), `ends_on` (YYYY-MM-DD or null, for events over several days)
+- `weekday`: the weekday the page gives for the date, as written ("Thursday", "Thu"), or null. It is
+  checked against the date.
 - `start_time` (24 hour "08:00", or null)
 - `fee_gbp` (number or null) and `fee_basis` ("per person", "per pair", "per team", or null). If the
   page gives different prices for members and visitors, use the visitor price and mention both in
