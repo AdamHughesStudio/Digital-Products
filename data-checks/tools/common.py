@@ -39,6 +39,13 @@ BLOCKED = re.compile(
     r'|golfshake\.com|teeofftimes|golfnow\.|chronogolf\.|tee-?times\.|masterscoreboard|clubsystems'
     r'|/competition2?\.php|/opencomp\w*\.php|/memberbooking/|/visitorbooking/|/login\.php', re.I)
 
+# A club's own domain can be built on one of those platforms (DotGolf and IntelligentGolf run many
+# club sites). The first page from such a host shows it in its scripts, styles or credits: that page
+# is thrown away and the host is never asked again.
+PLATFORM_BUILT = re.compile(
+    rb'''(?:<script[^>]+src|<link[^>]+href|<img[^>]+src)\s*=\s*["'][^"']*(?:dotgolf|intelligentgolf|clubv1)\.[a-z.]+/'''
+    rb'|(?:powered by|website by|built by)[^<]{0,40}(?:dotgolf|intelligent ?golf|club ?v1)', re.I)
+
 
 # ---------------------------------------------------------------------------------------------
 # Work folder and Supabase
@@ -262,6 +269,7 @@ class Fetcher:
         self.index_path = os.path.join(self.pages, 'index.json')
         self.index = json.load(open(self.index_path)) if os.path.exists(self.index_path) else {}
         self.robots, self.robots_why = {}, {}
+        self.platform_hosts = set()  # club domains found to be built on a blocked platform
         self.lock = threading.Lock()
         self.host_locks = {}
 
@@ -339,6 +347,8 @@ class Fetcher:
             return 'refused_platform', {'reason': 'booking or listing platform, never fetched'}
         if not self.refresh and url in self.index:
             return 'ok', dict(self.index[url], reason='already saved in this work folder')
+        if host_of(url) in self.platform_hosts:
+            return 'refused_platform', {'reason': 'this club site is built on a booking platform, never fetched'}
         rules = self._robots(url)
         if rules is None:
             p = urllib.parse.urlparse(url)
@@ -371,6 +381,10 @@ class Fetcher:
                 fp = urllib.parse.urlparse(final)
                 if other is None or not robots_allows(other['rules'], fp.path or '/'):
                     return 'robots_blocked', {'reason': f'redirected to {host_of(final)}, whose robots.txt does not allow it'}
+            if PLATFORM_BUILT.search(body[:400000]):
+                with self.lock:
+                    self.platform_hosts.update({host_of(url), host_of(final)})
+                return 'refused_platform', {'reason': 'site is built on a booking platform (found in its page): page discarded, host not asked again'}
             return 'ok', self._save(url, final, status, ctype, body)
         return last
 

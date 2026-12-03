@@ -23,6 +23,9 @@ Run every script with `python3 -I`, from any folder. `--help` on each gives its 
   ClubV1, HowDidiDo, IntelligentGolf (including its pages on a club's own subdomain, such as
   `members.club.co.uk/competition2.php`), dotgolf, Golf Genius, Golf Empire and the others in
   `BLOCKED` in `common.py`. Add to that list; never take anything off it.
+- A club's own domain can itself be built on DotGolf, IntelligentGolf or ClubV1. The fetcher spots
+  this in the first page's scripts, styles or "website by" credit, throws that page away and never
+  asks the host again (`PLATFORM_BUILT` in `common.py`). Plain links out to a booking site are fine.
 - robots.txt is read first for every site and obeyed. No robots.txt (a 4xx answer) means no rules.
   If robots.txt answers with a server error, or the site doesn't answer at all, the site is skipped
   and the report says why.
