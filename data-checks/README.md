@@ -328,3 +328,22 @@ club's postcode. Held back: Knighton (old domain is now a betting site) and Pris
 refused our fetcher), both only on Wales Golf's list. To look at: Llandovery (probably the
 "Llandovery College" row), Usk Valley (plays at Celtic Manor), Castell Heights (Wales Golf calls it
 inactive), the two Tenby rows, and Llanymynech (an English address, missing from the table).
+
+## Republic of Ireland clubs, 3 December 2026
+
+Golf Ireland's club finder lists 295 clubs in the 26 Republic counties; 224 matched an active row.
+26 missing clubs were added with ids `gi-<Golf Ireland club id>` and source `golfireland`
+(`republic-clubs-2026-12-03.csv`): 22 confirmed on their own live sites (Achill, Ballybofey &
+Stranorlar, Boyle, Callan, Castlemartyr, Castlerosse, Ceann Sibeal, Claremorris, Crover House,
+Donegal, Dromoland Castle, Dunfanaghy, Edenderry, Glasson, Greenore, Gweedore, Highfield, Kilkee,
+Letterkenny, Seapoint, South Meath, Tipperary) and four whose live sites sit behind a bot check
+(Castlerea, Narin & Portnoo, New Forest, Newcastle West, whose listed phone looked a digit short so
+was left off). Locations are Golf Ireland's. Held back with no working website: Co. Meath, Cloughaneely,
+Maine Valley, Ballaghaderreen, East Cork and Otway (reported closed in 2019).
+
+Adare Manor Hotel & Golf Resort Ireland (osm-w283343615) was made active again: the 2 December
+duplicate sweep took it for Adare Manor Golf Club, but that is the separate members' club with its
+own course 1.2 km away (Golf Ireland lists both). Left to check: Clonlara (Golf Ireland's pin is on
+the inactive Landscape House row), Harbour Point (now at Water Rock, an inactive row), and renamed
+clubs Golf Ireland lists under another name (Athlone at Hodson Bay, Belmullet at Carne, Co. Louth at
+Baltray and others), which already have rows.
