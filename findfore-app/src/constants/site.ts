@@ -7,6 +7,12 @@ import { Platform } from 'react-native';
 export const SITE_HOST = 'getplusfore.app';
 export const SITE_URL = `https://${SITE_HOST}`;
 
+/**
+ * Where the web app lives. The website forwards links here, and the phone apps call its server
+ * routes. Change it with `python3 findfore/set-app-host.py <host>`, which also updates the website.
+ */
+export const APP_HOST = 'findfore-app.vercel.app';
+
 /** Where the app's own server routes live: the same site on the web, the live server on the apps */
-const API_HOST = 'https://findfore-app.vercel.app';
+const API_HOST = `https://${APP_HOST}`;
 export const apiUrl = (path: string) => (Platform.OS === 'web' ? path : `${API_HOST}${path}`);

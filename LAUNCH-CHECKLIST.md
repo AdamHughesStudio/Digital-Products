@@ -39,8 +39,10 @@ dashboards rather than the code:
 2. **You: the web app's address.** It's served at findfore-app.vercel.app, which people see in the
    address bar and in every link from the website. Vercel, findfore-app project, Settings, Domains:
    add **app.getplusfore.app** (getplusfore.app's DNS is already on Vercel, so it connects by itself).
-   Tell me when it shows as valid and I'll point the website's links, the phone apps and the database
-   at it, keeping the old address working. People signed in to the web app at the old address will
+   When it shows as valid, run `python3 findfore/set-app-host.py app.getplusfore.app` (or ask me to),
+   then commit and push. That points the website's links and the phone apps at the new address, and
+   forwards pages at the old address to it so existing links keep working. Also add the new address
+   under Supabase, Authentication, URL Configuration. People signed in to the web app at the old address will
    need to log in once on the new one. Optionally rename the Vercel projects too; nobody outside sees
    those names.
 
