@@ -347,3 +347,19 @@ own course 1.2 km away (Golf Ireland lists both). Left to check: Clonlara (Golf 
 the inactive Landscape House row), Harbour Point (now at Water Rock, an inactive row), and renamed
 clubs Golf Ireland lists under another name (Athlone at Hodson Bay, Belmullet at Carne, Co. Louth at
 Baltray and others), which already have rows.
+
+## Scottish clubs, 3 December 2026
+
+Scottish Golf's club finder (595 entries) was checked against the clubs table: 401 matched an active
+row and 164 are the same course under another name or members' clubs sharing a listed course (the
+several clubs at Carnoustie, St Andrews, Montrose and elsewhere). Eleven missing clubs were added
+with ids `sg-...` and source `scottishgolf` (`scotland-clubs-2026-12-03.csv`): Muirfield, Ballater,
+Dalmunzie, Fort William, Innellan, Muthill, Polkemmet and Powfoot confirmed on their own sites, and
+Gatehouse, Isle of Seil and Strathtay from a current Scottish Golf listing (their sites refused our
+fetcher, are on DotGolf, or show only a loading page). Muirfield's row matches the app's built-in
+Muirfield, which stands in for it. Hole counts only where the club says so (Ballater 18, Dalmunzie 9,
+Innellan 9). Left to check: Polmont Golf Club (Braes Golf Centre now runs on its site), Cabot
+Highlands' second course (Old Petty), Torrance Park (inactive, still on Scottish Golf's list), Caird
+Park and Camperdown in Dundee (not in the table; golfdundee.co.uk didn't answer) and Rhodes (North
+Berwick). Fort William, Muthill and Stewarton's own domains turned out to be built on DotGolf; six
+requests were made before this was noticed, and they're not fetched again.
