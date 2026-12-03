@@ -11,6 +11,8 @@ An open is held back (listed in added.csv with the reason) when:
   - the weekday the page gives does not match the date;
   - a year in the title differs from the date's year (clubs reuse last year's titles: check the page);
   - the title says "invitation" (invitation days need a member to invite you; check by hand);
+  - the title or notes say the date is provisional, TBC or not yet confirmed (only confirmed dates
+    are listed; a fee or tee time still to be confirmed is fine);
   - a value is not one PlusFore allows (format, gender, entry, fee basis, entry status);
   - the source is a booking platform, or the club is unknown or hidden;
   - with --work, the source page is saved but the title can't be found in its text;
@@ -40,6 +42,11 @@ ENTRIES = {'individual', 'pairs', 'teams'}
 BASES = {'per person', 'per pair', 'per team'}
 STATUSES = {'open', 'closing', 'full', 'waiting_list', 'ballot', 'closed', 'not_open'}
 DASH = re.compile('[\\u2013\\u2014]')  # en and em dashes
+# wording that means the date itself isn't fixed yet (a fee or tee time still to come is fine)
+UNCONFIRMED_DATE = re.compile(
+    r'(?<!capped )\bprovisional(ly)?\b(?!\s*(capped|cap|handicap))|(?<!registration )(?<!entry )(?<!closing )\bdate\s*(is\s*)?(tbc|tba|tbd|to be (confirmed|announced))'
+    r'|\bdate marked tbc|\bpencilled\b|\btentative\b|\bdate (to follow|not (yet )?confirmed)'
+    r'|\bsubject to (date )?confirmation\b', re.I)
 
 
 def make_id(o):
@@ -95,6 +102,9 @@ def problems(o, after, index, work):
         why.append(f"title says {'/'.join(sorted(years))} but the date is in {start.year}")
     if re.search(r'invitation', title, re.I):
         why.append('invitation day: only add if the page says visitors can enter without a member')
+    # PlusFore lists confirmed dates only
+    if UNCONFIRMED_DATE.search(title) or UNCONFIRMED_DATE.search(o.get('notes') or ''):
+        why.append('date not confirmed (provisional or TBC): only confirmed dates are listed')
     for k, allowed in (('format', FORMATS), ('entry', ENTRIES), ('fee_basis', BASES), ('entry_status', STATUSES)):
         if o.get(k) is not None and o[k] not in allowed:
             why.append(f'{k}={o[k]} not allowed')

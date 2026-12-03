@@ -5,7 +5,8 @@ Each file in `pages/` is one golf club's own opens page, as Markdown. The first 
 
 For every file you are given, list every open competition the page shows with a date from today
 onwards. An open competition is one visitors from other clubs can enter (opens, open days, open
-weeks, pro-ams, invitation days that take entries from anyone). Skip members-only events, social
+weeks, pro-ams, invitation days that take entries from anyone). Skip any open whose date the page calls provisional, TBC, pencilled in or not yet confirmed:
+PlusFore lists confirmed dates only (a fee or tee time still to come is fine). Skip members-only events, social
 events, results and past dates.
 
 ## The one rule that matters

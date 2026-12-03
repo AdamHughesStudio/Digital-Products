@@ -286,3 +286,13 @@ Hills), Knighton Heath's list (word for word Market Drayton's), rows with unclea
 invitation and qualifying events, events run by others, and lists only on booking systems (Matlock,
 Masham, Nelson, Vicars Cross). 107 homepages still didn't answer (Didsbury, Settle, Walmersley,
 Tynemouth, Warkworth and others).
+
+## Provisional dates taken down, 3 December 2026
+
+PlusFore lists confirmed dates only. Five upcoming opens whose date the club hadn't fixed were made
+inactive: Corhampton Pro Am (date provisional), Naunton Downs' Gents Seniors Pairs and Seniors Mixed
+Pairs (provisional dates), Harleyford's Tyrrell Hatton Junior Masters (date marked TBC) and Duff
+House Royal's Herring & White Fish Trades 4 Day (its page gives a weekday that doesn't match the
+date). Opens with only a fee, tee times or entry details still to come stay listed. `opens_build.py`
+now holds back any open whose title or notes say the date is provisional or TBC, and
+`EXTRACT-opens.md` tells extractors to skip them.
