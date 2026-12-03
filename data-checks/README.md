@@ -363,3 +363,15 @@ Highlands' second course (Old Petty), Torrance Park (inactive, still on Scottish
 Park and Camperdown in Dundee (not in the table; golfdundee.co.uk didn't answer) and Rhodes (North
 Berwick). Fort William, Muthill and Stewarton's own domains turned out to be built on DotGolf; six
 requests were made before this was noticed, and they're not fetched again.
+
+## Ireland opens, 3 December 2026
+
+First opens pass for Ireland: 353 clubs (266 Republic, 87 Northern Ireland) with a website and no
+future opens; 321 homepages read. Irish clubs list most opens on BRS and similar systems (47 clubs
+link only there, never fetched), so few come from the clubs' own pages. 27 opens added at three
+clubs (`ireland-opens-2026-12-03.csv`): Lee Valley's 18 Monday Open Singles (May to September 2027),
+Killeen Castle's 7 December opens (euro fees in the notes as written, booking links to its tee
+sheet system left off) and Portarlington's 2 Wednesday Open Singles. Held back: Corrstown's 10
+(shown through an IntelligentGolf widget), invitationals, members' prizes, Connemara's list with no
+year, and 2026 or 2025 lists (Mount Wolseley, Ballinascorney, Galgorm, Birr). MyClubAccount added to
+the blocked list. 32 sites unreachable. The 26 Republic clubs added today weren't in this run.
