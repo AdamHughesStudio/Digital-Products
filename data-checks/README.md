@@ -262,3 +262,13 @@ Manchester's Autumn Open (its weekday doesn't match the date), clubs with only p
 (Queensbury, Hebden Bridge, Barnsley, Kirkby Lonsdale), and Caldy and Royal Birkdale, whose dates
 are only on booking platforms. About 66 sites still can't be reached (Didsbury, Settle, Walmersley,
 Tynemouth, Hoylake, Warkworth and others): try again another day.
+
+## Scotland and Wales second pass, 3 December 2026
+
+503 active clubs in Scotland and Wales with a website and no future opens were run through the tools
+in `data-checks/tools`. 121 opens at 17 clubs were added, every weekday checked: Tain 17,
+Kirriemuir 16, Pitreavie 12, Kingussie 12 and 13 more clubs (`second-pass-scot-wales-2026-12-03.csv`).
+Held back: Torwoodlee (its page was last updated in November 2024), Covesea (the page date and the
+extracted date differ), weekday mismatches, invitation days, a football club's event, county
+championships and TBC dates. Arbroath's stale 2026 booking link was left off. About 20 Scottish
+clubs still only show 2026 lists, and 65 sites couldn't be reached: try again in the new year.
