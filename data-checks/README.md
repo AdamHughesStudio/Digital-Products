@@ -296,3 +296,7 @@ House Royal's Herring & White Fish Trades 4 Day (its page gives a weekday that d
 date). Opens with only a fee, tee times or entry details still to come stay listed. `opens_build.py`
 now holds back any open whose title or notes say the date is provisional or TBC, and
 `EXTRACT-opens.md` tells extractors to skip them.
+The app's national championships list also carried two provisional dates (English Men's Open
+Mid-Amateur at Blackmoor and English Men's Amateur at Sherwood Forest, from county unions' draft
+fixtures). The app now leaves out any championship marked provisional in `src/data/events.ts`, and
+migration 0047 took them out of the reminders table. Add them back once England Golf confirms them.

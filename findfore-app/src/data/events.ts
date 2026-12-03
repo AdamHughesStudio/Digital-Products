@@ -63,7 +63,9 @@ const dayFrom = (iso: string) => {
   return Math.round((new Date(y, m - 1, d).getTime() - startOfDay(new Date()).getTime()) / 86400000);
 };
 
-export const EVENTS: AmateurEvent[] = CHAMPIONSHIPS.map((c) => ({ id: c.id, association: c.association, title: c.title, venue: c.venue, playedIn: dayFrom(c.starts), days: c.days, provisional: c.provisional, entryUrl: c.entryUrl })).filter(
+// PlusFore lists confirmed dates only: a provisional championship stays here, ready, but isn't shown
+// until the association confirms it (then drop its provisional flag here and in the championships table)
+export const EVENTS: AmateurEvent[] = CHAMPIONSHIPS.filter((c) => !c.provisional).map((c) => ({ id: c.id, association: c.association, title: c.title, venue: c.venue, playedIn: dayFrom(c.starts), days: c.days, provisional: c.provisional, entryUrl: c.entryUrl })).filter(
   (e) => e.playedIn + e.days > 0,
 );
 
