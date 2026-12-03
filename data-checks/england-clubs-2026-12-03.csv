@@ -1,0 +1,241 @@
+status,id,name,town,postcode,website,evidence_url,note
+added,eg-3-hammers,3 Hammers Golf Complex,Wolverhampton,WV10 7PP,https://3hammers.co.uk/,https://3hammers.co.uk/,"par 3 course with driving range and adventure golf; site mentions an 18 hole par 3 course only in a review, so holes left blank"
+held back: England Golf listing only,,Allerthorpe Golf & Country Club,York,YO42 4RL,https://www.yourparks.co.uk/park/allerthorpe-golf-park-retreat,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=102169,"England Golf links to a yourparks.co.uk holiday park page, which failed TLS"
+added,eg-alnmouth-village,Alnmouth Village Golf Club,Alnmouth,NE66 2RZ,https://www.alnmouthvillage.golf/,https://www.alnmouthvillage.golf/,"the table has Alnmouth Golf Club (Foxton), a different club 1.4 km away"
+held back: England Golf listing only,,Beccles Golf Club,Beccles,NR34 9BX,http://www.club-noticeboard.co.uk/becclesgc/,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=100123,own pages on club-noticeboard.co.uk are blocked by robots.txt
+added,eg-belfairs,Belfairs Golf Club,Leigh-on-Sea,SS9 4LR,https://www.belfairsgolfclub.co.uk/,https://www.belfairsgolfclub.co.uk/,Southend On Sea Golf Club also plays here (see possible-duplicates)
+added,eg-belhus-park,Belhus Park Golf & Country Club,South Ockendon,RM15 4PX,https://impulseleisure.co.uk/golf/,https://impulseleisure.co.uk/golf/,"holes from the page title ""18 Hole Course in Essex"""
+added,eg-beverley-east-riding,Beverley & East Riding Golf Club,Beverley,HU17 8RG,https://beverleygolfclub.co.uk/,https://beverleygolfclub.co.uk/,
+added,eg-bowood,Bowood Hotel Spa & Golf Resort,Calne,SN11 9PQ,https://bowood.org/golf/,https://bowood.org/golf/,
+held back: England Golf listing only,,Brackenwood Golf Club,Prenton,CH43 6TS,https://www.facebook.com/BrackenwoodGolfClub,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=100212,"only a Facebook page is given (not fetched); council course on the Wirral, check it still operates; England Golf phone 079705543079 has too many digits, left blank"
+held back: England Golf listing only,,Bradley Park Golf Club,Huddersfield,HD2 1PZ,http://www.bradleyparkgolf.co.uk,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=100217,"website redirects to kal.org.uk/bpgc/overview/ (Kirklees Active Leisure), which served only a bot check"
+held back: England Golf listing only,,Castlefields Golf Club,Brighouse,HD6 3HL,http://www.castlefieldsgolfclub.co.uk,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=100348,"own site castlefieldsgolfclub.co.uk did not answer (connection reset, twice)"
+added,eg-chalgrave-manor,Chalgrave Manor Golf Club,Dunstable,LU5 6JN,https://chalgravegolf.co.uk/,https://chalgravegolf.co.uk/,
+added,eg-chatsworth,Chatsworth Golf Club,Bakewell,DE45 1PJ,https://www.chatsworthgolfclub.org/,https://www.chatsworthgolfclub.org/,
+held back: England Golf listing only,,Club Rhs Golf,Ipswich,IP9 2RT,https://www.Royalhospitalschool.org,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=102645,Royal Hospital School course; school site answered 403
+added,eg-colne-valley,Colne Valley Golf Club,Colchester,CO6 2LT,https://www.colnevalleygolfclub.co.uk/,https://www.colnevalleygolfclub.co.uk/,
+added,eg-crowlands-heath,Crowlands Heath Golf Club,Dagenham,RM8 1JX,http://www.crowlandsheath.co.uk,http://www.crowlandsheath.co.uk,"own site is a holding page giving the club name, email and phone only"
+added,eg-deanwood-park,Deanwood Park Golf Club,Newbury,RG20 8JP,https://www.deanwoodpark.co.uk/,https://www.deanwoodpark.co.uk/,"homepage is built on IntelligentGolf, so nothing further was fetched; the table has The Bunker Indoor Golf Simulator at the same site; phone from own site (England Golf has 0163548772)"
+added,eg-drayton-park,Drayton Park Golf Club,Tamworth,B78 3TN,https://www.draytonparkgc.co.uk/,https://www.draytonparkgc.co.uk/,Tamworth club; the table has a different Drayton Park Golf Club (Abingdon)
+held back: England Golf listing only,,Gosfield Lake Golf Club,Gosfield,CO9 1SE,,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=100703,England Golf gives the web address as gosfieldlakegolf.cub (typo); gosfieldlakegolf.club was refused by the fetcher as built on a booking platform
+added,eg-grove,Grove Golf Centre,Leominster,HR6 0LE,https://www.grovegolfandbowl.co.uk/,https://www.grovegolfandbowl.co.uk/,site says it has two 9 hole courses that can be played together as 18; shares postcode HR6 0LE with Leominster Golf Club but is a separate business (golf and bowling)
+added,eg-headlam-hall,Headlam Hall Golf Club,Darlington,DL2 3HA,https://www.headlamhall.co.uk/,https://www.headlamhall.co.uk/,hotel course
+added,eg-henlow,Henlow Golf Club,Henlow,SG16 6DN,https://henlowgolfclub.com/,https://henlowgolfclub.com/,inside RAF Henlow
+held back: England Golf listing only,,Hope Golf Club,Hope,S33 6RP,http://www.hopegolfclub.co.uk,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=101991,own site hopegolfclub.co.uk answered only with a captcha
+added,eg-kington,Kington Golf Club,Kington,HR5 3RE,https://www.kingtongolf.co.uk/,https://www.kingtongolf.co.uk/,
+held back: England Golf listing only,,Kingweston Golf Club,Kingweston,TA11 6AZ,http://www.millfieldenterprises.com/millfield-golf-society.php,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=100957,Millfield School course; the linked Millfield page answered 403
+added,eg-leominster,Leominster Golf Club,Leominster,HR6 0LE,https://www.leominstergolfclub.co.uk/,https://www.leominstergolfclub.co.uk/,"same postcode as Grove Golf Centre, a separate venue"
+held back: England Golf listing only,,Links Country Park Hotel & Golf Club,Cromer,NR27 9QH,http://www.club-noticeboard.co.uk/westrunton,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=101707,own pages on club-noticeboard.co.uk are blocked by robots.txt; check the hotel course still operates
+added,eg-llanymynech,Llanymynech Golf Club,Nr. Oswestry,SY10 8LB,https://llanymynechgc.co.uk/,https://llanymynechgc.co.uk/,English postcode; the village sits on the Wales border
+held back: England Golf listing only,,Moore Place Golf Club,Esher,KT10 8EJ,,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=101151,no website in the England Golf listing (placeholder address); check it still operates
+added,eg-pearl-lake,Pearl Lake Golf Course,Leominster,HR6 9NQ,https://www.discoverparks.co.uk,https://www.discoverparks.co.uk,holiday park course; England Golf lists it as Pearl Lake Holiday Park; evidence is the park operator's site
+held back: England Golf listing only,,Perivale Park Golf Club,London,W7 3BE,https://www.perivaleparkgolfclub.com/,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=101284,"own site perivaleparkgolfclub.com could not be reached through the proxy (twice); plays on the Perivale Park public course, which is not in the table"
+added,eg-pottergate,Pottergate Golf Club,Lincoln,LN4 1JA,https://www.pottergategolfclub.co.uk/,https://www.pottergategolfclub.co.uk/,
+added,eg-princes-risborough,Princes Risborough Golf Club,Aylesbury,HP27 9NX,https://princesrisboroughgolfclub.co.uk/,https://princesrisboroughgolfclub.co.uk/,
+added,eg-priors-hall,Priors Hall Golf Club,Weldon,NN17 3JH,https://phgc.org/,https://phgc.org/,
+added,eg-puckrup-hall,Puckrup Hall Hotel & Golf Club,Tewkesbury,GL20 6EL,https://www.puckruphallgolfclub.co.uk/,https://www.puckruphallgolfclub.co.uk/,
+added,eg-ross-on-wye,Ross-On-Wye Golf Club,Ross-on-Wye,HR9 7UT,https://www.therossonwyegolfclub.co.uk/,https://www.therossonwyegolfclub.co.uk/,site styles it The Ross on Wye Golf Club
+added,eg-searles,Searles Golf Club,Hunstanton,PE36 5BB,https://www.searles.co.uk/golf/,https://www.searles.co.uk/golf/,England Golf lists it as Searles Leisure Resort
+added,eg-silvermere,Silvermere Golf & Leisure Complex,Cobham,KT11 1EF,https://www.silvermere-golf.co.uk/,https://www.silvermere-golf.co.uk/,"England Golf coordinates sit 0.25 km from a table row for St George's Hill Golf Club, which looks misplaced"
+added,eg-stratford-park,Stratford Park Hotel & Golf Club,Stratford-upon-Avon,CV37 0QE,https://www.thestratfordpark.co.uk/,https://www.thestratfordpark.co.uk/,hotel course; the table's Stratford on Avon Golf Club is a different club 2.8 km away
+added,eg-sudbrook-moor,Sudbrook Moor Golf Club,Grantham,NG32 3AT,http://www.sudbrookmoor.co.uk,http://www.sudbrookmoor.co.uk,
+added,eg-sunningdale-heath,Sunningdale Heath Golf Club,Sunningdale,SL5 9RX,https://sunningdaleheath.com/,https://sunningdaleheath.com/,separate club from Sunningdale Golf Club
+added,eg-the-grove,The Grove,Watford,WD3 4TG,https://www.thegrove.co.uk/golf/,https://www.thegrove.co.uk/golf/,hotel resort course
+added,eg-west-midlands-solihull,West Midlands & Solihull Golf Club,Solihull,B92 0LB,https://www.westmidlandsgolfclub.co.uk/,https://www.westmidlandsgolfclub.co.uk/,site calls itself West Midlands Golf Club
+added,eg-wimbledon-common,Wimbledon Common Golf Club,Wimbledon,SW19 4UW,https://www.wcgc.co.uk,https://www.wcgc.co.uk,course on Wimbledon Common is shared with London Scottish Golf Club (see possible-duplicates)
+held back: England Golf listing only,,Windsor Great Park Golf Club,Windsor,SL4 2HT,,https://www.englandgolf.org/api/clubs/GetClubDetails?clubId=101928,no website in the England Golf listing; private estate course
+same course as an existing row,osm-w14305975,Aldridge Artisans Golf Club,Walsall,WS9 8JZ,,,Druids Heath Golf Club: artisans club; Walsall WS9 8JZ is Druids Heath (artisans.golf page unreachable)
+same course as an existing row,,Allerton Manor Golf Club,Liverpool,L18 3JT,,,: club at the Allerton municipal course (Liverpool Municipal South)
+same course as an existing row,,Alt Golf Club,Southport,PR9 0JS,,,: club at Southport Municipal
+same course as an existing row,osm-w102712791,Ashdown Golfers,Forest Row,RH18 5LR,,,"Royal Ashdown Forest Golf Club: Ashdown Golfers, plays at Royal Ashdown Forest (same postcode as Cantelupe Artisans)"
+same course as an existing row,,Beaconsfield Artisans,Beaconsfield,HP9 2UR,,,: artisans club at Beaconsfield Golf Club
+same course as an existing row,osm-r3883303,Blackpool Park Golf Club,Blackpool,FY3 8LS,,,"Stanley Park Golf Course: club at Stanley Park, Blackpool"
+same course as an existing row,osm-w42930616,Bletchley Golf Club,Milton Keynes,MK3 7RB,,,Windmill Hill Golf Centre: listed website is Windmill Hill Golf Centre
+same course as an existing row,osm-w207711011,Boscombe Ladies Golf Club,Bournemouth,BH8 9BY,,,"Queen's Park Golf Course: ladies club at Queen's Park, Bournemouth"
+same course as an existing row,,Brackenwood Ladies Golf Club,Bebington,CH63 2LY,,,: ladies club; listed website is Ellesmere Port Golf Club
+same course as an existing row,,Braeside Golf Club,Warlingham,CR6 9PE,,,": plays at Farleigh, 0.18 km away; own site failed TLS"
+same course as an existing row,,Bramshott Hill Golf Club,Southampton,SO45 5TB,,,: club at Dibden Golf Centre
+same course as an existing row,osm-w114971479,Brancaster Village Artisans Golf Club,King's Lynn,PE31 8AX,,,"Royal West Norfolk Golf Club: artisans club at Royal West Norfolk, Brancaster"
+same course as an existing row,osm-w25780256,Bridley Artisans Golf Club,Woking,GU22 0RA,,,Worplesdon Golf Club: Bridley Artisans; its listed website is Worplesdon Golf Club
+same course as an existing row,,Budleigh Salterton Artisans Golf Club,Budleigh Salterton,EX9 6DG,,,: artisans club at East Devon
+same course as an existing row,osm-w102712791,Cantelupe Artisans,Forest Row,RH18 5LR,,,Royal Ashdown Forest Golf Club: artisans club at Royal Ashdown Forest
+same course as an existing row,osm-w4236402,Chadwell Springs Golf Centre,Ware,SG12 9LE,,,Chadwell Springs Golf Club: only an inactive table row
+same course as an existing row,,Charminster Golf Club,Dorchester,DT2 9UQ,,,: same website as Wolfedale Golf Course
+same course as an existing row,,Charterhouse School Golf Club,Godalming,GU7 2DF,,,": Charterhouse School course, in the table as Halford Hewitt Golf Course"
+same course as an existing row,osm-w28671616,Corinthian Golf Club,Longfield,DA3 8LY,,,Fawkham Valley Golf Club: Corinthian 9 hole course is 0.11 km from the table's Fawkham Valley Golf Club; likely the same course
+same course as an existing row,,Cotswolds Club,Chipping Norton,OX7 5QH,,,: Cotswolds Club at the Chipping Norton Golf Club site; likely a renaming
+same course as an existing row,,Coulsdon Court Artisans Golf Club,Croydon,CR5 2LL,,,: artisans club at Coulsdon Manor / Coulsdon Court
+same course as an existing row,,Coulsdon Court Ladies Golf Club,Croydon,CR5 2LL,,,: ladies club at Coulsdon Manor / Coulsdon Court
+same course as an existing row,,Coulsdon Court Veterans Golf Club,Croydon,CR5 2LL,,,: veterans club at Coulsdon Manor / Coulsdon Court
+same course as an existing row,osm-r12769689,Easthampstead Golf Club,Wokingham,RG40 3DH,,,Downshire Golf Complex: club at Downshire Golf Complex
+same course as an existing row,osm-r12769689,Easthampstead Ladies Golf Club,Wokingham,RG40 3DH,,,Downshire Golf Complex: ladies club at Downshire Golf Complex
+same course as an existing row,osm-w617005324,Farnham Artisans Golf Club,Farnham,GU10 1PX,,,Farnham Golf Club: artisans club at Farnham Golf Club
+same course as an existing row,osm-w197139095,Farnham Park Golf Club,Slough,SL2 4PJ,,,"The South Buckinghamshire Golf Course: Farnham Park, Stoke Poges; now The South Buckinghamshire"
+same course as an existing row,osm-w179307558,Forest Artisans Golf Club,Ascot,SL5 8AY,,,Swinley Forest Golf Club: artisans club at Swinley Forest
+same course as an existing row,,Friends Of Charterhouse Golf Club,Godalming,GU7 2RS,,,: plays on the Charterhouse School course (Halford Hewitt Golf Course)
+same course as an existing row,,Golf At Goodwood,Chichester,PO18 0QB,,,: several-course venue; the table has The Park Course and The Downs Course
+same course as an existing row,,Grand National Golf Club,Liverpool,L9 5AS,,,: club at Aintree Golf Course
+same course as an existing row,osm-w30989307,Grange Park Artisans Golf Club,St Helens,WA10 3AD,,,"Grange Park Golf Club: artisans club at Grange Park, St Helens (England Golf map pin is misplaced)"
+same course as an existing row,osm-w26634395,Ham Manor Golf Club,Angmering,BN16 4JE,,,Ham Manor: only an inactive table row
+same course as an existing row,osm-w30450381,Harefield Place Golf Club,Uxbridge,UB10 8AQ,,,Uxbridge Golf Course: own site says Harefield Place Golf Club | Uxbridge Golf Course
+same course as an existing row,,Hollinwell Golf Club,Nottingham,NG17 7QR,,,: Hollinwell is Notts Golf Club
+same course as an existing row,,Hook Heath Artisans Golf Club,Woking,GU22 0JA,,,: artisans club at Hook Heath
+same course as an existing row,,Hooton Ladies Golf Club,Little Sutton,CH66 1QF,,,: ladies club 0.65 km from Ellesmere Port Golf Club; own site unreachable
+same course as an existing row,osm-r21113081,Horsham Golf,Horsham,RH13 0AX,,,"Denne Park Golf Course: Horsham Golf, 0.39 km from the table's Denne Park Golf Course; may be the same land"
+same course as an existing row,,Hoylake Ladies Golf Club,Wirral,CH49 5PF,,,: ladies club at Hoylake municipal course
+same course as an existing row,,Iford Golf Centre,Bournemouth,BH7 7ES,,,: Iford Golf Centre is the Christchurch Golf Club Bridge Course site
+same course as an existing row,osm-r4047638,Irby Golf Club,Wirral,CH47 4BG,,,Arrowe Park Golf Course: club at Arrowe Park (CH49 5LW; England Golf pin is near Hoylake)
+same course as an existing row,osm-w89808169,Kingsnorth Golf Club,Kingsnorth,TN26 1NJ,,,"Homelands Golf Centre: club at Homelands Golf Centre, Kingsnorth (same site)"
+same course as an existing row,,Kirkby Valley Golf Club,Liverpool,L32 4SS,,,": Kirkby Valley course, 0.57 km from the table's Liverpool Municipal North; likely the same course renamed"
+same course as an existing row,,Leaside Golf Club,Edmonton,N9 0AR,,,: club at Lee Valley course
+same course as an existing row,,Lion Artisan Golf Club,Woolacombe,EX34 7EH,,,: artisans club at Mortehoe and Woolacombe
+same course as an existing row,osm-w91903411,Littlestone Artisans Golf Club,New Romney,TN28 8RB,,,Littlestone Golf Club: artisans club at Littlestone
+same course as an existing row,osm-w91903411,Littlestone Warren Golf Club,New Romney,TN28 8RB,,,Littlestone Golf Club: second course at Littlestone; the table has one row
+same course as an existing row,,London Scottish Golf Club,London,SW19 5NQ,,,": shares the Wimbledon Common course with Wimbledon Common Golf Club (new, in missing.csv); own site https://www.londonscottishgolfclub.com/"
+same course as an existing row,,Mad Swans In The Mendips,Bristol,BS39 6TS,,,: Mad Swans in the Mendips at the Farrington Park site; likely a renaming
+same course as an existing row,,Messingham Grange Golf Club,Scunthorpe,DN17 3PP,,,": Messingham Grange, 0.45 km from the table's Lincolnshire Golf Academy (Grange Park, Messingham); own site gives 404"
+same course as an existing row,,Nene Park Golf Club,Peterborough,PE3 6SE,,,: club at Thorpe Wood
+same course as an existing row,,Park Golf Club,Southport,PR9 0JS,,,: club at Southport Municipal
+same course as an existing row,osm-w38319204,Redditch Kingfisher Golf Club,Redditch,B97 4PB,,,"Pitcheroak Golf Course: B97 4PB is the Pitcheroak course, inactive in the table; own site live"
+same course as an existing row,,Reigate Heath Artisans Golf Club,Reigate Heath,RH2 8QR,,,: artisans club at Reigate Heath
+same course as an existing row,,Royal Birkdale Artisans Golf Club,Southport,PR8 2LX,,,: artisans club at Royal Birkdale
+same course as an existing row,,Royal Cinque Ports Artisans,Deal,CT14 6RF,,,: artisans club at Royal Cinque Ports
+same course as an existing row,osm-w23198505,Royal Epping Forest Golf Club,Chingford,E4 7AZ,,,Chingford Golf Course: plays on the Chingford course
+same course as an existing row,osm-r18517840,Royal Household Golf Club,Windsor,SL4 1NJ,,,"Home Park Golf Course: Royal Household club, Home Park Windsor"
+same course as an existing row,,Royal Liverpool Village Play Artisans Golf Club,Wirral,CH47 4AL,,,: artisans club at Royal Liverpool
+same course as an existing row,osm-w4794012,Royal Mid Surrey Artisans Golf Club,Richmond,TW9 2SB,,,Royal Mid-Surrey Golf Club: artisans club at Royal Mid-Surrey
+same course as an existing row,,Rye Artisans Golf Club,Rye,TN31 7QS,,,: artisans club at Rye
+same course as an existing row,,Sandy Lodge Artisans Golf Club,ABBOTS LANGLEY,WD5 0DB,,,: artisans club at Sandy Lodge
+same course as an existing row,,Saunton Artisans Golf Club,Nr Braunton,EX33 1LG,,,: artisans club at Saunton
+same course as an existing row,osm-w967963258,Sevenoaks Town Golf Club,Sevenoaks,TN15 0HJ,,,Knole Park Golf Club: clubhouse at Knole Park (own site)
+same course as an existing row,,Southend On Sea Golf Club,Leigh-on-Sea,SS9 4LR,,,": shares the Belfairs course with Belfairs Golf Club (new, in missing.csv)"
+same course as an existing row,,Southport & Ainsdale Artisans Golf Club,Southport,PR8 3LJ,,,: artisans club at Southport and Ainsdale
+same course as an existing row,,Southsea Golf Club,Portsmouth,PO3 5JJ,,,: club at Great Salterns
+same course as an existing row,,Springfield Park Golf Club,Rochdale,OL11 4RE,,,": Springfield Park, Rochdale is the Marland course (0.36 km)"
+same course as an existing row,,St Georges Hill Artisans Golf Club,Weybridge,GU24 8BF,,,: artisans club at St George's Hill
+same course as an existing row,osm-w445674727,St Helens Golf Club,St Helens,WA9 5DE,,,Sherdley Park Golf Course: WA9 5DE is Sherdley Park; club website did not resolve
+same course as an existing row,,Stargolf,Cheltenham,GL53 9QU,,,: Star Golf is run by National Star at Ullenwood Manor
+same course as an existing row,osm-w140949642,Stowe Golf Club,Buckingham,MK18 5EH,,,"Home Park: Stowe course, in the table as Home Park (Dadford)"
+same course as an existing row,,Sundridge Artisans Golf Club,Bromley,BR1 3NE,,,: artisans club at Sundridge Park
+same course as an existing row,osm-r15410213,Sunningdale Artisans Golf Club,Ascot,SL5 9RR,,,Sunningdale Golf Club: artisans club at Sunningdale
+same course as an existing row,,Temple Artisans Golf Club,Maidenhead,SL6 5LH,,,: artisans club at Temple
+same course as an existing row,osm-w23618344,The Heron Golf Club,Brentwood,CM13 3LW,,,"South Essex Golf Centre: The Heron Country Club, Herongate (27 holes per its site), at the South Essex Golf Centre site: likely a renaming"
+same course as an existing row,osm-w1000808857,The Maidenhead Golf Club,Ascot,SL5 8LT,,,Mill Ride Golf & Country Club: Maidenhead Golf Club now at Mill Ride (England Golf address SL5 8LT)
+same course as an existing row,,The Royal St Georges Permit Holders Golf Club,Sandwich,CT13 9HN,,,: permit holders club at Royal St George's
+same course as an existing row,osm-r4047638,The Wirral Golf Academy,Birkenhead,CH47 4BG,,,Arrowe Park Golf Course: academy at Arrowe Park
+same course as an existing row,osm-w61723323,Triangle Artisans Golf Club,Lindfield,TN22 5AU,,,Lindfield Golf Course: Triangle Artisans; its listed website is Lindfield Golf Club
+same course as an existing row,,Verulam Artisans Golf Club,St. Albans,AL1 1JG,,,: artisans club at Verulam
+same course as an existing row,,Walton Heath Artisans Golf Club,Tadworth,KT20 7TP,,,: artisans club at Walton Heath
+same course as an existing row,,Warren Golf Club - Devon,Dawlish,EX7 0NF,,,: Dawlish Warren Golf Club
+same course as an existing row,,Warren Ladies Golf Club,Wallasey,CH45 0JA,,,": ladies club at The Warren, Wallasey"
+same course as an existing row,,Welbeck Manor Golf Club,Plymouth,PL7 5DF,,,: Welbeck Manor and Sparkwell
+same course as an existing row,osm-r4047638,Wellington Golf Club,Wirral,CH49 5LW,,,Arrowe Park Golf Course: club at Arrowe Park (CH49 5LW)
+same course as an existing row,osm-r4047638,West Hoyle Golf Club,Wirral,CH49 5LW,,,Arrowe Park Golf Course: club at Arrowe Park (CH49 5LW)
+same course as an existing row,osm-w25720491,West Lancashire Artisans Golf Club,Liverpool,L23 8SZ,,,The West Lancashire Golf Club: artisans club at West Lancashire
+same course as an existing row,,Whealdream Holidays & Leisure,Helston,TR13 0LR,,,: footgolf; Helston Golf Course at the same site is in the table
+same course as an existing row,osm-w4268580,White Lodge Golf Club,Richmond,SW15 3SA,,,Richmond Park Golf Course: plays at Richmond Park Golf Course (own site)
+same course as an existing row,,Windlemere Ladies Golf Club,Camberley,GU18 5QQ,,,: ladies club; its site does not name a course; nearest table club Pine Ridge
+same course as an existing row,osm-w402174824,Woolton Artisans Golf Club,Liverpool,L25 7TZ,,,Woolton Golf Club: artisans club at Woolton
+same course as an existing row,osm-w257415657,Wrangaton Golf Club,South Brent,TQ10 9HJ,,,Wrangaton Golf Course: only an inactive table row
+not a golf club or not confirmed,,1Iron Indoor Golf,Milton Keynes,MK12 6BP,,,indoor golf
+not a golf club or not confirmed,,A1 Golf Activity Centre,Arkley,EN5 3HW,,,driving range
+not a golf club or not confirmed,,Alderney Golf Club,Alderney,GY9 3YD,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Ashbrook Golf Zone,Whitchurch,SY13 4HE,,,driving range and coaching (own site)
+not a golf club or not confirmed,,Avry Academy + Clubhouse,Manchester,WA14 5QE,,,academy
+not a golf club or not confirmed,,Bay,Wirral,CH47 2EE,,,own site says coming soon
+not a golf club or not confirmed,,Birdie Bays Golf Studio,Shrewsbury,SY1 3TB,,,indoor studio
+not a golf club or not confirmed,,Bluebird Golf Centre,Preston,PR5 0UP,,,driving range and crazy golf (own site)
+not a golf club or not confirmed,,Body Swing Solution Indoor Studio,Radlett,WD7 9EW,,,indoor studio
+not a golf club or not confirmed,,Boxx Golf,Berkhamsted,HP4 2QB,,,indoor golf
+not a golf club or not confirmed,,Broadlands Golf,Wolverhampton,WV11 2RJ,,,driving range and coaching (own site)
+not a golf club or not confirmed,,Caddi Club - Chelsea,London,SW6 2FR,,,indoor
+not a golf club or not confirmed,,Caddi Club - Fulham,London,W6 9RU,,,indoor
+not a golf club or not confirmed,,Caddi Club - Waterloo,London,SE1 7PE,,,indoor
+not a golf club or not confirmed,,Cantley Park - Pitch & Putt,Doncaster,DN4 6HS,,,pitch and putt
+not a golf club or not confirmed,,Castletown Golf Club,Derbyhaven,IM9 1UA,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,CHIP GOLF STUDIO - Ketley,Telford,TF1 5JD,,,indoor studio
+not a golf club or not confirmed,,Club Champion Golf - Basingstoke,Basingstoke,RG24 9NP,,,club fitting
+not a golf club or not confirmed,,Club Champion Golf - Crawley,Crawley,RH10 9NH,,,club fitting
+not a golf club or not confirmed,,Comis At Mount Murray Golf Club,Santon,IM4 2HT,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,David Lloyd Club Hampton,Twickenham,TW2 5JD,,,health club
+not a golf club or not confirmed,,Douglas Golf Club,Douglas,IM2 1AE,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Drive In Golf,Derby,DE24 8AP,,,driving range
+not a golf club or not confirmed,,DRIVE IN GOLF - Burntwood,Burntwood,WS7 3XD,,,driving range
+not a golf club or not confirmed,,Fairway Fusion Golf Club,Leyland,PR25 3NE,,,simulators (own site)
+not a golf club or not confirmed,,Five Under Golf,Basingstoke,RG24  8UP,,,indoor
+not a golf club or not confirmed,,Fringe Golf,Sheffield,S2 4BF,,,indoor
+not a golf club or not confirmed,,Golf @ Woodhouse Grove,Bradford,BD10 0NR,,,school sports facility
+not a golf club or not confirmed,,Golf Gear Goods,Crewe,CW1 6FF,,,retailer
+not a golf club or not confirmed,,Golf Haven,Boston,PE21 7NY,,,own site unreachable; nature unclear
+not a golf club or not confirmed,,GolfQube,Cheltenham,GL51 9PX,,,indoor
+not a golf club or not confirmed,,Green Day Golf,Chester,CH4 8JQ,,,not a course by name; not checked
+not a golf club or not confirmed,,Greenside Golf,Cannock,WS11 0JF,,,simulator bar (own site)
+not a golf club or not confirmed,,Halo Golf Club,Hereford,HR4 9UD,,,listed site is a leisure operator homepage; no course evidence
+not a golf club or not confirmed,,Halwyn,Crantock,TR8 5TR,,,own site served only a bot check; nature unclear
+not a golf club or not confirmed,,Hastings Adventure Golf,Hastings,TN34 3AJ,,,adventure golf
+not a golf club or not confirmed,,Hayle Golf,Hayle,TR27 5JT,,,driving range with a 12 hole short course (own site); borderline
+not a golf club or not confirmed,,Hukd Golf,Bury,BL9 5AE,,,own site served only a bot check; nature unclear
+not a golf club or not confirmed,,Kick Point Golf Club,Barnstaple,EX31 4JL,,,no own website (listing links a magazine article); nature unclear
+not a golf club or not confirmed,,King Edward Bay Golf Club,Onchan,IM3 2JR,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,King George V Park,Mansfield,NG18 4JW,,,council homepage only; no course evidence
+not a golf club or not confirmed,,L'ancresse Golf Club,Guernsey,GY3 5BY,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,La Grande Mare Golf Club,Guernsey,GY5 7LL,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,La Moye Golf Club,Jersey,JE3 8GQ,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Les Mielles Golf & Country Club,Jersey,JE3 7FQ,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Les Ormes Golf Club,Jersey,JE3 8FL,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Little Links,Lytham St Annes,FY8 1LS,,,pitch and putt (own site)
+not a golf club or not confirmed,,London Hub,London,SW18 1SH,,,indoor pods
+not a golf club or not confirmed,,Manchester Golf Centre,Manchester,M24 4TH,,,driving range (listed site improvemygolf)
+not a golf club or not confirmed,,Ms Golf Academy,Bewdley,DY12 2UZ,,,golf academy
+not a golf club or not confirmed,,Need Golf Centre,Nantwich,CW5 6DJ,,,driving range (own site)
+not a golf club or not confirmed,,One Stop Golf,Hull,HU5 4JB,,,retailer
+not a golf club or not confirmed,,Ordnance Survey Golf Club,Stockbridge,SO20 6JF,,,society without its own course (own site lists outings)
+not a golf club or not confirmed,,Outtabounds,Nottingham,NG9 5BB,,,not a course by name; not checked
+not a golf club or not confirmed,,Paradise Island - Cheshire Oaks,Ellesmere Port,CH65 9HD,,,adventure golf
+not a golf club or not confirmed,,Paradise Island - Derby,Derby,DE1 2PP,,,adventure golf
+not a golf club or not confirmed,,Paradise Island - Sheffield,Sheffield,S9 2EP,,,adventure golf
+not a golf club or not confirmed,,Parkfield Golf,Crowborough,TN6 2XB,,,not checked; name suggests a non-course venue
+not a golf club or not confirmed,,Peel Golf Club,Peel,IM5 1BG,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Pivot Golf,Lincoln,LN6 3SE,,,indoor
+not a golf club or not confirmed,,Play In Golf,Cheadle Hulme,SK8 6RX,,,indoor
+not a golf club or not confirmed,,Pod Golf Milton Keynes,Milton Keynes,MK9 3XS,,,indoor pods
+not a golf club or not confirmed,,Port St Mary Golf Club,Port St Mary,IM9 5EJ,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Prairie Sports Village,Burnley,BB10 2FU,,,leisure operator homepage only; no course evidence
+not a golf club or not confirmed,,Ramsey Golf Club,Ramsey,IM8 1AA,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,RMH Golf,Thame,OX9 3GQ,,,indoor
+not a golf club or not confirmed,,Rowany Golf Club,Port Erin,IM9 6LN,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Royal Guernsey Golf Club,Guernsey,GY3 5BY,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Royal Jersey Golf Club,Jersey,JE3 9BD,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Scratch Wandsworth,London,SW18 1UP,,,indoor
+not a golf club or not confirmed,,Sim Pro Golf,Grimsby,DN36 4AW,,,simulator
+not a golf club or not confirmed,,Simlers,Wellingborough,NN29 7EX,,,simulator
+not a golf club or not confirmed,,SIMTEC GOLF - Kings Langley,Kings Langley,WD4 8GW,,,simulator
+not a golf club or not confirmed,,Skidby Lakes Golf Club,Cottingham,HU16 5SW,,,own site is a parked hosting page; may have closed
+not a golf club or not confirmed,,Skratch Golf,Birmingham,B3 1ER,,,indoor
+not a golf club or not confirmed,,St Clements Golf Club,Jersey,JE2 6PN,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,St Pierre Park Golf Club,Guernsey,GY1 1FD,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,Stage Golfing Society,Richmond,TW10 7AS,,,golfing society
+not a golf club or not confirmed,,Stonebridge Lake Driving Range,Coventry,CV7 7PL,,,driving range
+not a golf club or not confirmed,,Sunderland Golf Centre,Sunderland,SR5 1JT,,,driving range (own site)
+not a golf club or not confirmed,,Swings Golf Nottingham,Nottingham,NG2 3EX,,,indoor
+not a golf club or not confirmed,,Tee It Up,Bristol,BS39 7SU,,,not a course by name; not checked
+not a golf club or not confirmed,,TeeClub,Manchester,M50 3AX,,,indoor
+not a golf club or not confirmed,,Thames Valley Golf Club,Henley-on-Thames,RG9 4NR,,,society-style club without its own course (own site)
+not a golf club or not confirmed,,The Beeches Golf,Knutsford,WA16 8SE,,,driving range and adventure golf with a par 3 course (own site); borderline
+not a golf club or not confirmed,,The Bunkr Club,Barton-le-Clay,MK45 4RP,,,indoor
+not a golf club or not confirmed,,The Caddy Club,Plymouth,PL5 3LX,,,indoor
+not a golf club or not confirmed,,The Club - Wimbledon,Wimbledon,SW19 8ND,,,indoor (Caddi Club)
+not a golf club or not confirmed,,The Fairway Lounge,Ashton-under-Lyne,OL6 9AN,,,indoor
+not a golf club or not confirmed,,The Golf Lockup,Southport,PR8 1DQ,,,indoor
+not a golf club or not confirmed,,The Green,Truro,TR1 2UY,,,simulators (own site)
+not a golf club or not confirmed,,The Swing Lab,Andover,SP10 3SA,,,indoor studio
+not a golf club or not confirmed,,Topgolf Chigwell,Chigwell,IG7 6BX,,,Topgolf
+not a golf club or not confirmed,,Topgolf Surrey,Addlestone,KT15 2DW,,,Topgolf
+not a golf club or not confirmed,,Topgolf Watford,Watford,WD24 7AB,,,Topgolf
+not a golf club or not confirmed,,Torque Golf,Altrincham,WA14 5EW,,,indoor
+not a golf club or not confirmed,,True Performance Golf,Castle Donington,DE74 2ZB,,,indoor
+not a golf club or not confirmed,,Virtual Golf Hut,Kingswinford,DY6 0NB,,,indoor
+not a golf club or not confirmed,,Warwickshire Golf Sim,Stratford Upon Avon,CV37 7GZ,,,simulator
+not a golf club or not confirmed,,Wgc London,Wanstead,E11 2LW,,,own site unreachable; nature unclear
+not a golf club or not confirmed,,Wheatlands Golf Club,Jersey,JE3 7ED,,,"outside England (Isle of Man or Channel Islands), listed by England Golf"
+not a golf club or not confirmed,,York Academy Golf Club,York,YO32 9ST,,,driving range (listed site yorkgolfrange)

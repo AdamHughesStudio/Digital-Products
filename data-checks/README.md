@@ -370,8 +370,47 @@ First opens pass for Ireland: 353 clubs (266 Republic, 87 Northern Ireland) with
 future opens; 321 homepages read. Irish clubs list most opens on BRS and similar systems (47 clubs
 link only there, never fetched), so few come from the clubs' own pages. 27 opens added at three
 clubs (`ireland-opens-2026-12-03.csv`): Lee Valley's 18 Monday Open Singles (May to September 2027),
-Killeen Castle's 7 December opens (euro fees in the notes as written, booking links to its tee
-sheet system left off) and Portarlington's 2 Wednesday Open Singles. Held back: Corrstown's 10
+Killeen Castle's 7 December opens (euro fees in the notes as written, entry links to its tee
+sheet as the club gives them) and Portarlington's 2 Wednesday Open Singles. Held back: Corrstown's 10
 (shown through an IntelligentGolf widget), invitationals, members' prizes, Connemara's list with no
 year, and 2026 or 2025 lists (Mount Wolseley, Ballinascorney, Galgorm, Birr). MyClubAccount added to
 the blocked list. 32 sites unreachable. The 26 Republic clubs added today weren't in this run.
+
+## English clubs, 3 December 2026
+
+England Golf's club list (1,813 entries) was checked against the clubs table: about 1,570 matched an
+active row, 94 are the same course under another name, an artisans' club or a members' club at a
+listed course, and 103 are indoor centres, driving ranges or not confirmed as golf clubs. 32 missing
+clubs were added with ids `eg-...` and source `englandgolf` (`england-clubs-2026-12-03.csv`), each
+confirmed on its own site or a current listing, with hole counts only where the club says so.
+Thirteen are held back because only England Golf lists them (Allerthorpe, Beccles, Brackenwood,
+Bradley Park, Castlefields, Club Rhs, Gosfield Lake, Hope, Kingweston, Links Country Park, Moore
+Place, Perivale Park, Windsor Great Park). Ham Manor (`osm-w26634395`) was shown again: its own site
+describes its 18 hole Harry Colt course. Left to check: Chadwell Springs and Wrangaton (hidden, but
+England Golf still lists them), Reading Golf Club at its old Emmer Green site, Meon Valley named
+"Britannia Hotels" (`osm-w99002667`), and renamings (The Heron; Farnham Park to South Buckinghamshire;
+Maidenhead to Mill Ride). The 19 Isle of Man and Channel Islands clubs on the list were left out.
+
+## South East, London and East opens, 3 December 2026
+
+Opens pass for 459 clubs in the South East, London and the East of England with a website and few
+or no future opens: 367 homepages read, 88 unreachable after a retry. 52 opens added at 13 clubs
+(`south-east-opens-2026-12-03.csv`), led by Halesworth (9), Waterlooville (7), Barton on Sea (6),
+Goring (5) and Aspley Guise (5). Dropped: everything from five sites built on booking platforms
+(Berkhamsted, Fulwell, Mid Herts, Skylark, West Hill), and Goring's "save the date" Men's Scratch
+Open. The fetcher now refuses any club site whose pages load DotGolf, IntelligentGolf or ClubV1
+assets or say they are powered by them (`PLATFORM_BUILT` in `tools/common.py`). Entry links that the
+club's own page gives are kept even where they point at the club's booking system: golfers enter
+there, and the link is never fetched.
+
+## Opens at the clubs added today, 3 December 2026
+
+The 52 clubs added today in Ireland, Scotland and Wales were checked for opens. Fort William and
+Muthill (DotGolf sites) were left out before fetching; 44 of the other 50 homepages were read, and
+City of Derry, Ballater, Creigiau and Raglan were refused as platform-built. Six opens added at St
+Mellons from its 2027 open events page (`new-clubs-opens-2026-12-03.csv`), visitor fees with members'
+prices in the notes. The Men's Seniors Open Day plays in fours of three visitors and one member,
+which the club sets up; visitors enter directly. Nothing dated after today at the others: Cushendall
+lists members' days only, Castlerosse has postponed single opens, Swansea Bay's calendar is empty,
+Ballybofey and Stranorlar's open days are in its 2026 list and have passed, and Powfoot's pages
+showed a bot check.

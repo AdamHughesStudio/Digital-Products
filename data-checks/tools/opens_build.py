@@ -66,6 +66,8 @@ def tidy(o):
         if o.get(k):
             o[k] = DASH.sub('-', o[k]) if k == 'title' else re.sub(r'\s*[\u2013\u2014]\s*', ', ', o[k])
             o[k] = o[k].strip()
+    # an entry link may point at the club's booking system (golfers enter there; it is never
+    # fetched), but never at Golf Empire
     if o.get('entry_url') and re.search('golfempire', o['entry_url'], re.I):
         o['entry_url'] = None
     # a fee of £100 or more with no basis could be a team price: keep it in the notes instead
