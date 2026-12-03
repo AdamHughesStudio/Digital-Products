@@ -434,3 +434,14 @@ opens page. Most other clubs haven't published 2027 dates yet (Beedles Lake and 
 list only 2026 dates (Great Barr, Southwell, Brierley Forest, Cherwell Edge) or link their opens
 straight to a booking platform. Left to check by hand: Radcliffe-on-Trent's "Opens 2027" page,
 which builds its list with JavaScript. Serlby Park's site now redirects to a holiday company.
+
+## Yorkshire and North East opens, 3 December 2026
+
+Opens pass for 193 clubs in Yorkshire and the Humber and the North East with no future opens: 135
+homepages read, 22 sites refused as built on booking platforms (Gosforth, Halifax, Hexham, Leeds,
+Ponteland, Whitley Bay, Hartlepool and others), 36 unreachable after a retry (Roundhay, Tynemouth,
+South Shields, Spofforth and Marsden among them: worth another try). 22 opens added at three clubs
+(`yorkshire-north-east-opens-2026-12-03.csv`): Brancepeth Castle 11, Lindrick 6 and Ganton 5.
+Held back: Hickleton's "Open days 2027" list (its weekdays fit 2026, so it is last year's list
+relabelled), Lindrick's events shared with other clubs, Bentham's 2027 list (months only), and
+Burstwick, Masham and Darlington, whose opens are only on booking platforms or Golf Empire.
