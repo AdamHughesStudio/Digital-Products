@@ -300,3 +300,19 @@ The app's national championships list also carried two provisional dates (Englis
 Mid-Amateur at Blackmoor and English Men's Amateur at Sherwood Forest, from county unions' draft
 fixtures). The app now leaves out any championship marked provisional in `src/data/events.ts`, and
 migration 0047 took them out of the reminders table. Add them back once England Golf confirms them.
+
+## Northern Ireland clubs, 3 December 2026
+
+The 94 active Northern Ireland clubs were checked against Golf Ireland's club finder (87 clubs in
+the six counties). Six missing clubs were added with ids `gi-<Golf Ireland club id>` and source
+`golfireland`, each confirmed by the club's own live website: Bushfoot, Cushendall, Antrim (the
+members' club at the council's Allen Park course), City of Derry, Loughgall and Aughnacloy
+(`northern-ireland-clubs-2026-12-03.csv`). Locations are from a map link on the club's site or its
+postcode's centre point, so a few may sit up to a kilometre off. Hole counts only where the club
+says so (Cushendall 9, Antrim 18). Held back: Castle Hume (only a Golf Ireland listing, its domain
+is parked and its postcode doesn't exist). Already in the table under another name: Lambeg
+(Aberdelghy), Rathmore (Valley Links), Silverwood (Craigavon), Mourne, the RCD ladies' club and
+Annesley Links (Royal County Down), Downpatrick (St Patrick's), Gilnahirk (Castlereagh Hills). Not
+found: Knockbracken, Newry, Ringdufferin and Benburb Valley (both reported closed), Traad Ponds.
+OpenStreetMap's servers couldn't be reached, so OSM wasn't rechecked. "Ballymoney Golf Course"
+(osm-w28517535) is the Co. Wexford club and stays under Ireland.
