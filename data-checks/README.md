@@ -414,3 +414,13 @@ which the club sets up; visitors enter directly. Nothing dated after today at th
 lists members' days only, Castlerosse has postponed single opens, Swansea Bay's calendar is empty,
 Ballybofey and Stranorlar's open days are in its 2026 list and have passed, and Powfoot's pages
 showed a bot check.
+
+## North West opens, 3 December 2026
+
+Opens pass for 162 North West clubs with no future opens: 107 homepages read, 28 sites refused as
+built on booking platforms, 26 unreachable (a retry gained nothing). 28 opens added at four clubs
+(`north-west-opens-2026-12-03.csv`): Ulverston 15 (three left in its 2026/7 winter series and its
+2027 summer opens), Blackburn 9 (its page is headed "Open Competitions (2027)"), Hillside 2 and
+Woodside 2. A phone number for the professional was left out of Ulverston's notes. Carden Park was
+dropped: a link on its site redirected to Golf Manager, a booking platform, which is now on the
+blocked list. Title checks now treat en dashes and hyphens as the same.

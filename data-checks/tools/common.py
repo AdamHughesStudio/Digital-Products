@@ -36,7 +36,7 @@ MAX_BYTES = 15 * 1024 * 1024
 # The last line catches IntelligentGolf systems on a club's own subdomain (members.club.co.uk/competition2.php).
 BLOCKED = re.compile(
     r'howdidido\.com|clubv1|brsgolf\.com|dotgolf|intelligentgolf|golfempire|golfgenius\.com'
-    r'|golfshake\.com|myclubaccount\.|teeofftimes|golfnow\.|chronogolf\.|tee-?times\.|masterscoreboard|clubsystems'
+    r'|golfshake\.com|myclubaccount\.|golfmanager\.|teeofftimes|golfnow\.|chronogolf\.|tee-?times\.|masterscoreboard|clubsystems'
     r'|/competition2?\.php|/opencomp\w*\.php|/memberbooking/|/visitorbooking/|/login\.php', re.I)
 
 # A club's own domain can be built on one of those platforms (DotGolf and IntelligentGolf run many
@@ -218,8 +218,9 @@ def decode(body, content_type):
 
 
 def norm(s):
-    """Whitespace, non-breaking spaces and curly quotes evened out, for comparing phrases."""
+    """Whitespace, non-breaking spaces, dashes and curly quotes evened out, for comparing phrases."""
     s = (s or '').replace('\xa0', ' ').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')
+    s = s.replace('\u2013', '-').replace('\u2014', '-')
     return re.sub(r'\s+', ' ', html.unescape(s)).strip()
 
 
