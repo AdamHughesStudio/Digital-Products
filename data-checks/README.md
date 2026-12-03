@@ -316,3 +316,15 @@ Annesley Links (Royal County Down), Downpatrick (St Patrick's), Gilnahirk (Castl
 found: Knockbracken, Newry, Ringdufferin and Benburb Valley (both reported closed), Traad Ponds.
 OpenStreetMap's servers couldn't be reached, so OSM wasn't rechecked. "Ballymoney Golf Course"
 (osm-w28517535) is the Co. Wexford club and stays under Ireland.
+
+## Welsh clubs, 3 December 2026
+
+Wales Golf's club finder (149 entries) was checked against every row in the clubs table. Ten clubs
+were added with ids `wg-...` and source `walesgolf`, each confirmed by its own live website: Bala,
+Builth Wells, Creigiau, Old Padeswood, Plassey, Pontypool, Raglan, Swansea Bay, The Vale Resort and
+St Mellons (placed at the inactive "St. Mellons Hotel and Country Club" row's position, 0.2 km from
+Wales Golf's) (`wales-clubs-2026-12-03.csv`). Locations are Wales Golf's, each within 0.8 km of the
+club's postcode. Held back: Knighton (old domain is now a betting site) and Priskilly Forest (site
+refused our fetcher), both only on Wales Golf's list. To look at: Llandovery (probably the
+"Llandovery College" row), Usk Valley (plays at Celtic Manor), Castell Heights (Wales Golf calls it
+inactive), the two Tenby rows, and Llanymynech (an English address, missing from the table).
