@@ -219,6 +219,22 @@ const CHECKS = [
     if (!(await waitForText(page, /Saved to My season/))) throw new Error('no "Saved to My season"');
     return errors;
   }],
+  ['The map filters by a chosen range of dates', async (b) => {
+    const { page, errors } = await open(b, { init: SIGNED_IN_STATE });
+    await page.goto(`${BASE}/map?layer=events`);
+    await page.getByLabel('Select dates', { exact: true }).click({ timeout: 15000 });
+    // two days on the calendar: the start, then a later end
+    const days = page.getByRole('button', { name: /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} [A-Z][a-z]{2}$/ });
+    await page.getByLabel('Next month').click();
+    await days.nth(2).click();
+    await days.nth(9).click();
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'map-dates-picker.png') });
+    await page.getByRole('button', { name: /^Show / }).click();
+    await page.waitForTimeout(600);
+    if (!(await waitForText(page, /\d+ [A-Z][a-z]{2} to [A-Z][a-z]{2} \d+ [A-Z][a-z]{2}/))) throw new Error('the chip does not show the chosen range');
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'map-dates-chosen.png') });
+    return errors;
+  }],
   ['Edit profile offers areas in Wales and Ireland', async (b) => {
     const { page, errors } = await open(b, { init: SIGNED_IN_STATE });
     await page.goto(`${BASE}/profile/edit`);

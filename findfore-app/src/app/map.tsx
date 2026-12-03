@@ -5,12 +5,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DateRangePicker, rangeLabel } from '@/components/date-range';
 import { FeedCard } from '@/components/feed-card';
 import { GamesMap } from '@/components/games-map';
 import type { MapArea } from '@/components/games-map.types';
 import { InterestedStrip } from '@/components/interested-friends';
 import { useToast } from '@/components/toast';
-import { AvatarStack, EmptyState, IconButton, Row, T, styles as ui } from '@/components/ui';
+import { AvatarStack, Button, EmptyState, IconButton, Row, Sheet, T, styles as ui } from '@/components/ui';
 import { colors, hair, hairline, radius, space } from '@/constants/theme';
 import { CLUB_EVENTS, eventSummary, eventTitle, feeLabel, startLabel, type ClubEvent } from '@/data/club-events';
 import { courseById, gameCourseName, courses, useClubsVersion } from '@/data/courses';
@@ -20,12 +21,12 @@ import { toggleSavedGame, useSavedGames } from '@/data/saved-games';
 import { acceptedFor, spacesLeft, useStore } from '@/data/store';
 import { findMyLocation, locationAnswer, refreshIfAllowed, useNearMe } from '@/lib/here';
 import type { Course, Game } from '@/data/types';
-import { dayDiff, distanceMiles, formatTime, priceLabel, shortDate } from '@/lib/format';
+import { dayDiff, distanceMiles, formatTime, isoDate, priceLabel, shortDate } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { openGames } from '@/lib/selectors';
 import { shareLink } from '@/lib/share';
 
-type Show = 'all' | 'weekend' | 'week';
+type Show = 'all' | 'weekend' | 'dates';
 type Layer = 'games' | 'events' | 'clubs';
 /** Most club pins to show at once, nearest first */
 const MAX_CLUBS = 150;
@@ -41,7 +42,7 @@ type Snap = 'full' | 'half' | 'peek';
 const SHOWS: { id: Show; label: string }[] = [
   { id: 'all', label: 'Any date' },
   { id: 'weekend', label: 'This weekend' },
-  { id: 'week', label: 'Next 7 days' },
+  { id: 'dates', label: 'Select dates' },
 ];
 /** Height of the floating Map button */
 const MAP_PILL_H = 46;
@@ -50,6 +51,11 @@ const PEEK = 112;
 
 /** Saturday or Sunday in the next 8 days */
 const isWeekend = (d: Date) => (d.getDay() === 6 || d.getDay() === 0) && d.getTime() - Date.now() < 8 * 86400000;
+/** Inside the chosen days: from the start day, up to and including the end day */
+const inRange = (d: Date, from?: string, to?: string) => {
+  const day = isoDate(d);
+  return (!from || day >= from) && (!to || day <= to);
+};
 const whenLine = (d: Date, time?: string) => {
   const diff = dayDiff(d, new Date());
   const day = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : shortDate(d);
@@ -75,7 +81,14 @@ export default function MapScreen() {
   const toast = useToast();
   const savedGames = useSavedGames();
   const reminders = useReminders();
-  const [show, setShow] = useState<Show>(params.show === 'weekend' || params.show === 'week' ? params.show : 'all');
+  // links that ask for the next seven days (show=week) open with that range already chosen
+  const [show, setShow] = useState<Show>(params.show === 'weekend' ? 'weekend' : params.show === 'week' ? 'dates' : 'all');
+  const [range, setRange] = useState<{ from?: string; to?: string }>(() =>
+    params.show === 'week' ? { from: isoDate(new Date()), to: isoDate(new Date(Date.now() + 6 * 86400000)) } : {},
+  );
+  const [picking, setPicking] = useState(false);
+  // a single tap picks one day; with no end chosen the range runs from that day on
+  const pickedRange = show === 'dates' && (range.from || range.to);
   const [selected, setSelected] = useState<string | undefined>(params.focus);
   // what the golfer can see on the map; results follow it as they pan and pinch
   const [area, setArea] = useState<MapArea | null>(null);
@@ -131,25 +144,24 @@ export default function MapScreen() {
   // ---------- results ----------
   const games = useMemo(() => {
     if (!me) return [] as { g: Game; c: Course; miles: number }[];
-    const weekEnd = Date.now() + 7 * 86400000;
     return openGames(state)
-      .filter((g) => (show === 'weekend' ? isWeekend(new Date(g.teeTime)) : show === 'week' ? new Date(g.teeTime).getTime() < weekEnd : true))
+      .filter((g) => (show === 'weekend' ? isWeekend(new Date(g.teeTime)) : show === 'dates' ? inRange(new Date(g.teeTime), range.from, range.to) : true))
       .filter((g) => courseById(g.courseId))
       .map((g) => ({ g, c: courseById(g.courseId)!, miles: distanceMiles(courseById(g.courseId)!, me.location) }))
       .filter((x) => (area ? inArea(x.c, area, 0.25) : x.miles <= Math.max(me.radiusMiles * 2, 40)))
       .sort((a, b) => a.g.teeTime.localeCompare(b.g.teeTime));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, me, show, area, clubsVersion]);
+  }, [state, me, show, range, area, clubsVersion]);
 
   const events = useMemo(() => {
     if (!me) return [] as { e: ClubEvent; c: Course; miles: number }[];
     return CLUB_EVENTS.filter((e) => courseById(e.courseId))
       .map((e) => ({ e, c: courseById(e.courseId)!, miles: distanceMiles(courseById(e.courseId)!, me.location) }))
       .filter((x) => (area ? inArea(x.c, area, 0.25) : x.miles <= Math.max(me.radiusMiles * 2, 40)))
-      .filter((x) => (show === 'weekend' ? (() => { const d = addDays(x.e.playedIn); return d.getDay() === 0 || d.getDay() === 6; })() : show === 'week' ? x.e.playedIn <= 7 : true))
+      .filter((x) => (show === 'weekend' ? (() => { const d = addDays(x.e.playedIn); return d.getDay() === 0 || d.getDay() === 6; })() : show === 'dates' ? inRange(addDays(x.e.playedIn), range.from, range.to) : true))
       .sort((a, b) => a.e.playedIn - b.e.playedIn);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [me, show, area, clubsVersion]);
+  }, [me, show, range, area, clubsVersion]);
 
   // clubs in view, nearest the middle of the map first; zoomed far out, only the nearest show
   const allClubs = useMemo(() => {
@@ -233,11 +245,27 @@ export default function MapScreen() {
         </View>
         {layer !== 'clubs' ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: space.sm, marginHorizontal: -space.lg }} contentContainerStyle={{ gap: space.sm, paddingHorizontal: space.lg }}>
-          {SHOWS.map((x) => (
-            <Pressable key={x.id} onPress={() => { setShow(x.id); haptic.select(); }} accessibilityRole="button" accessibilityState={{ selected: show === x.id }} style={({ pressed }) => [s.chip, show === x.id && s.chipOn, pressed && ui.pressed]}>
-              <T variant="smallStrong" color={show === x.id ? colors.white : colors.text}>{x.label}</T>
-            </Pressable>
-          ))}
+          {SHOWS.map((x) => {
+            const on = x.id === 'dates' ? !!pickedRange : show === x.id;
+            const label = x.id === 'dates' && pickedRange ? rangeLabel(range.from, range.to) : x.label;
+            return (
+              <Pressable
+                key={x.id}
+                onPress={() => {
+                  haptic.select();
+                  // Select dates opens the calendar; the filter applies once a day is picked
+                  if (x.id === 'dates') setPicking(true);
+                  else setShow(x.id);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={x.id === 'dates' ? (pickedRange ? `Dates: ${label}. Change dates` : 'Select dates') : x.label}
+                style={({ pressed }) => [s.chip, s.chipRow, on && s.chipOn, pressed && ui.pressed]}>
+                {x.id === 'dates' ? <Ionicons name="calendar-outline" size={14} color={on ? colors.white : colors.text} /> : null}
+                <T variant="smallStrong" color={on ? colors.white : colors.text}>{label}</T>
+              </Pressable>
+            );
+          })}
         </ScrollView>
         ) : null}
       </View>
@@ -359,6 +387,36 @@ export default function MapScreen() {
         )}
       </Animated.View>
 
+      {/* choose a range of days, as when booking a stay */}
+      <Sheet visible={picking} onClose={() => setPicking(false)} title="Select dates">
+        <DateRangePicker from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
+        <Row gap={space.sm} style={{ marginTop: space.lg }}>
+          <Button
+            title="Clear"
+            kind="secondary"
+            size="md"
+            style={{ flex: 1 }}
+            disabled={!range.from && !range.to}
+            onPress={() => {
+              setRange({});
+              if (show === 'dates') setShow('all');
+            }}
+          />
+          <Button
+            title={range.from ? 'Apply' : 'Done'}
+            label={range.from ? `Show ${rangeLabel(range.from, range.to ?? range.from)}` : 'Done'}
+            size="md"
+            style={{ flex: 2 }}
+            onPress={() => {
+              // only a start day chosen: show just that day
+              if (range.from && !range.to) setRange({ from: range.from, to: range.from });
+              if (range.from) setShow('dates');
+              setPicking(false);
+            }}
+          />
+        </Row>
+      </Sheet>
+
       {/* with the list fully open, a quick way back to the map */}
       {snap === 'full' ? (
         <View pointerEvents="box-none" style={[s.mapWrap, { bottom: mapPillBottom }]}>
@@ -384,6 +442,7 @@ const s = StyleSheet.create({
   segOn: { backgroundColor: colors.ink },
   chip: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius.sm, backgroundColor: colors.surface, shadowColor: '#0F1A14', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
   chipOn: { backgroundColor: colors.ink },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   sheet: { position: 'absolute', left: 0, right: 0, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, zIndex: 2, shadowColor: '#0F1A14', shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 12 },
   grab: { alignItems: 'center', paddingTop: 10, paddingBottom: space.md, cursor: 'grab', userSelect: 'none', touchAction: 'none' } as object,
   handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.borderStrong },
