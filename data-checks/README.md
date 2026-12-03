@@ -272,3 +272,17 @@ Held back: Torwoodlee (its page was last updated in November 2024), Covesea (the
 extracted date differ), weekday mismatches, invitation days, a football club's event, county
 championships and TBC dates. Arbroath's stale 2026 booking link was left off. About 20 Scottish
 clubs still only show 2026 lists, and 65 sites couldn't be reached: try again in the new year.
+
+## England retry, 3 December 2026
+
+681 English clubs in the North West, Yorkshire, North East, East Midlands, West Midlands and South
+West with a website and no future opens were run through `data-checks/tools`; 574 homepages
+answered. 144 opens at 24 clubs were added, every weekday checked: Bridlington 13, Market Drayton,
+Seaham and Seaton Carew 9 each, and 20 more clubs (`england-retry-2026-12-03.csv`). Bridlington's
+2027 list sits at an address still saying "opens-2025", but every weekday fits 2027. Middlesbrough's
+fees were left off because the prices don't line up with the events. Held back: Melton Mowbray's
+Past Captains Competition (entry limited), 2026 lists relabelled 2027 (Heworth, Hickleton, Cotswold
+Hills), Knighton Heath's list (word for word Market Drayton's), rows with unclear dates or no names,
+invitation and qualifying events, events run by others, and lists only on booking systems (Matlock,
+Masham, Nelson, Vicars Cross). 107 homepages still didn't answer (Didsbury, Settle, Walmersley,
+Tynemouth, Warkworth and others).
