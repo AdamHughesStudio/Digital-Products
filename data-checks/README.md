@@ -477,3 +477,13 @@ and Lakeland Leisure Park. Held back: Castlefields (already added today), Herefo
 an honesty box) and Park House (hotel guests only). 22 were not courses (schools, estates, ranges),
 six have closed, and 65 couldn't be confirmed. The four national bodies' club finders are built on
 DotGolf, so they can't be used as evidence; their homepages were opened once before this was noticed.
+
+## Likely courses rechecked, 4 December 2026
+
+Twenty courses that looked real but weren't confirmed were checked again on their own or their
+operators' sites (`likely-courses-2026-12-04.csv`). Added: Knighton Golf Club (9 holes, its new site
+says the course is open), Hereford Leisure Centre Golf (9 holes, Halo Leisure's page) and Allerthorpe
+Golf & Country Park (9 holes, Prestige Country Parks' page; its separate golf page loads BRS and was
+not used). Still not confirmed, mostly because their sites are gone, blocked or out of date: Gosfield
+Lake, Kingfisher, Navan, Maine Valley, Ballaghaderreen, Killin Park, Carnbeg, Skeabost, Dolgellau,
+Highley, Foulford Inn, Old Rectory, Cedar Falls, Club Rhs, Hope, Kingweston and Windsor Great Park.
