@@ -445,3 +445,20 @@ South Shields, Spofforth and Marsden among them: worth another try). 22 opens ad
 Held back: Hickleton's "Open days 2027" list (its weekdays fit 2026, so it is last year's list
 relabelled), Lindrick's events shared with other clubs, Bentham's 2027 list (months only), and
 Burstwick, Masham and Darlington, whose opens are only on booking platforms or Golf Empire.
+
+## Open club questions settled, 4 December 2026
+
+The questions left by the 3 December club checks were settled from clubs' own sites, councils, owners
+and England Golf or Scottish Golf listings (`club-questions-2026-12-04.csv`). Added: Beccles (9
+holes), Bradley Park Golf Course (18), Castlefields and The Links Country Park Hotel and Golf Club (9),
+with England Golf's coordinates; mobile numbers were left off. Shown again: Chadwell Springs Golf
+Centre (McMullen's lists its par 3 course). Hidden: Reading Golf Club's old Emmer Green course (the
+club moved to The Caversham in 2021) and the old Maidenhead course (members' last round there was on
+31 December 2025). Renamed as the clubs write them: The Caversham, The Maidenhead Golf Club (at Mill
+Ride), South Buckinghamshire Golf Centre (now 12 holes), The Heron Country Club, Meon Valley Hotel,
+Spa & Golf, Braes Golf Centre (on the old Polmont site) and Cabot Highlands (36 holes, with Old Petty
+open since May 2026); hosts on their future opens follow. Not added: Brackenwood (closed 2022), Moore
+Place (2019), Perivale Park (2024), Caird Park (2025), Camperdown (2020) and Rhodes (plays at the
+Glen). Still held back for lack of a current own-site check: Allerthorpe, Club Rhs, Gosfield Lake,
+Hope, Kingweston, Windsor Great Park, and Wrangaton and Torrance Park (left hidden). Four club
+homepages turned out to be built on booking platforms when opened; nothing from them was used.
