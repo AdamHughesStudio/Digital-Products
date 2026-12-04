@@ -462,3 +462,18 @@ Place (2019), Perivale Park (2024), Caird Park (2025), Camperdown (2020) and Rho
 Glen). Still held back for lack of a current own-site check: Allerthorpe, Club Rhs, Gosfield Lake,
 Hope, Kingweston, Windsor Great Park, and Wrangaton and Torrance Park (left hidden). Four club
 homepages turned out to be built on booking platforms when opened; nothing from them was used.
+
+## Courses on the map but not in the table, 4 December 2026
+
+All 3,752 golf courses mapped in OpenStreetMap in the UK and Ireland (via the maps.mail.ru Overpass
+mirror, as the main servers were unreachable) were compared with the clubs table by position. 106
+mapped courses more than 1.5 km from any listed club, after leaving out pitch and putt, driving
+ranges, footgolf and overseas territories, were checked against the courses' own sites
+(`map-gap-courses-2026-12-04.csv`). Nine added with their map ids: North Wales Golf (St Asaph),
+Cloughaneely Golf Club, Ballymascanlon Golf Club, Ashford Castle, Riverside Golf Club
+(Ravenstonedale), The Wee Course (Windygates), and the 9 hole courses at Benone, Grange Leisure Park
+and Lakeland Leisure Park. Held back: Castlefields (already added today), Hereford Leisure Centre
+(only a search snippet seen), Rosedale Abbey (its site says the course is closed but playable with
+an honesty box) and Park House (hotel guests only). 22 were not courses (schools, estates, ranges),
+six have closed, and 65 couldn't be confirmed. The four national bodies' club finders are built on
+DotGolf, so they can't be used as evidence; their homepages were opened once before this was noticed.
