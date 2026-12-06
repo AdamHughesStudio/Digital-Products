@@ -10,7 +10,17 @@ const REPLY_TO = 'adam@getplusfore.app';
 const NOTIFY = 'adam@getplusfore.app';
 const HANDICAPS = { none: 'No handicap yet', '0-9': '0 to 9', '10-18': '10 to 18', '19-28': '19 to 28', '29+': '29 and above' };
 
-const escape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Matches Adam's Zoho Mail signature, which Resend emails don't get automatically
+const SIGNATURE_TEXT = 'Adam Hughes\nCo-Founder at PlusFore\nadam@getplusfore.app\n07377 131044\nhttps://getplusfore.app';
+const SIGNATURE_HTML =
+  '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;border-collapse:collapse"><tr>' +
+  '<td style="padding:0 14px 0 0;vertical-align:middle"><a href="https://getplusfore.app"><img src="https://getplusfore.app/assets/email/plusfore-mark.png" width="64" height="64" alt="PlusFore" style="display:block;border:0"></a></td>' +
+  '<td style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;color:#555">' +
+  '<strong style="font-size:15px;color:#033325">Adam Hughes</strong><br>Co-Founder at PlusFore<br>' +
+  '<a href="mailto:adam@getplusfore.app" style="color:#555;text-decoration:none">adam@getplusfore.app</a><br>' +
+  '<a href="tel:+447377131044" style="color:#555;text-decoration:none">07377 131044</a></td></tr></table>';
+
+const escape =(s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function firstName(name) {
   const first = String(name || '').trim().split(/\s+/)[0] || '';
@@ -26,13 +36,13 @@ function welcome(name) {
     "We're building PlusFore because finding people to play with, getting on good courses and keeping track of opens all felt harder than they should. The app is coming together now, and you'll be one of the first to get access when it's ready.",
     'One quick question if you have a second: where do you play most of your golf? Just hit reply. I read every answer, and it helps us decide which courses and opens to cover first.',
     'Thanks again,\nAdam',
-    'Adam Hughes\nCo-founder, PlusFore\nhttps://getplusfore.app',
   ];
   const footer = "You're getting this because you joined the waitlist at getplusfore.app. If that wasn't you, or you'd rather not hear from us, just reply and I'll take you off the list.";
-  const text = paras.join('\n\n') + '\n\n--\n' + footer + '\n';
+  const text = paras.join('\n\n') + '\n\n' + SIGNATURE_TEXT + '\n\n--\n' + footer + '\n';
   const html =
     '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:560px">' +
     paras.map((p) => `<p style="margin:0 0 16px">${escape(p).replace(/\n/g, '<br>')}</p>`).join('') +
+    SIGNATURE_HTML +
     `<p style="margin:24px 0 0;font-size:12px;color:#777">${escape(footer)}</p></div>`;
   return { subject: 'Thanks for joining PlusFore', text, html };
 }
