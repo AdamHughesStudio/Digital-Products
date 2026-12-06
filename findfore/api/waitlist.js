@@ -90,7 +90,10 @@ module.exports = async (req, res) => {
   if (isNew && process.env.RESEND_API_KEY) {
     const w = welcome(name);
     const jobs = [
-      resend({ from: FROM, to: [email], reply_to: REPLY_TO, subject: w.subject, text: w.text, html: w.html, scheduled_at: 'in 5 min' }),
+      resend({ from: FROM, to: [email], reply_to: REPLY_TO, subject: w.subject, text: w.text, html: w.html, scheduled_at: 'in 5 min',
+        // lets Gmail and others show an Unsubscribe link, which they treat as a sign of a trustworthy sender
+        headers: { 'List-Unsubscribe': '<mailto:adam@getplusfore.app?subject=Unsubscribe%20from%20PlusFore>' },
+        tags: [{ name: 'type', value: 'waitlist_welcome' }] }),
       resend({
         from: 'PlusFore <hello@getplusfore.app>',
         to: [NOTIFY],
