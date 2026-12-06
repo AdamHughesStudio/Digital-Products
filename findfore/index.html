@@ -853,6 +853,11 @@
             <option value="29+">29 and above</option>
           </select>
 
+          <div class="sr-only" aria-hidden="true">
+            <label for="company">Leave this empty</label>
+            <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
           <p class="form__error" id="form-error" role="alert" aria-live="polite"></p>
           <button class="btn" type="submit">Join the Waitlist</button>
           <p class="form__fine">No spam. We will only email you about PlusFore. See our <a href="/privacy">privacy policy</a>.</p>
@@ -1214,11 +1219,11 @@
   <script>
     /*
       Waitlist endpoint.
-      Leave empty to run in demo mode (the form validates and shows the success
-      state, but nothing is sent). Paste a URL that accepts a JSON POST, for
-      example a Formspree, Loops, Tally or Zapier webhook, to collect sign ups.
+      /api/waitlist (api/waitlist.js) saves the sign up in Supabase and sends
+      Adam's welcome email through Resend. Leave empty to run in demo mode
+      (the form validates and shows the success state, but nothing is sent).
     */
-    const WAITLIST_ENDPOINT = "https://formspree.io/f/xyezalel";
+    const WAITLIST_ENDPOINT = "/api/waitlist";
 
     (function () {
       // Back to top button (shown on mobile only by CSS)
@@ -1298,8 +1303,7 @@
           email: value,
           handicap: handicap.value,
           source: "plusfore-landing",
-          submittedAt: new Date().toISOString(),
-          _subject: "New PlusFore waitlist sign up"
+          company: form.elements.company ? form.elements.company.value : ""
         };
 
         button.disabled = true;
@@ -1312,7 +1316,10 @@
               headers: { "Content-Type": "application/json", "Accept": "application/json" },
               body: JSON.stringify(payload)
             });
-            if (!res.ok) throw new Error("Request failed");
+            if (!res.ok) {
+              const detail = await res.json().catch(() => ({}));
+              throw new Error(detail.error || "Request failed");
+            }
           }
           const first = payload.name.split(" ")[0];
           if (first) {

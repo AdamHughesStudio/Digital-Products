@@ -31,16 +31,12 @@ Font: Plus Jakarta Sans for headlines and body copy. It is self hosted in `asset
 
 ## Connecting the waitlist form
 
-The form runs in demo mode until you give it an endpoint. Near the bottom of `index.html`:
+The form posts to `/api/waitlist` (`api/waitlist.js`, a Vercel function). It saves the sign up in the Supabase table `public.waitlist` through the `join_waitlist` function, which anyone can call but which only adds or updates a row, and caps sign ups at 60 an hour. For a new address it then asks Resend to send Adam's welcome email five minutes later, from Adam Hughes <adam@getplusfore.app> with replies going to that inbox, and sends a short notification to adam@getplusfore.app. The wording of the welcome email is in `api/waitlist.js`.
 
-```js
-const WAITLIST_ENDPOINT = "";
-```
-
-Paste any URL that accepts a JSON `POST` (Formspree, Loops, Tally, a Zapier or Make webhook, or your own API). Each sign up sends:
+It needs `RESEND_API_KEY` in the Vercel project's environment variables (set, with sending access limited to getplusfore.app, which is verified in Resend). A hidden `company` field catches bots: if it is filled in, the sign up is quietly ignored. Set `WAITLIST_ENDPOINT` in `index.html` to an empty string to run the form in demo mode. Each sign up sends:
 
 ```json
-{ "name": "", "email": "", "handicap": "", "source": "plusfore-landing", "submittedAt": "" }
+{ "name": "", "email": "", "handicap": "", "source": "plusfore-landing", "company": "" }
 ```
 
 ## Domain
@@ -55,7 +51,7 @@ Google Search Console was set up as a Domain property for the old findfore.app u
 
 ## Privacy and cookies
 
-`privacy.html` (served at /privacy) is the privacy policy and `cookies.html` (served at /cookies) is the cookie settings page. Both share `assets/legal.css`. `vercel.json` turns on clean URLs so the pages load without the .html ending. The site sets no cookies, stores nothing in the browser and makes no third party requests until someone submits the waitlist form, which posts to Formspree. If you add analytics or anything else that is not strictly necessary, add a consent banner first and update both pages, including the Last updated date.
+`privacy.html` (served at /privacy) is the privacy policy and `cookies.html` (served at /cookies) is the cookie settings page. Both share `assets/legal.css`. `vercel.json` turns on clean URLs so the pages load without the .html ending. The site sets no cookies, stores nothing in the browser and makes no third party requests until someone submits the waitlist form, which posts to our own `/api/waitlist`, which uses Supabase and Resend. If you add analytics or anything else that is not strictly necessary, add a consent banner first and update both pages, including the Last updated date.
 
 ## Things to update before launch
 
