@@ -14,10 +14,11 @@ const HANDICAPS = { none: 'No handicap yet', '0-9': '0 to 9', '10-18': '10 to 18
 const SIGNATURE_TEXT = 'Adam Hughes\nCo-Founder at PlusFore\nadam@getplusfore.app\nhttps://getplusfore.app';
 const SIGNATURE_HTML =
   '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;border-collapse:collapse"><tr>' +
-  '<td style="padding:0 14px 0 0;vertical-align:middle"><a href="https://getplusfore.app"><img src="https://getplusfore.app/assets/email/plusfore-mark.png" width="64" height="64" alt="PlusFore" style="display:block;border:0"></a></td>' +
+  '<td style="padding:0 14px 0 0;vertical-align:middle"><img src="https://getplusfore.app/assets/email/plusfore-mark.png" width="64" height="64" alt="PlusFore" style="display:block;border:0"></td>' +
   '<td style="vertical-align:middle;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;color:#555">' +
   '<strong style="font-size:15px;color:#033325">Adam Hughes</strong><br>Co-Founder at PlusFore<br>' +
-  '<a href="mailto:adam@getplusfore.app" style="color:#555;text-decoration:none">adam@getplusfore.app</a></td></tr></table>';
+  '<a href="mailto:adam@getplusfore.app" style="color:#555;text-decoration:none">adam@getplusfore.app</a><br>' +
+  '<a href="https://getplusfore.app" style="color:#033325">getplusfore.app</a></td></tr></table>';
 
 const escape =(s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
