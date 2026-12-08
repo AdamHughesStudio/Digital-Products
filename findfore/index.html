@@ -396,16 +396,29 @@
       position: absolute;
       width: 250px;
       aspect-ratio: 9 / 18;
-      background: #0A120E;
+      background: #050807;
       border-radius: 44px;
       padding: 9px;
-      border: 1px solid #2A3A31;
+      /* titanium band: a light edge, the metal, then a dark outer lip */
       box-shadow:
-        inset 0 0 0 2px #18261E,
-        0 40px 80px -20px rgba(0, 0, 0, .8),
-        0 0 0 1px rgba(255, 255, 255, .04);
+        inset 0 0 0 1px rgba(255, 255, 255, .07),
+        0 0 0 1.5px #5d6a63,
+        0 0 0 3px #2b3631,
+        0 0 0 3.5px #121916,
+        0 40px 80px -20px rgba(0, 0, 0, .8);
       transition: transform .9s cubic-bezier(.2, .8, .2, 1), opacity .9s ease;
     }
+    /* side buttons: action and volume on the left, power on the right */
+    .phone::before, .phone::after {
+      content: ""; position: absolute; width: 3px;
+      background: linear-gradient(90deg, #1b2420, #4a5751 60%, #2b3631);
+    }
+    .phone::before {
+      left: -6px; top: 18%; height: 30%; border-radius: 2px 0 0 2px;
+      -webkit-mask: linear-gradient(#000 0 16%, #0000 16% 34%, #000 34% 63.5%, #0000 63.5% 70%, #000 70%);
+      mask: linear-gradient(#000 0 16%, #0000 16% 34%, #000 34% 63.5%, #0000 63.5% 70%, #000 70%);
+    }
+    .phone::after { right: -6px; top: 27%; height: 15%; border-radius: 0 2px 2px 0; background: linear-gradient(270deg, #1b2420, #4a5751 60%, #2b3631); }
     .phone--centre { z-index: 3; }
     .phone--left { z-index: 2; transform: translateX(-62%) translateY(24px) rotate(-9deg) scale(.86); }
     .phone--right { z-index: 1; transform: translateX(62%) translateY(24px) rotate(9deg) scale(.86); }
@@ -423,14 +436,24 @@
       font-size: 11px;
       line-height: 1.35;
     }
+    /* iOS status bar: time in the left ear, signal, wifi and battery in the right, either side of the island */
     .screen__status {
+      position: relative; z-index: 2; flex: none;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 13px 20px 0; font-weight: 700; font-size: 11px;
+      height: 39px; padding: 2px 20px 0 27px;
     }
-    .screen__island { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 76px; height: 21px; border-radius: 20px; background: #0A120E; }
+    .screen__time { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", var(--font, sans-serif); font-weight: 600; font-size: 12.5px; letter-spacing: -.01em; }
+    .screen__icons { width: 53px; height: 10px; display: block; }
+    .screen__island { position: absolute; z-index: 3; top: 9px; left: 50%; transform: translateX(-50%); width: 31%; height: 22px; border-radius: 20px; background: #000; }
+    /* home indicator, only on the map: on the other screens it would sit on the app's own tab bar */
+    .screen--map::after { content: ""; position: absolute; z-index: 3; bottom: 6px; left: 50%; transform: translateX(-50%); width: 36%; height: 4px; border-radius: 3px; background: rgba(0, 0, 0, .85); }
+    .screen--dark { background: #0F1A14; color: #fff; }
+    .screen--dark.screen--app { background: #0F1A14; color: #fff; }
+    .screen--map.screen--app { background: #F2F2F0; }
+    .screen--cream.screen--app { background: #F2EFE8; }
     /* Real app screenshots, pinned to the top and cropped at the bottom to fit the phone */
     .screen--app { background: #F2EEE8; color: var(--ink); display: flex; flex-direction: column; }
-    .screen--app .screen__status { padding-bottom: 6px; }
+
     .app-shot { display: block; width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: top; }
 
     /* Feature list */
@@ -696,6 +719,10 @@
       .quote-mark { width: 34px; height: 34px; }
       .phones { height: 430px; }
       .phone { width: 200px; border-radius: 36px; padding: 7px; }
+      .screen__status { height: 32px; padding: 1px 15px 0 21px; }
+      .screen__time { font-size: 10.5px; }
+      .screen__icons { width: 40px; height: 8px; }
+      .screen__island { top: 7px; height: 18px; width: 30%; }
       .screen { border-radius: 30px; font-size: 9.5px; }
       .phone--left { transform: translateX(-52%) translateY(20px) rotate(-9deg) scale(.82); }
       .phone--right { transform: translateX(52%) translateY(20px) rotate(9deg) scale(.82); }
@@ -748,6 +775,22 @@
       </symbol>
       <symbol id="quote-close" viewBox="0 0 40 40">
         <path fill="currentColor" d="M15.3 20.8H9V12h9.9v7.1c0 6.4-2.6 9.3-9.9 9.3v-3.2c3.9 0 6.3-1.3 6.3-4.4Zm11.5 0h-6.3V12h9.9v7.1c0 6.4-2.6 9.3-9.9 9.3v-3.2c3.9 0 6.3-1.3 6.3-4.4Z"/>
+      </symbol>
+      <symbol id="ios-status" viewBox="0 0 68 12">
+        <g fill="currentColor">
+          <rect x="0" y="7.5" width="3" height="4" rx=".9"/>
+          <rect x="4.5" y="5.5" width="3" height="6" rx=".9"/>
+          <rect x="9" y="3.2" width="3" height="8.3" rx=".9"/>
+          <rect x="13.5" y=".8" width="3" height="10.7" rx=".9"/>
+          <path d="M28.5 11.6 26.3 9.3a3.2 3.2 0 0 1 4.4 0Z"/>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M24 7a6.4 6.4 0 0 1 9 0"/>
+          <path d="M21.6 4.6a9.8 9.8 0 0 1 13.8 0"/>
+        </g>
+        <rect x="41.5" y=".9" width="22.5" height="10.6" rx="3.3" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+        <rect x="43.4" y="2.8" width="18.7" height="6.8" rx="1.8" fill="currentColor"/>
+        <path d="M65.2 4.3v3.8c.8-.3 1.3-1.1 1.3-1.9s-.5-1.6-1.3-1.9Z" fill="currentColor" fill-opacity=".45"/>
       </symbol>
       <symbol id="arrow" viewBox="0 0 24 24">
         <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
@@ -810,10 +853,10 @@
 
         <!-- Desktop only: an app screen that breaks out of the bottom of the hero -->
         <div class="phone hero__phone reveal" data-delay="2" aria-hidden="true">
-          <div class="screen screen--app">
+          <div class="screen screen--app screen--map">
             <div class="screen__island"></div>
-            <div class="screen__status"><span>9:41</span><span>●●●</span></div>
-            <img class="app-shot" src="assets/app-map.jpg?v=2" width="700" height="1364" alt="" />
+            <div class="screen__status"><span class="screen__time">9:41</span><svg class="screen__icons" viewBox="0 0 68 12"><use href="#ios-status" /></svg></div>
+            <img class="app-shot" src="assets/app-map.jpg?v=3" width="700" height="1364" alt="" />
           </div>
         </div>
 
@@ -897,27 +940,27 @@
 
             <!-- Left phone: the Events tab -->
             <div class="phone phone--left">
-              <div class="screen screen--app">
+              <div class="screen screen--app screen--dark">
                 <div class="screen__island"></div>
-                <div class="screen__status"><span>9:41</span><span>●●●</span></div>
+                <div class="screen__status"><span class="screen__time">9:41</span><svg class="screen__icons" viewBox="0 0 68 12"><use href="#ios-status" /></svg></div>
                 <img class="app-shot" src="assets/app-events.jpg?v=2" width="700" height="1364" alt="" />
               </div>
             </div>
 
             <!-- Right phone: a club profile (Gleneagles) -->
             <div class="phone phone--right">
-              <div class="screen screen--app">
+              <div class="screen screen--app screen--cream">
                 <div class="screen__island"></div>
-                <div class="screen__status"><span>9:41</span><span>●●●</span></div>
+                <div class="screen__status"><span class="screen__time">9:41</span><svg class="screen__icons" viewBox="0 0 68 12"><use href="#ios-status" /></svg></div>
                 <img class="app-shot" src="assets/app-club.jpg?v=2" width="700" height="1364" alt="" />
               </div>
             </div>
 
             <!-- Centre phone: Home -->
             <div class="phone phone--centre">
-              <div class="screen screen--app">
+              <div class="screen screen--app screen--dark">
                 <div class="screen__island"></div>
-                <div class="screen__status"><span>9:41</span><span>●●●</span></div>
+                <div class="screen__status"><span class="screen__time">9:41</span><svg class="screen__icons" viewBox="0 0 68 12"><use href="#ios-status" /></svg></div>
                 <img class="app-shot" src="assets/app-home.jpg?v=2" width="700" height="1364" alt="" />
               </div>
             </div>
