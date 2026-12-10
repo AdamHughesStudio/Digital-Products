@@ -151,7 +151,7 @@ export default function PrivacySettings() {
         <View style={ui.panel}>
           <LinkRow icon="lock-closed-outline" label="Privacy policy" onPress={() => router.push('/legal/privacy' as never)} />
           <LinkRow icon="document-text-outline" label="Terms of use" onPress={() => router.push('/legal/terms' as never)} divider />
-          <LinkRow icon="trash-outline" label="Delete your account" detail="Removes your profile, games and messages for good" onPress={() => router.push('/profile?delete=1' as never)} divider />
+          <LinkRow icon="trash-outline" label="Delete your account" detail="Removes your profile, games and messages for good" onPress={() => router.push('/settings?delete=1' as never)} divider />
         </View>
       </Screen>
     </View>

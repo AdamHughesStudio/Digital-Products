@@ -128,6 +128,7 @@ export default function Home() {
   // links from elsewhere can open the competitions with a country or a type already chosen
   const params = useLocalSearchParams<{ cat?: string; country?: string; show?: string; filters?: string }>();
   useEffect(() => {
+    if (params.cat === 'games') return setCat('games');
     if (params.cat !== 'competitions' && !params.country && !params.show) return;
     setCat('competitions');
     const country = ASSOCIATIONS.find((a) => a.id === params.country)?.id;

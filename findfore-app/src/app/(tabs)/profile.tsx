@@ -1,74 +1,37 @@
-import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BagTag } from '@/components/bag-tag';
 import { GameCard } from '@/components/cards';
-import { ALERTS_LIVE, AlertsSheet } from '@/components/alerts';
-import { useAlerts } from '@/data/events';
-import { useFriends } from '@/data/friends';
-import { HowItWorksSteps } from '@/components/how-it-works';
-import { GameRow, ProfileHeader } from '@/components/profile';
-import { Avatar, Button, Row, SectionHeader, Sheet, T, styles as ui, type IconName } from '@/components/ui';
-import { colors, hair, space } from '@/constants/theme';
-import { SITE_HOST, SITE_URL } from '@/constants/site';
-import { isPast, ME, myGames, useStore } from '@/data/store';
+import { GameRow } from '@/components/profile';
 import { useToast } from '@/components/toast';
-import { clearAccount } from '@/lib/account';
-import { useSession } from '@/lib/cloud';
+import { Avatar, Button, IconButton, Row, SectionHeader, T, styles as ui } from '@/components/ui';
+import { colors, radius, space } from '@/constants/theme';
+import { useFriends } from '@/data/friends';
+import { isPast, ME, myGames, useStore } from '@/data/store';
 import { shareMyProfile } from '@/lib/invite';
-import { supabase } from '@/lib/supabase';
 
-function confirm(title: string, body: string, onYes: () => void) {
-  if (Platform.OS === 'web') {
-    if (window.confirm(`${title}\n\n${body}`)) onYes();
-    return;
-  }
-  Alert.alert(title, body, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Continue', style: 'destructive', onPress: onYes },
-  ]);
-}
-
+/**
+ * Your profile: who you are as a golfer, your next games, the people you play with and the rounds
+ * you've played. Settings live one tap away behind the gear, so this page stays about you.
+ */
 export default function Profile() {
   const insets = useSafeAreaInsets();
-  const { state, me, unblock, resetDemo } = useStore();
-  const [help, setHelp] = useState(false);
-  const [accountSheet, setAccountSheet] = useState<'signout' | 'delete' | null>(null);
-  const [alertsOpen, setAlertsOpen] = useState(false);
-  const alerts = useAlerts();
+  const { state, me } = useStore();
   const friends = useFriends();
   const toast = useToast();
-  const session = useSession();
-  const [leaving, setLeaving] = useState(false);
-  // Privacy settings opens this page with ?delete=1 to go straight to deleting the account
-  const { delete: deleteParam } = useLocalSearchParams<{ delete?: string }>();
-  const sheet = accountSheet ?? (deleteParam === '1' ? 'delete' : null);
-  const closeSheet = () => {
-    setAccountSheet(null);
-    if (deleteParam) router.setParams({ delete: undefined });
-  };
-  // admins see a way into the competition leads to check
-  const [isAdmin, setIsAdmin] = useState(false);
-  useEffect(() => {
-    if (!session) return setIsAdmin(false);
-    let live = true;
-    supabase.rpc('is_admin').then(({ data }) => live && setIsAdmin(data === true));
-    return () => {
-      live = false;
-    };
-  }, [session]);
   if (!me) return null;
-  const invite = async () => {
+
+  const share = async () => {
     if ((await shareMyProfile(me)) === 'copied') toast('Your profile link is copied. Paste it to your golf friends.', { icon: 'link' });
   };
 
   const games = myGames(state);
   const upcoming = games.filter((g) => !isPast(g)).sort((a, b) => a.teeTime.localeCompare(b.teeTime));
   const past = games.filter(isPast).sort((a, b) => b.teeTime.localeCompare(a.teeTime));
-  const saved = friends.friends.map((id) => state.golfers[id]).filter(Boolean);
-  const blocked = state.blockedIds.map((id) => state.golfers[id]).filter(Boolean);
+  const pals = friends.friends.map((id) => state.golfers[id]).filter(Boolean);
 
   return (
     <View style={ui.screen}>
@@ -76,40 +39,60 @@ export default function Profile() {
         <View style={[ui.contentWidth, ui.padded]}>
           <Row style={{ justifyContent: 'space-between', marginBottom: space.lg }}>
             <T variant="display" accessibilityRole="header">Profile</T>
+            <IconButton icon="settings-outline" label="Settings" onPress={() => router.push('/settings' as never)} />
           </Row>
-          <ProfileHeader golfer={me} self onEdit={() => router.push('/profile/edit')} onShare={invite} />
 
-          <View style={{ marginTop: space.sm }}>
-            {/* friends have their own section below, with a way to see them all */}
-            <Tile onPress={() => router.push('/season')} label="My season" detail={upcoming.length ? `${upcoming.length} coming up` : 'Nothing booked'} icon="calendar-outline" divider />
-          </View>
+          <BagTag golfer={me} self onPhoto={() => router.push('/profile/edit')} />
 
-          <SectionHeader title="Upcoming games" action={upcoming.length ? 'My season' : undefined} onAction={() => router.push('/season')} />
+          <Row gap={space.sm} style={{ marginTop: space.md }}>
+            <Button title="Edit profile" kind="ghost" icon="create-outline" size="md" onPress={() => router.push('/profile/edit')} style={{ flex: 1 }} />
+            <Button title="Share profile" icon="share-outline" size="md" onPress={share} style={{ flex: 1 }} />
+          </Row>
+
+          {me.bio ? (
+            <View style={s.bio}>
+              <T variant="body">{me.bio}</T>
+            </View>
+          ) : (
+            <Pressable onPress={() => router.push('/profile/edit')} accessibilityRole="button" style={({ pressed }) => [s.bio, s.bioEmpty, pressed && ui.pressed]}>
+              <T variant="body" color={colors.textMuted}>Add a line about your golf: where you play, when, and what you’re after.</T>
+            </Pressable>
+          )}
+
+          <SectionHeader title="Up next" action={upcoming.length ? 'My season' : undefined} onAction={() => router.push('/season')} />
           {upcoming.length === 0 ? (
-            <T variant="body" color={colors.textMuted}>Nothing booked yet. Find a game on Home or host your own.</T>
+            <View style={s.empty}>
+              <View style={s.emptyIcon}><Ionicons name="golf-outline" size={20} color={colors.ink} /></View>
+              <T variant="bodyStrong" style={{ marginTop: space.md }}>No games booked</T>
+              <T variant="small" color={colors.textMuted} style={{ marginTop: 2 }}>Join a game near you, or host one and let golfers ask to join.</T>
+              <Row gap={space.sm} style={{ marginTop: space.lg }}>
+                <Button title="Find a game" size="md" onPress={() => router.push('/?cat=games' as never)} style={{ flex: 1 }} />
+                <Button title="Host a game" kind="ghost" icon="add" size="md" onPress={() => router.push('/post/game')} style={{ flex: 1 }} />
+              </Row>
+            </View>
           ) : (
-            upcoming.map((g) => <GameCard key={g.id} game={g} compact />)
+            upcoming.slice(0, 3).map((g) => <GameCard key={g.id} game={g} compact />)
           )}
 
-          <SectionHeader title="Friends" action={saved.length ? 'See all' : undefined} onAction={() => router.push('/friends')} />
-          {saved.length === 0 ? (
-            <T variant="body" color={colors.textMuted}>Add golfers you’ve played with as friends and they’ll appear here, ready to invite again.</T>
-          ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.lg }}>
-              {saved.map((g) => (
-                <Pressable key={g.id} onPress={() => router.push(`/golfer/${g.id}`)} accessibilityRole="button" accessibilityLabel={`${g.firstName}, friend`} style={({ pressed }) => [{ alignItems: 'center', width: 64 }, pressed && ui.pressed]}>
-                  <Avatar golfer={g} size={56} />
-                  <T variant="smallStrong" numberOfLines={1} style={{ marginTop: 6 }}>{g.firstName}</T>
-                </Pressable>
-              ))}
-            </ScrollView>
-          )}
+          <SectionHeader title={pals.length ? `Friends · ${pals.length}` : 'Friends'} action={pals.length ? 'See all' : undefined} onAction={() => router.push('/friends')} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ gap: space.lg, paddingHorizontal: space.xl }}>
+            {pals.map((g) => (
+              <Pressable key={g.id} onPress={() => router.push(`/golfer/${g.id}`)} accessibilityRole="button" accessibilityLabel={`${g.firstName} ${g.lastName}, friend`} style={({ pressed }) => [s.pal, pressed && ui.pressed]}>
+                <Avatar golfer={g} size={60} />
+                <T variant="smallStrong" numberOfLines={1} style={{ marginTop: 6 }}>{g.firstName}</T>
+              </Pressable>
+            ))}
+            <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="Invite golf friends to PlusFore" style={({ pressed }) => [s.pal, pressed && ui.pressed]}>
+              <View style={s.invite}><Ionicons name="person-add-outline" size={22} color={colors.sageDeep} /></View>
+              <T variant="smallStrong" color={colors.sageDeep} numberOfLines={1} style={{ marginTop: 6 }}>Invite</T>
+            </Pressable>
+          </ScrollView>
 
           {past.length > 0 ? (
             <>
-              <SectionHeader title="Past games" />
+              <SectionHeader title="Played" action={past.length > 5 ? 'My season' : undefined} onAction={() => router.push('/season')} />
               <View style={ui.panel}>
-                {past.map((g, i) => (
+                {past.slice(0, 5).map((g, i) => (
                   <View key={g.id} style={i > 0 ? ui.panelDivider : undefined}>
                     <GameRow game={g} note={g.hostId === ME ? 'Hosted' : `with ${state.golfers[g.hostId]?.firstName}`} />
                   </View>
@@ -118,121 +101,26 @@ export default function Profile() {
             </>
           ) : null}
 
-          <SectionHeader title="Settings" />
-          <View style={ui.panel}>
-            <SettingRow icon="person-add-outline" label="Invite friends to PlusFore" value={`Share your link, ${SITE_HOST}/u/${me.username}`} onPress={invite} />
-            <SettingRow divider icon="navigate-outline" label="Location and radius" value={`${me.location.name}, ${me.radiusMiles} miles`} onPress={() => router.push('/profile/edit')} />
-            <SettingRow icon="eye-outline" label="Privacy" value="What golfers see and location" onPress={() => router.push('/settings/privacy' as never)} divider />
-            {ALERTS_LIVE ? (
-              <SettingRow icon="mail-unread-outline" label="Event alerts" value={alerts.length ? `${alerts.length} alert${alerts.length === 1 ? '' : 's'} emailing you new events` : 'Get emailed when new events match a search'} onPress={() => setAlertsOpen(true)} divider />
-            ) : null}
-            <SettingRow icon="notifications-outline" label="Notification settings" onPress={() => router.push('/settings/notifications')} divider />
-            <SettingRow icon="help-circle-outline" label="How PlusFore works" onPress={() => setHelp(true)} divider />
-            {isAdmin ? <SettingRow icon="shield-checkmark-outline" label="Competition leads" value="Check and publish competitions" onPress={() => router.push('/admin/leads')} divider /> : null}
-            {isAdmin ? <SettingRow icon="flag-outline" label="Reports" value="Golfers reported by other golfers" onPress={() => router.push('/admin/reports' as never)} divider /> : null}
-          </View>
-
-          {blocked.length > 0 ? (
-            <>
-              <SectionHeader title="Blocked golfers" />
-              <View style={ui.panel}>
-                {blocked.map((g, i) => (
-                  <Row key={g.id} gap={space.md} style={[ui.panelRow, i > 0 && ui.panelDivider]}>
-                    <Avatar golfer={g} size={40} />
-                    <T variant="bodyStrong" style={{ flex: 1 }}>{g.firstName} {g.lastName}</T>
-                    <Button title="Unblock" kind="ghost" size="sm" onPress={() => unblock(g.id)} />
-                  </Row>
-                ))}
-              </View>
-            </>
-          ) : null}
-
-          <SectionHeader title="About" />
-          <View style={ui.panel}>
-            <SettingRow icon="document-text-outline" label="Terms of use" onPress={() => router.push('/legal/terms' as never)} />
-            <SettingRow icon="lock-closed-outline" label="Privacy policy" onPress={() => router.push('/legal/privacy' as never)} divider />
-            <SettingRow icon="chatbox-ellipses-outline" label="Help and support" value={`Questions, problems and feedback, at ${SITE_HOST}/support`} onPress={() => Linking.openURL(`${SITE_URL}/support`).catch(() => {})} divider />
-          </View>
-
-          <SectionHeader title="Account" />
-          <View style={ui.panel}>
-            <SettingRow icon="log-out-outline" label="Sign out" onPress={() => setAccountSheet('signout')} />
-            <SettingRow icon="trash-outline" label="Delete account" value="Removes your profile, games and messages" onPress={() => setAccountSheet('delete')} divider />
-          </View>
-
-          {session ? null : <View style={s.demo}>
-            <T variant="caption" color={colors.textFaint}>
-              You’re trying PlusFore with demo golfers and games. Nothing is shared with anyone until you sign up.
-            </T>
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={10}
-              style={({ pressed }) => [{ alignSelf: 'flex-start', marginTop: space.sm }, pressed && ui.pressed]}
-              onPress={() => confirm('Start again?', 'This clears your profile, posts and messages and restores the demo.', () => {
-                resetDemo();
-                router.replace('/welcome');
-              })}>
-              <T variant="smallStrong" color={colors.sageDeep}>Start again</T>
-            </Pressable>
-          </View>}
+          <Pressable onPress={() => router.push('/settings' as never)} accessibilityRole="button" accessibilityLabel="Settings. Location, privacy, notifications and your account" style={({ pressed }) => [s.settings, pressed && ui.pressed]}>
+            <Ionicons name="settings-outline" size={20} color={colors.text} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T variant="bodyStrong">Settings</T>
+              <T variant="small" color={colors.textMuted} numberOfLines={1}>Location, privacy and your account</T>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+          </Pressable>
         </View>
       </ScrollView>
-      <AlertsSheet visible={alertsOpen} onClose={() => setAlertsOpen(false)} />
-      <Sheet visible={sheet !== null} onClose={closeSheet} title={sheet === 'delete' ? 'Delete your account?' : 'Sign out?'}>
-        <T variant="body" color={colors.textMuted}>
-          {sheet === 'delete'
-            ? 'Your profile, games, friends and messages are removed for good, and golfers can no longer find you. This can’t be undone.'
-            : session
-              ? 'Your profile stays safe online. Sign back in any time with your email.'
-              : 'You’re using the demo profile, so signing out clears it and takes you back to the start.'}
-        </T>
-        <Row gap={space.sm} style={{ marginTop: space.xl }}>
-          <Button title="Not now" kind="ghost" onPress={closeSheet} style={{ flex: 1 }} />
-          <Button title={sheet === 'delete' ? 'Delete' : 'Sign out'} kind="danger" loading={leaving}
-            onPress={async () => {
-              setLeaving(true);
-              const r = await clearAccount(resetDemo, sheet ?? 'signout');
-              setLeaving(false);
-              if (!r.ok) toast(r.error, { icon: 'alert-circle-outline' });
-              else closeSheet();
-            }} style={{ flex: 1 }} />
-        </Row>
-      </Sheet>
-      <Sheet visible={help} onClose={() => setHelp(false)} title="How PlusFore works">
-        <HowItWorksSteps />
-        <Button title="Got it" onPress={() => setHelp(false)} style={{ marginTop: space.xl }} />
-      </Sheet>
     </View>
   );
 }
 
-/** A shortcut under the header: where it goes at the left, how things stand at the right */
-function Tile({ icon, label, detail, onPress, divider }: { icon: IconName; label: string; detail: string; onPress: () => void; divider?: boolean }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${detail}`} style={({ pressed }) => [s.tile, divider && s.tileDivider, pressed && ui.pressed]}>
-      <Ionicons name={icon} size={20} color={colors.text} />
-      <T variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>{label}</T>
-      <T variant="small" color={colors.textMuted} tabular numberOfLines={1}>{detail}</T>
-      <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
-    </Pressable>
-  );
-}
-
-function SettingRow({ icon, label, value, onPress, divider }: { icon: IconName; label: string; value?: string; onPress: () => void; divider?: boolean }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={value ? `${label}. ${value}` : label} style={({ pressed }) => [ui.panelRow, divider && ui.panelDivider, pressed && ui.pressed]}>
-      <Ionicons name={icon} size={20} color={colors.text} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T variant="bodyStrong" numberOfLines={1}>{label}</T>
-        {value ? <T variant="small" color={colors.textMuted} numberOfLines={2}>{value}</T> : null}
-      </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
-    </Pressable>
-  );
-}
-
 const s = StyleSheet.create({
-  tile: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 },
-  tileDivider: { borderTopWidth: hair, borderTopColor: colors.borderStrong, borderBottomWidth: hair, borderBottomColor: colors.borderStrong },
-  demo: { marginTop: space.xxxl },
+  bio: { marginTop: space.lg },
+  bioEmpty: { padding: space.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong },
+  empty: { padding: space.lg, borderRadius: radius.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  emptyIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft },
+  pal: { alignItems: 'center', width: 68 },
+  invite: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.accentBorder, backgroundColor: colors.accentSoft },
+  settings: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, marginTop: space.xxxl, paddingHorizontal: space.lg, borderRadius: radius.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
 });
