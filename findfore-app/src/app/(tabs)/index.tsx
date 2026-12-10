@@ -9,7 +9,7 @@ import { photoFor } from '@/data/course-photos';
 import { ProfileButton } from '@/components/profile-button';
 import { ALERTS_LIVE, AlertSheet } from '@/components/alerts';
 import { activeCompFilters, CompetitionFilters, compFiltersName } from '@/components/competition-filters';
-import { FeedCard, Shelf } from '@/components/feed-card';
+import { FeedCard, Shelf, ShelfCard } from '@/components/feed-card';
 import { ChampionCard, ListPanel, ListRow, MiniCard, PromotedCard } from '@/components/home-modules';
 import { savedByFriends, useFriendSaves } from '@/data/interest';
 import { ForYou } from '@/components/for-you';
@@ -30,7 +30,6 @@ import { dayDiff, formatTime, priceLabel, shortDate, distanceMiles } from '@/lib
 import { haptic } from '@/lib/haptics';
 import { requestSync } from '@/lib/social';
 import { buildFeed } from '@/lib/selectors';
-import { layoutFeed, type Entry, type Insert } from '@/lib/everything-feed';
 import { useNearMe } from '@/lib/here';
 import { shareLink } from '@/lib/share';
 import { setStatusBarOverride } from '@/lib/status-bar';
@@ -99,9 +98,6 @@ const MAP_PILL_H = 40;
 
 // the first row of a short list draws no rule above it
 const ListRowFirst = (p: Parameters<typeof ListRow>[0]) => <ListRow {...p} first />;
-
-/** How many entries the Everything feed adds at a time as you scroll */
-const FEED_PAGE = 20;
 
 type Item =
   | { kind: 'game'; key: string; date: Date; game: Game; miles: number }
@@ -217,11 +213,8 @@ export default function Home() {
     return unsub;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation]);
-  const onScroll = (e: { nativeEvent: { contentOffset: { y: number }; contentSize?: { height: number }; layoutMeasurement?: { height: number } } }) => {
+  const onScroll = (e: { nativeEvent: { contentOffset: { y: number } } }) => {
     const y = Math.max(0, e.nativeEvent.contentOffset.y);
-    // within about two screens of the bottom, the next page of the feed joins
-    const { contentSize, layoutMeasurement } = e.nativeEvent;
-    if (contentSize && layoutMeasurement && y + layoutMeasurement.height * 3 > contentSize.height) setShown((n) => n + FEED_PAGE);
     const dy = y - lastY.current;
     if (y < 24) setFolded(false);
     else if (dy > 10) setFolded(true);
@@ -241,21 +234,20 @@ export default function Home() {
   const feed = useMemo(() => {
     if (!me) return null;
     const all = buildFeed(state, me);
-    const allGames = (all.filter((i) => i.kind === 'game') as { kind: 'game'; game: Game; miles: number }[]).map((i) => ({ game: i.game, miles: i.miles }));
+    const near = all.filter((i) => i.kind === 'game' && i.miles <= me.radiusMiles) as { kind: 'game'; game: Game; miles: number }[];
     return {
-      games: allGames.filter((g) => g.miles <= me.radiusMiles),
-      allGames,
+      games: near.map((i) => ({ game: i.game, miles: i.miles })),
       furtherMiles: all.filter((i) => i.kind === 'game' && i.miles > me.radiusMiles).map((i) => i.miles),
     };
   }, [state, me]);
 
   // everything upcoming: games near you, club opens within your radius and national championships,
   // with the competitions narrowed by the filters
-  const listFor = (f: CompFilters, radius = me?.radiusMiles ?? 0) => {
+  const listFor = (f: CompFilters) => {
     if (!me || !feed) return [] as Item[];
     const list: Item[] = [
-      ...feed.allGames.filter((g) => g.miles <= radius).map(({ game, miles }) => ({ kind: 'game' as const, key: game.id, date: new Date(game.teeTime), game, miles })),
-      ...searchCompetitions(f, me.location, me.handicap, radius).map((l): Item => {
+      ...feed.games.map(({ game, miles }) => ({ kind: 'game' as const, key: game.id, date: new Date(game.teeTime), game, miles })),
+      ...searchCompetitions(f, me.location, me.handicap, me.radiusMiles).map((l): Item => {
         if (l.kind === 'national') return { kind: 'national', key: l.id, date: addDays(l.e.playedIn), e: l.e };
         const d = addDays(l.e.playedIn);
         const [h, m] = (l.e.start ?? '09:00').split(':').map(Number);
@@ -268,14 +260,6 @@ export default function Home() {
   const base = useMemo(() => listFor(compFilters), [me, feed, compFilters, clubEvents, clubsVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   // search looks through everything, whatever the filters
   const everything = useMemo(() => listFor(defaultCompFilters()), [me, feed, clubEvents, clubsVersion]); // eslint-disable-line react-hooks/exhaustive-deps
-  // the Everything feed carries on past your radius: 50 miles, then 100, then the whole of the UK and Ireland
-  const afield = useMemo(() => {
-    if (!me || cat !== 'all') return [];
-    return [50, 100, Infinity].filter((r) => r > me.radiusMiles).map((radius) => ({ radius, list: listFor(compFilters, radius) }));
-  }, [me, feed, compFilters, clubEvents, clubsVersion, cat]); // eslint-disable-line react-hooks/exhaustive-deps
-  // the feed shows a page at a time and adds more as you near the bottom
-  const [shown, setShown] = useState(FEED_PAGE);
-  useEffect(() => setShown(FEED_PAGE), [when, cat, compFilters]);
 
   const items = useMemo(() => {
     return base
@@ -523,6 +507,8 @@ export default function Home() {
   };
 
 
+  // Home's shelves: a few listings each, so the page stays short however many there are
+  const SHELF = 10;
   const games = items.filter((i) => i.kind === 'game');
   // games near you at any time, so an empty time filter isn't mistaken for an empty area
   const upcomingGames = base.filter((i) => i.kind === 'game').length;
@@ -549,39 +535,19 @@ export default function Home() {
   };
   // opens a club has paid to highlight, soonest first
   const promoted = opens.filter((i) => i.e.promoted);
-
-  // the Everything feed: one column, ranked, with something different every few cards
-  const friendKeys = new Set(withFriends.map((i) => i.key));
-  const clubKeys = new Set(nearClub.map((i) => i.key));
-  const inserts: Insert<Item>[] = [
-    { key: 'promo-1', style: 'promoted', title: 'Promoted', items: promoted.slice(0, 1) },
-    { key: 'new', style: 'mini', title: 'New this week', detail: 'Opens added in the last seven days', items: newOpens.slice(0, 10), onAction: () => showComps({ collection: 'new' }) },
-    ...(homeClub ? [{ key: 'club', style: 'list' as const, title: `Near ${homeClub.name.replace(/ Golf (Club|Course|Links)$/i, '')}`, detail: 'Opens within 15 miles of your club', items: nearClub.slice(0, 4), action: 'All opens', onAction: () => showComps({ show: 'club' }) }] : []),
-    { key: 'promo-2', style: 'promoted', title: 'Promoted', items: promoted.slice(1, 2) },
-    { key: 'nationals', style: 'champ', title: 'Championships', detail: 'National amateur events', items: nationals.slice(0, 10), onAction: () => showComps({ show: 'national' }) },
-    { key: 'new-2', style: 'mini', title: 'More new this week', items: newOpens.slice(10, 20), onAction: () => showComps({ collection: 'new' }) },
-    { key: 'promo-3', style: 'promoted', title: 'Promoted', items: promoted.slice(2, 3) },
+  type ShelfStyle = 'cards' | 'mini' | 'list' | 'champ' | 'promoted';
+  type ShelfDef = { key: string; style: ShelfStyle; title: string; detail?: string; list: Item[]; action?: string; onAction?: () => void };
+  const shelfDefs: ShelfDef[] = [
+    { key: 'games', style: 'cards', title: 'Games near you', detail: `Within ${me.radiusMiles} miles of ${me.location.name}`, list: games, onAction: () => { haptic.select(); setCat('games'); } },
+    { key: 'promo-1', style: 'promoted', title: 'Promoted', list: promoted.slice(0, 1) },
+    { key: 'friends', style: 'list', title: 'Your friends are interested', detail: 'Games they’re playing and competitions they’ve saved', list: withFriends },
+    { key: 'new', style: 'mini', title: 'New this week', detail: 'Opens added in the last seven days', list: newOpens, onAction: () => showComps({ collection: 'new' }) },
+    { key: 'promo-2', style: 'promoted', title: 'Promoted', list: promoted.slice(1, 2) },
+    ...(homeClub ? [{ key: 'club', style: 'list' as ShelfStyle, title: `Near ${homeClub.name.replace(/ Golf (Club|Course|Links)$/i, '')}`, detail: 'Opens within 15 miles of your club', list: nearClub as Item[], action: 'All opens', onAction: () => showComps({ show: 'club' }) }] : []),
+    { key: 'opens', style: 'cards', title: 'Opens coming up', detail: 'Club competitions, soonest first', list: opens, onAction: () => showComps({ show: 'club' }) },
+    { key: 'nationals', style: 'champ', title: 'Championships', detail: 'National amateur events', list: nationals, onAction: () => showComps({ show: 'national' }) },
   ];
-  const entries: Entry<Item>[] =
-    cat === 'all'
-      ? layoutFeed<Item>({
-          tiers: [
-            { key: 'near', radius: me.radiusMiles, items },
-            ...afield.map(({ radius, list }) => ({
-              key: String(radius),
-              radius: radius === Infinity ? 600 : radius,
-              title: radius === Infinity ? 'Across the UK and Ireland' : 'Further afield',
-              detail: radius === Infinity ? 'Everything else coming up' : `Within ${radius} miles of ${me.location.name}`,
-              items: list.filter((i) => inWindow(i.date, when)),
-            })),
-          ],
-          inserts,
-          // friends playing or interested matter most, then anything new or near your club
-          boost: (i) => (friendKeys.has(i.key) ? 1 : 0) + (i.kind === 'open' && i.e.listedDaysAgo <= 7 ? 0.5 : 0) + (clubKeys.has(i.key) ? 0.3 : 0),
-        })
-      : [];
-  const feedPage = entries.slice(0, shown);
-  const feedDone = shown >= entries.length;
+  const shelves = shelfDefs.filter((x) => x.list.length > 0);
 
   const showExtras = when === 'upcoming' && cat === 'all';
   // the map opens on competitions, unless you were looking at games
@@ -714,7 +680,7 @@ export default function Home() {
 
           {items.length === 0 && filterCount > 0 && cat === 'competitions' ? (
             <EmptyState icon="trophy-outline" title="No competitions match" body="Try another date, or fewer filters." action="Clear filters" onAction={() => setCompFilters(defaultCompFilters())} />
-          ) : (cat === 'all' ? entries.length === 0 : items.length === 0) ? (
+          ) : items.length === 0 ? (
             <EmptyState
               icon={cat === 'saved' ? 'bookmark-outline' : 'golf-outline'}
               title={cat === 'saved' ? 'Nothing saved yet' : `Nothing ${EMPTY_WHEN[when]}`}
@@ -749,24 +715,16 @@ export default function Home() {
                 <Button title={wider ? `Search within ${wider} miles` : 'Change your search radius'} kind="ghost" icon="navigate-outline" size="md" onPress={wider ? widen : () => router.push('/profile/edit')} style={{ marginTop: space.sm }} />
               </View>
             ) : null}
-            {feedPage.map((en, idx) =>
-              en.type === 'item' ? (
-                <View key={en.key} style={idx === 0 ? { marginTop: space.md } : null}>{renderItem(en.item, idx)}</View>
-              ) : en.type === 'divider' ? (
-                <View key={en.key} style={s.afield}>
-                  <View style={s.afieldRule} />
-                  <T variant="subheading" accessibilityRole="header" style={{ marginTop: space.lg }}>{en.title}</T>
-                  {en.detail ? <T variant="small" color={colors.textMuted} style={{ marginTop: 2 }}>{en.detail}</T> : null}
-                </View>
-              ) : en.insert.style === 'promoted' ? (
-                <View key={en.key}>{renderItem(en.insert.items[0], idx, PromotedCard)}</View>
-              ) : en.insert.style === 'list' ? (
-                <Shelf key={en.key} title={en.insert.title} detail={en.insert.detail} action={en.insert.action} onAction={en.insert.onAction} vertical>
-                  <ListPanel>{en.insert.items.map((i, n) => renderItem(i, n, n === 0 ? ListRowFirst : ListRow))}</ListPanel>
+            {shelves.map((sh) =>
+              sh.style === 'promoted' ? (
+                <View key={sh.key}>{renderItem(sh.list[0], 0, PromotedCard)}</View>
+              ) : sh.style === 'list' ? (
+                <Shelf key={sh.key} title={sh.title} detail={sh.detail} action={sh.action} onAction={sh.onAction} vertical>
+                  <ListPanel>{sh.list.slice(0, 4).map((i, idx) => renderItem(i, idx, idx === 0 ? ListRowFirst : ListRow))}</ListPanel>
                 </Shelf>
               ) : (
-                <Shelf key={en.key} title={en.insert.title} detail={en.insert.detail} action={en.insert.action} onAction={en.insert.onAction}>
-                  {en.insert.items.map((i, n) => renderItem(i, n, en.insert.style === 'mini' ? MiniCard : ChampionCard))}
+                <Shelf key={sh.key} title={sh.title} detail={sh.detail} action={sh.action} onAction={sh.onAction}>
+                  {sh.list.slice(0, SHELF).map((i, idx) => renderItem(i, idx, sh.style === 'mini' ? MiniCard : sh.style === 'champ' ? ChampionCard : ShelfCard))}
                 </Shelf>
               ),
             )}
@@ -784,14 +742,10 @@ export default function Home() {
             ))
           )}
 
-          {cat === 'all' && entries.length > 0 && !feedDone ? (
-            <View style={s.endMark}>
-              <ActivityIndicator size="small" color={colors.textFaint} />
-            </View>
-          ) : items.length > 0 || entries.length > 0 ? (
+          {items.length > 0 ? (
             <View style={s.endMark}>
               <Ionicons name="flag-outline" size={16} color={colors.textFaint} />
-              <T variant="small" color={colors.textFaint}>{cat === 'all' ? 'That’s everything coming up across the UK and Ireland' : `That’s everything ${when === 'upcoming' ? 'coming up' : EMPTY_WHEN[when]}`}</T>
+              <T variant="small" color={colors.textFaint}>{cat === 'all' ? 'You’re all caught up' : `That’s everything ${when === 'upcoming' ? 'coming up' : EMPTY_WHEN[when]}`}</T>
             </View>
           ) : null}
 
@@ -806,7 +760,7 @@ export default function Home() {
             </Pressable>
           ) : null}
 
-          {wider && cat !== 'saved' && cat !== 'all' ? (
+          {wider && cat !== 'saved' && !(cat === 'all' && games.length === 0 && upcomingGames === 0) ? (
             <Pressable onPress={widen} style={({ pressed }) => [s.widen, pressed && ui.pressed]} accessibilityRole="button">
               <Ionicons name="navigate-outline" size={20} color={colors.text} />
               <View style={{ flex: 1 }}>
@@ -1025,9 +979,6 @@ const s = StyleSheet.create({
   dayTitle: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, letterSpacing: -0.3, color: colors.text },
   pullWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 1 },
   pullBubble: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, shadowColor: '#0F1A14', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  // the break where the feed moves further out
-  afield: { marginTop: space.lg, marginBottom: space.md },
-  afieldRule: { height: hair, backgroundColor: colors.border },
   endMark: { alignItems: 'center', gap: 6, paddingTop: space.sm, paddingBottom: space.xl },
   tabLineOn: { backgroundColor: colors.accent },
   dot: { width: 9, height: 9, borderRadius: 5 },
