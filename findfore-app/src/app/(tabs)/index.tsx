@@ -9,8 +9,8 @@ import { photoFor } from '@/data/course-photos';
 import { ProfileButton } from '@/components/profile-button';
 import { ALERTS_LIVE, AlertSheet } from '@/components/alerts';
 import { activeCompFilters, CompetitionFilters, compFiltersName } from '@/components/competition-filters';
-import { FeedCard, Shelf, ShelfCard } from '@/components/feed-card';
-import { ChampionCard, ListPanel, ListRow, MiniCard, PromotedCard } from '@/components/home-modules';
+import { FeedCard, HERO_CARD_W, SHELF_CARD_W, Shelf, ShelfCard } from '@/components/feed-card';
+import { CHAMP_W, ChampionCard, MINI_W, MiniCard, PromotedCard } from '@/components/home-modules';
 import { savedByFriends, useFriendSaves } from '@/data/interest';
 import { ForYou } from '@/components/for-you';
 import { InterestedStrip } from '@/components/interested-friends';
@@ -96,8 +96,8 @@ function dayBucket(d: Date) {
 /** Height of the floating Map button */
 const MAP_PILL_H = 40;
 
-// the first row of a short list draws no rule above it
-const ListRowFirst = (p: Parameters<typeof ListRow>[0]) => <ListRow {...p} first />;
+// the lead row's bigger card
+const HeroShelfCard = (p: Parameters<typeof ShelfCard>[0]) => <ShelfCard {...p} large />;
 
 type Item =
   | { kind: 'game'; key: string; date: Date; game: Game; miles: number }
@@ -535,19 +535,30 @@ export default function Home() {
   };
   // opens a club has paid to highlight, soonest first
   const promoted = opens.filter((i) => i.e.promoted);
-  type ShelfStyle = 'cards' | 'mini' | 'list' | 'champ' | 'promoted';
+  // the next seven days lead the page: everything you could actually play this week, soonest first
+  const thisWeek = when === 'upcoming' ? items.filter((i) => dayDiff(i.date, new Date()) <= 6) : [];
+  type ShelfStyle = 'hero' | 'cards' | 'mini' | 'champ' | 'promoted';
   type ShelfDef = { key: string; style: ShelfStyle; title: string; detail?: string; list: Item[]; action?: string; onAction?: () => void };
   const shelfDefs: ShelfDef[] = [
+    { key: 'week', style: 'hero', title: 'This week', list: thisWeek },
     { key: 'games', style: 'cards', title: 'Games near you', detail: `Within ${me.radiusMiles} miles of ${me.location.name}`, list: games, onAction: () => { haptic.select(); setCat('games'); } },
     { key: 'promo-1', style: 'promoted', title: 'Promoted', list: promoted.slice(0, 1) },
-    { key: 'friends', style: 'list', title: 'Your friends are interested', detail: 'Games they’re playing and competitions they’ve saved', list: withFriends },
-    { key: 'new', style: 'mini', title: 'New this week', detail: 'Opens added in the last seven days', list: newOpens, onAction: () => showComps({ collection: 'new' }) },
+    { key: 'friends', style: 'cards', title: 'With your friends', list: withFriends },
+    { key: 'new', style: 'mini', title: 'New this week', list: newOpens, onAction: () => showComps({ collection: 'new' }) },
     { key: 'promo-2', style: 'promoted', title: 'Promoted', list: promoted.slice(1, 2) },
-    ...(homeClub ? [{ key: 'club', style: 'list' as ShelfStyle, title: `Near ${homeClub.name.replace(/ Golf (Club|Course|Links)$/i, '')}`, detail: 'Opens within 15 miles of your club', list: nearClub as Item[], action: 'All opens', onAction: () => showComps({ show: 'club' }) }] : []),
-    { key: 'opens', style: 'cards', title: 'Opens coming up', detail: 'Club competitions, soonest first', list: opens, onAction: () => showComps({ show: 'club' }) },
-    { key: 'nationals', style: 'champ', title: 'Championships', detail: 'National amateur events', list: nationals, onAction: () => showComps({ show: 'national' }) },
+    ...(homeClub ? [{ key: 'club', style: 'mini' as ShelfStyle, title: `Near ${homeClub.name.replace(/ Golf (Club|Course|Links)$/i, '')}`, list: nearClub as Item[], action: 'All opens', onAction: () => showComps({ show: 'club' }) }] : []),
+    { key: 'opens', style: 'cards', title: 'Opens coming up', list: opens, onAction: () => showComps({ show: 'club' }) },
+    { key: 'nationals', style: 'champ', title: 'Championships', list: nationals, onAction: () => showComps({ show: 'national' }) },
   ];
-  const shelves = shelfDefs.filter((x) => x.list.length > 0);
+  // each listing appears once on Home, in the first row it belongs to
+  const shown = new Set<string>();
+  const shelves = shelfDefs
+    .map((x) => {
+      const list = x.list.filter((i) => !shown.has(i.key)).slice(0, x.style === 'promoted' ? 1 : SHELF);
+      list.forEach((i) => shown.add(i.key));
+      return { ...x, list };
+    })
+    .filter((x) => x.list.length > 0);
 
   const showExtras = when === 'upcoming' && cat === 'all';
   // the map opens on competitions, unless you were looking at games
@@ -718,13 +729,16 @@ export default function Home() {
             {shelves.map((sh) =>
               sh.style === 'promoted' ? (
                 <View key={sh.key}>{renderItem(sh.list[0], 0, PromotedCard)}</View>
-              ) : sh.style === 'list' ? (
-                <Shelf key={sh.key} title={sh.title} detail={sh.detail} action={sh.action} onAction={sh.onAction} vertical>
-                  <ListPanel>{sh.list.slice(0, 4).map((i, idx) => renderItem(i, idx, idx === 0 ? ListRowFirst : ListRow))}</ListPanel>
-                </Shelf>
               ) : (
-                <Shelf key={sh.key} title={sh.title} detail={sh.detail} action={sh.action} onAction={sh.onAction}>
-                  {sh.list.slice(0, SHELF).map((i, idx) => renderItem(i, idx, sh.style === 'mini' ? MiniCard : sh.style === 'champ' ? ChampionCard : ShelfCard))}
+                <Shelf
+                  key={sh.key}
+                  lead={sh.style === 'hero'}
+                  title={sh.title}
+                  detail={sh.detail}
+                  action={sh.action}
+                  onAction={sh.onAction}
+                  itemWidth={sh.style === 'hero' ? HERO_CARD_W : sh.style === 'mini' ? MINI_W : sh.style === 'champ' ? CHAMP_W : SHELF_CARD_W}>
+                  {sh.list.map((i, idx) => renderItem(i, idx, sh.style === 'hero' ? HeroShelfCard : sh.style === 'mini' ? MiniCard : sh.style === 'champ' ? ChampionCard : ShelfCard))}
                 </Shelf>
               ),
             )}

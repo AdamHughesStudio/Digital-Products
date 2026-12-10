@@ -188,21 +188,35 @@ const s = StyleSheet.create({
 });
 
 export const SHELF_CARD_W = 268;
+/** The lead row's cards: wider, with a taller photo, still leaving the next card peeking in */
+export const HERO_CARD_W = 316;
 
 /**
  * A short, titled row of listings that scrolls sideways, with a link to the full list. Home is
  * made of these, so it stays a few screens long however many listings there are.
  */
-export function Shelf({ title, detail, action = 'See all', onAction, vertical, children }: { title: string; detail?: string; action?: string; onAction?: () => void; /** a list read downwards rather than a row swiped sideways */ vertical?: boolean; children: React.ReactNode }) {
+export function Shelf({ title, detail, action = 'See all', onAction, vertical, itemWidth = SHELF_CARD_W, lead, children }: {
+  title: string;
+  detail?: string;
+  action?: string;
+  onAction?: () => void;
+  /** a list read downwards rather than a row swiped sideways */
+  vertical?: boolean;
+  /** the width of the cards in the row, so a swipe always comes to rest on the start of a card */
+  itemWidth?: number;
+  /** the first row on Home: a bigger title, as the one place the page starts */
+  lead?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <View style={sh.shelf}>
+    <View style={[sh.shelf, lead && sh.leadShelf]}>
       <View style={sh.head}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <T variant="heading" accessibilityRole="header" numberOfLines={1}>{title}</T>
+          <T variant={lead ? 'title' : 'heading'} accessibilityRole="header" numberOfLines={1}>{title}</T>
           {detail ? <T variant="small" color={colors.textMuted} numberOfLines={1}>{detail}</T> : null}
         </View>
         {onAction ? (
-          <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" accessibilityLabel={`${action}: ${title}`} style={({ pressed }) => [sh.action, pressed && { opacity: 0.6 }]}>
+          <Pressable onPress={onAction} hitSlop={{ top: 13, bottom: 13, left: 12, right: 12 }} accessibilityRole="button" accessibilityLabel={`${action}: ${title}`} style={({ pressed }) => [sh.action, pressed && { opacity: 0.6 }]}>
             <T variant="smallStrong" color={colors.sageDeep}>{action}</T>
             <Ionicons name="chevron-forward" size={12} color={colors.sageDeep} />
           </Pressable>
@@ -211,7 +225,8 @@ export function Shelf({ title, detail, action = 'See all', onAction, vertical, c
       {vertical ? children : <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        snapToInterval={SHELF_CARD_W + 12}
+        snapToInterval={itemWidth + 12}
+        snapToAlignment="start"
         decelerationRate="fast"
         style={{ marginHorizontal: -space.xl }}
         contentContainerStyle={{ gap: 12, paddingHorizontal: space.xl, paddingBottom: 4 }}>
@@ -222,12 +237,12 @@ export function Shelf({ title, detail, action = 'See all', onAction, vertical, c
 }
 
 /** A listing on a shelf: the course photo, or a drawn panel with the time or price where we hold none, then what, where and the price */
-export function ShelfCard({ course, title, kicker, date, place, price, isNew, footer, saved, saveTo, onPress, onSave, label }: Parameters<typeof FeedCard>[0]) {
+export function ShelfCard({ course, title, kicker, date, place, price, isNew, footer, saved, saveTo, onPress, onSave, label, large }: Parameters<typeof FeedCard>[0] & { large?: boolean }) {
   const photo = ownPhoto(course);
   return (
-    <View style={sh.card}>
+    <View style={[sh.card, large && sh.cardLarge]}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ flex: 1 }, pressed && s.pressed]}>
-        <View style={sh.image}>
+        <View style={[sh.image, large && sh.imageLarge]}>
           {photo ? (
             <BrandPhoto course={course} source={photo} />
           ) : (
@@ -240,7 +255,7 @@ export function ShelfCard({ course, title, kicker, date, place, price, isNew, fo
             {isNew ? <T variant="smallStrong" style={{ fontFamily: fonts.bold, color: colors.text }}>New{kicker ? ' · ' : ''}</T> : null}
             {kicker}
           </T>
-          <T variant="subheading" numberOfLines={2} style={{ marginTop: 2 }}>{title}</T>
+          <T variant={large ? 'heading' : 'subheading'} numberOfLines={2} style={{ marginTop: 2 }}>{title}</T>
           {place ? <T variant="small" color={colors.textMuted} numberOfLines={1} style={{ marginTop: 2 }}>{place}</T> : null}
           {footer || price ? (
             <View style={[s.footer, { marginTop: 'auto', paddingTop: 10 }]}>
@@ -260,10 +275,13 @@ export function ShelfCard({ course, title, kicker, date, place, price, isNew, fo
 }
 
 const sh = StyleSheet.create({
-  shelf: { marginTop: 28 },
+  shelf: { marginTop: 32 },
+  leadShelf: { marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md, marginBottom: 12 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingBottom: 3 },
   card: { width: SHELF_CARD_W, backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: hair, borderColor: hairline, ...shadowSoft },
+  cardLarge: { width: HERO_CARD_W },
+  imageLarge: { height: 188 },
   image: { height: 140, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.mist },
   art: { alignItems: 'flex-end', justifyContent: 'flex-end', padding: 14 },
   text: { flex: 1, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 14 },
